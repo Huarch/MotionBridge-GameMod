@@ -1,0 +1,607 @@
+{
+  "schema": "fd-pose-host-setting-type-plan/v1",
+  "scope": "Playtest Desktop",
+  "source_kind": "existing_avatar_AC_Suit",
+  "target_type": "F_CharacterSetting",
+  "canonical_field_names": "exact USMAP spelling, FName lookup case-insensitive",
+  "role_source": "same fresh native appearance getter role_id; never Avatar.CurrentRole",
+  "top_source_mapping": [
+    {
+      "target": "CustomData",
+      "source": "Data"
+    },
+    {
+      "target": "SuitState",
+      "source": "DataDressState"
+    },
+    {
+      "target": "SuitId",
+      "source": "CurrentSuitID"
+    },
+    {
+      "target": "DIYState",
+      "source": "DIYState"
+    },
+    {
+      "target": "Colors",
+      "source": "CurrentSuitColorCustomData"
+    },
+    {
+      "target": "ApplyColorToAll",
+      "source": "ApplyColorToAll"
+    },
+    {
+      "target": "ApplyGlossinessToAll",
+      "source": "ApplyGlossinessToAll"
+    },
+    {
+      "target": "CustomClothColor",
+      "source": "CustomClothColor"
+    }
+  ],
+  "structures": {
+    "F_CharacterSetting": {
+      "fields": [
+        {
+          "name": "RoleId",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "CustomData",
+          "kind": "StructProperty",
+          "struct": "F_DataFemale"
+        },
+        {
+          "name": "SuitState",
+          "kind": "StructProperty",
+          "struct": "F_DataDressState"
+        },
+        {
+          "name": "SuitId",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "DIYState",
+          "kind": "StructProperty",
+          "struct": "F_DIYState"
+        },
+        {
+          "name": "Colors",
+          "kind": "ArrayProperty",
+          "inner": {
+            "kind": "StructProperty",
+            "struct": "F_ApparelPartsCustomData"
+          }
+        },
+        {
+          "name": "ApplyColorToAll",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "ApplyGlossinessToAll",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "CustomClothColor",
+          "kind": "BoolProperty"
+        }
+      ]
+    },
+    "F_DataFemale": {
+      "fields": [
+        {
+          "name": "Name",
+          "kind": "StrProperty"
+        },
+        {
+          "name": "SkinColor",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "SkinSaturation",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "OilySkin",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "HairColor",
+          "kind": "StructProperty",
+          "struct": "LinearColor"
+        },
+        {
+          "name": "MuscleVolume",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "BreastJiggleIntensity",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "SocksCustom",
+          "kind": "StructProperty",
+          "struct": "F_MapIntFloat"
+        },
+        {
+          "name": "FingerNail",
+          "kind": "StructProperty",
+          "struct": "LinearColor"
+        },
+        {
+          "name": "ToeNail",
+          "kind": "StructProperty",
+          "struct": "LinearColor"
+        },
+        {
+          "name": "PubicHairColor",
+          "kind": "StructProperty",
+          "struct": "LinearColor"
+        },
+        {
+          "name": "PubicHairVisible",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "UseTheSameColorAsFingernails",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "UseTheSameColorAsHair",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "TearIntensity",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "SpecialDressData",
+          "kind": "StructProperty",
+          "struct": "F_SpecialDressData"
+        },
+        {
+          "name": "TattooVisible",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "TatooStyle",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "FingerNailCustom",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "ToeNailCustom",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "FingerNailMetalic",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "ToeNailMetalic",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "SkinOpacity",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "TattooColor",
+          "kind": "StructProperty",
+          "struct": "LinearColor"
+        },
+        {
+          "name": "TattooGlowing",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "TattooGlowingColor",
+          "kind": "StructProperty",
+          "struct": "LinearColor"
+        },
+        {
+          "name": "UseTheSameColorAsTattoo",
+          "kind": "BoolProperty"
+        },
+        {
+          "name": "BreastPhysicsStifness",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "BreastPhysicsDamping",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "BreastPhysicsLimitAngel",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "BreastSag",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "BreastSize",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "DoodleTattoo",
+          "kind": "ArrayProperty",
+          "inner": {
+            "kind": "StructProperty",
+            "struct": "F_TattooValueInfo"
+          }
+        },
+        {
+          "name": "HighlightColor",
+          "kind": "StructProperty",
+          "struct": "LinearColor"
+        },
+        {
+          "name": "UseHairColor",
+          "kind": "BoolProperty"
+        }
+      ]
+    },
+    "LinearColor": {
+      "fields": [
+        {
+          "name": "R",
+          "kind": "FloatProperty"
+        },
+        {
+          "name": "G",
+          "kind": "FloatProperty"
+        },
+        {
+          "name": "B",
+          "kind": "FloatProperty"
+        },
+        {
+          "name": "A",
+          "kind": "FloatProperty"
+        }
+      ]
+    },
+    "F_MapIntFloat": {
+      "fields": [
+        {
+          "name": "Keys",
+          "kind": "ArrayProperty",
+          "inner": {
+            "kind": "IntProperty"
+          }
+        },
+        {
+          "name": "Values",
+          "kind": "ArrayProperty",
+          "inner": {
+            "kind": "DoubleProperty"
+          }
+        }
+      ]
+    },
+    "F_SpecialDressData": {
+      "fields": [
+        {
+          "name": "AnalPlug",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "MouthBall",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "AnalPlugState",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "MouthBallState",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        }
+      ]
+    },
+    "F_TattooValueInfo": {
+      "fields": [
+        {
+          "name": "TattooType",
+          "kind": "EnumProperty",
+          "enum": "E_TattooPartList",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "TattooValue",
+          "kind": "StructProperty",
+          "struct": "F_TattooValue"
+        }
+      ]
+    },
+    "F_TattooValue": {
+      "fields": [
+        {
+          "name": "Rotation",
+          "kind": "DoubleProperty"
+        },
+        {
+          "name": "Color",
+          "kind": "StructProperty",
+          "struct": "LinearColor"
+        },
+        {
+          "name": "Img",
+          "kind": "SoftObjectProperty"
+        },
+        {
+          "name": "IsOpen",
+          "kind": "BoolProperty"
+        }
+      ]
+    },
+    "F_DataDressState": {
+      "fields": [
+        {
+          "name": "UpperState",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "LowerState",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "UnderUpperState",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "UnderLowerState",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "SocksState",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "ShoeState",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "Misc1State",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "Misc2State",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "Misc3State",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "Misc4State",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "Misc5State",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "Misc6State",
+          "kind": "EnumProperty",
+          "enum": "E_EnumDressState",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        }
+      ]
+    },
+    "F_DIYState": {
+      "fields": [
+        {
+          "name": "UpperID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "LowerID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "ShoeID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "Misc1ID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "Misc2ID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "Misc3ID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "Misc4ID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "Socks",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "UnderUpperID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "UnderLowerID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "Misc5ID",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "Misc6ID",
+          "kind": "IntProperty"
+        }
+      ]
+    },
+    "F_ApparelPartsCustomData": {
+      "fields": [
+        {
+          "name": "ApparelPart",
+          "kind": "EnumProperty",
+          "enum": "E_EnumSuitPart",
+          "inner": {
+            "kind": "ByteProperty"
+          }
+        },
+        {
+          "name": "FullStateMaterialIndex",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "HalfStateMaterialIndex",
+          "kind": "IntProperty"
+        },
+        {
+          "name": "CustomColorIndex",
+          "kind": "ArrayProperty",
+          "inner": {
+            "kind": "IntProperty"
+          }
+        },
+        {
+          "name": "CustomColor",
+          "kind": "ArrayProperty",
+          "inner": {
+            "kind": "StructProperty",
+            "struct": "LinearColor"
+          }
+        },
+        {
+          "name": "CustomColorRoughness",
+          "kind": "ArrayProperty",
+          "inner": {
+            "kind": "FloatProperty"
+          }
+        }
+      ]
+    }
+  },
+  "structure_count": 10,
+  "declared_field_count": 90,
+  "leaf_readers": {
+    "IntProperty": {
+      "bytes": 4,
+      "representation": "signed int32"
+    },
+    "FloatProperty": {
+      "bytes": 4,
+      "representation": "finite float32"
+    },
+    "DoubleProperty": {
+      "bytes": 8,
+      "representation": "finite binary64"
+    },
+    "EnumProperty": {
+      "representation": "unsigned byte",
+      "underlying_required": "ByteProperty"
+    },
+    "BoolProperty": {
+      "representation": "bool",
+      "metadata_required": [
+        "offset",
+        "element_size",
+        "byte_offset",
+        "byte_mask",
+        "field_mask"
+      ]
+    },
+    "StrProperty": {
+      "representation": "owned UTF-8 string",
+      "input": "checked actual FString UTF-16 units; reject invalid surrogates; no shallow pointer clone"
+    },
+    "SoftObjectProperty": {
+      "representation": "unsupported reachable value => explicit rejection",
+      "reason": "SoftObjectPath.SubPathString is Utf8StrProperty; old SDK wrapper uses FString, internal ObjectID offset unproved"
+    }
+  },
+  "bounds": {
+    "depth": 12,
+    "each_array_elements": 256,
+    "total_array_elements": 4096,
+    "total_nodes": 20000,
+    "raw_bytes": 4194304,
+    "string_utf16_units": 4096,
+    "output_utf8_string_bytes": 8192,
+    "output_json_bytes": 524288,
+    "container_bytes": 1048576
+  },
+  "dynamic_headers": "actual checked TArray/FString header and reflected widths; Num/Max/data/overflow/alignment/readable ranges before dereference, header re-read afterward",
+  "stability": "same fresh F7 frame native identity+source references+nativeRole before/after AND two complete canonical projections exactly equal",
+  "unsupported_policy": "reject only when an unsupported leaf value is reachable; empty arrays remain [] and require no fabricated leaf value",
+  "ownership": "all output recursive primitives/strings/vectors detached in host memory, never native F_CharacterSetting storage",
+  "engine_owned_setting_verified": false,
+  "engine_binding_ticket_open": false,
+  "runtime_replacement_verified": false,
+  "inputs": {
+    "usmap_sha256": "b677297ec8842e0beaebc77c04127db915164b0bfe5a902c1f8db27c7ef428b6",
+    "catalog_sha256": "330c310ffc7821b1ea5c7fde1ed44f57a30d04a08b9c92f5698f2c5459ea0138",
+    "core_query_sha256": "3264749a48567ca05056063e2be5c1758bad09fc52a758387d63d89c4b59bfc3"
+  }
+}

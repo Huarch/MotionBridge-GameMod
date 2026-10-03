@@ -1,0 +1,279 @@
+{
+  "schema": "pose-sharing-source-copy/v1",
+  "purpose": "Source snapshot of stopped read-only diagnostic, not a pose replacement implementation",
+  "source_roots": {
+    "analysis": "outputs/playtest-pose-sharing-analysis-20261003",
+    "private-repos": "private-repos"
+  },
+  "records": [
+    {
+      "destination": "native/binding_probe_impl.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/binding_probe_impl.hpp",
+      "source_sha256": "f99c97a88830c808721eba1d612553be36f844c79c5a702a2f98e2b94b272b24",
+      "snapshot_sha256": "f99c97a88830c808721eba1d612553be36f844c79c5a702a2f98e2b94b272b24",
+      "adapted": false
+    },
+    {
+      "destination": "native/card_id_policy.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/card_id_policy.hpp",
+      "source_sha256": "cb3c388a6bfe9b8658f52c217c995be324af46923ae7dfef97eec93667542782",
+      "snapshot_sha256": "cb3c388a6bfe9b8658f52c217c995be324af46923ae7dfef97eec93667542782",
+      "adapted": false
+    },
+    {
+      "destination": "native/formal_selection_state.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/formal_selection_state.hpp",
+      "source_sha256": "f7fa4b3d149e819fdea6d76050b5b68edef73cccf7b9bfa2d21681473859bed3",
+      "snapshot_sha256": "f7fa4b3d149e819fdea6d76050b5b68edef73cccf7b9bfa2d21681473859bed3",
+      "adapted": false
+    },
+    {
+      "destination": "native/guard.h",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/guard.h",
+      "source_sha256": "91ef7e2e4c39aebbc621907ebf5c99d2e9516af1ba1bd57cd5dc6cd3920df2b0",
+      "snapshot_sha256": "91ef7e2e4c39aebbc621907ebf5c99d2e9516af1ba1bd57cd5dc6cd3920df2b0",
+      "adapted": false
+    },
+    {
+      "destination": "native/host_read_guard.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/host_read_guard.hpp",
+      "source_sha256": "f4f0ab8006f1c9ac875d50eb50b89f0091ebe89ea4adefbc318723963fff3950",
+      "snapshot_sha256": "f4f0ab8006f1c9ac875d50eb50b89f0091ebe89ea4adefbc318723963fff3950",
+      "adapted": false
+    },
+    {
+      "destination": "native/host_type_plan.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/host_type_plan.hpp",
+      "source_sha256": "50a59cba6939b36040896b0115d4174046a9f8ae4d402709e5f0365f9d627c29",
+      "snapshot_sha256": "50a59cba6939b36040896b0115d4174046a9f8ae4d402709e5f0365f9d627c29",
+      "adapted": false
+    },
+    {
+      "destination": "native/host_value_policy.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/host_value_policy.hpp",
+      "source_sha256": "c9dc7e9a81a17d31b2548f5ccab55cd4e715ea62ebd2167f2196fbcf0826bcf8",
+      "snapshot_sha256": "c9dc7e9a81a17d31b2548f5ccab55cd4e715ea62ebd2167f2196fbcf0826bcf8",
+      "adapted": false
+    },
+    {
+      "destination": "native/observer_fixture.cpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/observer_fixture.cpp",
+      "source_sha256": "4b3194c19d78f7fed1b32bdcfe3d091682c65c0770094d6bccc6cefb63efff60",
+      "snapshot_sha256": "4b3194c19d78f7fed1b32bdcfe3d091682c65c0770094d6bccc6cefb63efff60",
+      "adapted": false
+    },
+    {
+      "destination": "native/policy.h",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/policy.h",
+      "source_sha256": "f8f5df4db5f2a473a5e741f66d17e49373ed14c12d7e68278c688591cf2b9f2c",
+      "snapshot_sha256": "f8f5df4db5f2a473a5e741f66d17e49373ed14c12d7e68278c688591cf2b9f2c",
+      "adapted": false
+    },
+    {
+      "destination": "native/probe.cpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/probe.cpp",
+      "source_sha256": "fd741bac32aac5597f9c54b805b5d56b7e526b7003133ea17201a1733ec5a04f",
+      "snapshot_sha256": "fd741bac32aac5597f9c54b805b5d56b7e526b7003133ea17201a1733ec5a04f",
+      "adapted": false
+    },
+    {
+      "destination": "native/selection_json_fixture.cpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/selection_json_fixture.cpp",
+      "source_sha256": "41be1d5ccd512c9c82aea7d8ec4046e18e5c9f0d4e8c3dca271231bea9251d8f",
+      "snapshot_sha256": "41be1d5ccd512c9c82aea7d8ec4046e18e5c9f0d4e8c3dca271231bea9251d8f",
+      "adapted": false
+    },
+    {
+      "destination": "native/selection_metadata.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/selection_metadata.hpp",
+      "source_sha256": "9ca45001e5dc5f7f7211dac8c7290d127550b58304641e3887dcbc0cac1fbf0c",
+      "snapshot_sha256": "9ca45001e5dc5f7f7211dac8c7290d127550b58304641e3887dcbc0cac1fbf0c",
+      "adapted": false
+    },
+    {
+      "destination": "native/selection_observation_json.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/selection_observation_json.hpp",
+      "source_sha256": "d60ec691746618d8066528eec9d68e568260105bbedf1c8a5d6dd70b6951c856",
+      "snapshot_sha256": "d60ec691746618d8066528eec9d68e568260105bbedf1c8a5d6dd70b6951c856",
+      "adapted": false
+    },
+    {
+      "destination": "native/setting_value_probe_impl.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/setting_value_probe_impl.hpp",
+      "source_sha256": "62a0960df1bd6ed22a18e2fe01cd0d0ad32e0fab9817fff8f0601e68a7fa6a28",
+      "snapshot_sha256": "62a0960df1bd6ed22a18e2fe01cd0d0ad32e0fab9817fff8f0601e68a7fa6a28",
+      "adapted": false
+    },
+    {
+      "destination": "native/source_context_targets.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/source_context_targets.hpp",
+      "source_sha256": "a405a3321ce387ae85bd5abe9f135aac1887df8691cd216a1e99e3d30b42544e",
+      "snapshot_sha256": "a405a3321ce387ae85bd5abe9f135aac1887df8691cd216a1e99e3d30b42544e",
+      "adapted": false
+    },
+    {
+      "destination": "native/spawn_policy.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/spawn_policy.hpp",
+      "source_sha256": "11d1650f1c970068684354ba64c6892e85b7ec77a15582b4ea1ef30e997c522e",
+      "snapshot_sha256": "11d1650f1c970068684354ba64c6892e85b7ec77a15582b4ea1ef30e997c522e",
+      "adapted": false
+    },
+    {
+      "destination": "native/spawn_probe_impl.hpp",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/native/spawn_probe_impl.hpp",
+      "source_sha256": "7e39fe2785099d41e759341c8201c081ef7fb619906613207632d4877d9d8c13",
+      "snapshot_sha256": "7e39fe2785099d41e759341c8201c081ef7fb619906613207632d4877d9d8c13",
+      "adapted": false
+    },
+    {
+      "destination": "appearance/appearance_probe.c",
+      "source": "analysis/runtime-probe/appearance/appearance_probe.c",
+      "source_sha256": "c2ed10d58e308adff2cd9913cb27df846a7cbe08f3edb01e00ea2b0a134d53a0",
+      "snapshot_sha256": "c2ed10d58e308adff2cd9913cb27df846a7cbe08f3edb01e00ea2b0a134d53a0",
+      "adapted": false
+    },
+    {
+      "destination": "appearance/signatures.h",
+      "source": "analysis/runtime-probe/appearance/signatures.h",
+      "source_sha256": "f8e7a60d58040587d162bd761788ef1f811e28a110072249b863bbeff88f2e32",
+      "snapshot_sha256": "f8e7a60d58040587d162bd761788ef1f811e28a110072249b863bbeff88f2e32",
+      "adapted": false
+    },
+    {
+      "destination": "appearance/verify.py",
+      "source": "analysis/runtime-probe/appearance/verify.py",
+      "source_sha256": "ec93bce91c2a97dfe6a25319511516fcb0a8000f47de546eb8d96ec57290b08a",
+      "snapshot_sha256": "ec93bce91c2a97dfe6a25319511516fcb0a8000f47de546eb8d96ec57290b08a",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/include/MinHook.h",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/include/MinHook.h",
+      "source_sha256": "62dff05e63155c6bf8135c36a0d79dedbdcaaede9da26fe38daf0bea34323e38",
+      "snapshot_sha256": "62dff05e63155c6bf8135c36a0d79dedbdcaaede9da26fe38daf0bea34323e38",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/src/buffer.c",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/src/buffer.c",
+      "source_sha256": "0ab484d7870c3a8e7a3a1ee61e2070072cf445ed85b619d4c4207fed34356d99",
+      "snapshot_sha256": "0ab484d7870c3a8e7a3a1ee61e2070072cf445ed85b619d4c4207fed34356d99",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/src/buffer.h",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/src/buffer.h",
+      "source_sha256": "9769702bd625249e59a19ede05c84365fcc7707e1fa0e5df08df42227cee13e3",
+      "snapshot_sha256": "9769702bd625249e59a19ede05c84365fcc7707e1fa0e5df08df42227cee13e3",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/src/hook.c",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/src/hook.c",
+      "source_sha256": "edcce4c81985d7dd5b73feae96d6498c8f749b1bca4c3d2d9926ea9a17a84755",
+      "snapshot_sha256": "edcce4c81985d7dd5b73feae96d6498c8f749b1bca4c3d2d9926ea9a17a84755",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/src/trampoline.c",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/src/trampoline.c",
+      "source_sha256": "f13a169f803ff5a8e45c58ce668b4377a9878c0fc4452369b8a1325065186b2b",
+      "snapshot_sha256": "f13a169f803ff5a8e45c58ce668b4377a9878c0fc4452369b8a1325065186b2b",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/src/trampoline.h",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/src/trampoline.h",
+      "source_sha256": "53ed9934492320617a27bfd952ffe7f5b7a4a1d09963d4512447082fe7b727b4",
+      "snapshot_sha256": "53ed9934492320617a27bfd952ffe7f5b7a4a1d09963d4512447082fe7b727b4",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/src/hde/hde64.c",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/src/hde/hde64.c",
+      "source_sha256": "824eafa315322e6da105a7ce4ec1fc0e0adeee0106d32152fbb0b59e709bd15c",
+      "snapshot_sha256": "824eafa315322e6da105a7ce4ec1fc0e0adeee0106d32152fbb0b59e709bd15c",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/src/hde/hde64.h",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/src/hde/hde64.h",
+      "source_sha256": "e99aa4997bda14b534c614c3d8cb78a72c4aca91a1212c8b03ec605d1d75e36e",
+      "snapshot_sha256": "e99aa4997bda14b534c614c3d8cb78a72c4aca91a1212c8b03ec605d1d75e36e",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/src/hde/pstdint.h",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/src/hde/pstdint.h",
+      "source_sha256": "604d1cdf45c5a95bc9cf1bbf39ca05ef83013541101d34971c5cd7577e3d5247",
+      "snapshot_sha256": "604d1cdf45c5a95bc9cf1bbf39ca05ef83013541101d34971c5cd7577e3d5247",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/src/hde/table64.h",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/src/hde/table64.h",
+      "source_sha256": "b774446d2f110ce954fb0a710f4693c5562ddbd8d56fe84106f2ee80db8b50a2",
+      "snapshot_sha256": "b774446d2f110ce954fb0a710f4693c5562ddbd8d56fe84106f2ee80db8b50a2",
+      "adapted": false
+    },
+    {
+      "destination": "vendor/minhook/LICENSE.txt",
+      "source": "private-repos/FallenDoll-ExperimentAnywhere/vendor/minhook/LICENSE.txt",
+      "source_sha256": "d5c2224982b0b95a16b098a561335fa93f3eaf4d0aa964b7843edb986df78dc8",
+      "snapshot_sha256": "d5c2224982b0b95a16b098a561335fa93f3eaf4d0aa964b7843edb986df78dc8",
+      "adapted": false
+    },
+    {
+      "destination": "build_native.py",
+      "source": "analysis/runtime-probe/fifth-runtime-016/diagnostic-017/build_native.py",
+      "source_sha256": "161127405aca72a34baa79851cdf8e398087b4b8483d15e12491928ff9f1d15e",
+      "snapshot_sha256": "5d44e3b2f15d0f1c5c344e4717df93424efacd9b3f05e888d7ff169e534fd638",
+      "adapted": true,
+      "changes": [
+        "SDK default resolves repository .artifacts; UE4SS_SDK_ROOT remains override",
+        "MinHook resolves vendored source in this snapshot"
+      ],
+      "native_behavior_changed": false
+    },
+    {
+      "destination": "build_appearance.py",
+      "source": "analysis/runtime-probe/appearance/build.py",
+      "source_sha256": "c1f4ed77ed9104a478298795a08ce77549e34639bfe8e6be513df8bfd3b90f89",
+      "snapshot_sha256": "82fc980eeb3961f7ef741813199da737adf80e8b5eb43eeb2ea0299d2e6869a7",
+      "adapted": true,
+      "changes": [
+        "matching executable supplied by PLAYTEST_EXE instead of local installation path",
+        "copied signatures.h verifies all four exact prologues without private-repository generated headers",
+        "APPEARANCE_CC optional compiler override; original C compile flags unchanged",
+        "compiler manifest stores basename instead of machine path"
+      ],
+      "native_behavior_changed": false
+    }
+  ],
+  "appearance_provenance": {
+    "status": "historical_source_and_artifact_pins_match; not_rebuilt_this_task",
+    "removed_artifact_sha256": "a3c1bd60c044575f5485c224ca7f5e30475deb73823c9c2404722bd4caca1f6d",
+    "historical_build_manifest_sha256": "acf57f6005737abcc16a387f2cb501c557dbf80300d454dee5598fc6e7ffcfef",
+    "historical_source_manifest_sha256": "0a55e7b209d5b8c3516c7b1ce7d84ca4a367a499d8dc30cc86bec037f3bc9081",
+    "source_pins": {
+      "appearance_probe.c": "c2ed10d58e308adff2cd9913cb27df846a7cbe08f3edb01e00ea2b0a134d53a0",
+      "signatures.h": "f8e7a60d58040587d162bd761788ef1f811e28a110072249b863bbeff88f2e32"
+    },
+    "runtime_full_settings_verified": false
+  },
+  "vendor_license": "Original MinHook and bundled HDE BSD license notices preserved; not MIT",
+  "checks": {
+    "byte_identical_copies": 31,
+    "adapted_build_scripts": 2,
+    "python_syntax_checks": 3,
+    "compiled": false,
+    "game_operated": false,
+    "installation_changed": false
+  },
+  "excluded": [
+    "DLL/PDB/object/build artifacts",
+    "unpacked game assets",
+    "raw runtime/crash evidence",
+    "machine-specific installation paths"
+  ]
+}

@@ -1,0 +1,14 @@
+_build/
+_fixtures/
+payload/
+captures/
+local-evidence/
+__pycache__/
+*.dll
+*.exe
+*.obj
+*.lib
+*.pdb
+*.dmp
+*.log
+*-verification.json
