@@ -326,7 +326,9 @@ local function read_component(binding, identity)
     if partial_contact then
         local has_contact_position = false
         for _, frame in ipairs(contract.target_frames) do
-            if bones[frame.sourceBone] ~= nil and bones[frame.originBone] ~= nil then
+            local center_available = frame.originMode ~= "lateral_midpoint"
+                or (bones[frame.leftBone] ~= nil and bones[frame.rightBone] ~= nil)
+            if center_available and bones[frame.sourceBone] ~= nil and bones[frame.originBone] ~= nil then
                 has_contact_position = true
                 break
             end

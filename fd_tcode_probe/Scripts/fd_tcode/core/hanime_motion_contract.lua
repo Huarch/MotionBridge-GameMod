@@ -345,7 +345,7 @@ local function with_target_frame_bones(bone_names, target_frames)
         end
     end
     for _, frame in ipairs(target_frames or {}) do
-        for _, field in ipairs({ "originBone", "forwardBone", "leftBone", "rightBone", "orientationOriginBone", "orientationBone", "secondaryOriginBone" }) do
+        for _, field in ipairs({ "originBone", "forwardBone", "leftBone", "rightBone", "orientationOriginBone", "orientationBone", "secondaryOriginBone", "orientationLeftBone", "orientationRightBone" }) do
             local bone_name = frame[field]
             if type(bone_name) == "string" and bone_name ~= "" and not seen[bone_name] then
                 seen[bone_name] = true

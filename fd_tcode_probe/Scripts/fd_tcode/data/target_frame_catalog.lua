@@ -39,11 +39,11 @@ end
 
 local function mouth_frame(frame, head, left_eye, right_eye)
     frame.contactSemantic = "mouth_origin"
+    frame.originMode = "lateral_midpoint"
     if head ~= nil then
         frame.orientationOriginBone = head
-        frame.forwardBone = head
-        frame.leftBone = left_eye
-        frame.rightBone = right_eye
+        frame.orientationLeftBone = left_eye
+        frame.orientationRightBone = right_eye
     end
     return frame
 end
