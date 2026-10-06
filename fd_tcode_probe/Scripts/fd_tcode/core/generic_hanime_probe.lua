@@ -62,23 +62,44 @@ local function read_component(binding, identity)
     if contract == nil then
         return nil, contract_error or "HAnime motion contract unavailable"
     end
-    local bone_names = contract.bone_names or {}
-    if #bone_names == 0 then
+    local requested_bone_names = contract.bone_names or {}
+    if #requested_bone_names == 0 then
         return nil, string.format(
             "catalog %s has no minimal motion bone for category %s",
             tostring(entry.id),
             tostring(identity.category or "other")
         )
     end
-    local bones = {}
+    local bone_names, bones = {}, {}
+    -- A target's direction landmarks and alternative contacts may be absent
+    -- while its primary position remains fresh. References and old contracts
+    -- without declared contact frames retain their complete-read requirement.
+    local partial_contact = contract.kind == "target" and #(contract.target_frames or {}) > 0
+    local first_read_error = nil
     local source_bones = contract.source_bones or {}
-    for _, bone_name in ipairs(bone_names) do
+    for _, bone_name in ipairs(requested_bone_names) do
         local source_bone_name = source_bones[bone_name] or bone_name
         local bone, read_error = read_bone(component, source_bone_name)
         if bone == nil then
-            return nil, source_bone_name .. "=" .. tostring(read_error)
+            local detail = source_bone_name .. "=" .. tostring(read_error)
+            if not partial_contact then return nil, detail end
+            first_read_error = first_read_error or detail
+        else
+            bones[bone_name] = bone
+            table.insert(bone_names, bone_name)
         end
-        bones[bone_name] = bone
+    end
+    if partial_contact then
+        local has_contact_position = false
+        for _, frame in ipairs(contract.target_frames) do
+            if bones[frame.sourceBone] ~= nil and bones[frame.originBone] ~= nil then
+                has_contact_position = true
+                break
+            end
+        end
+        if not has_contact_position then
+            return nil, "contact position unavailable: " .. tostring(first_read_error)
+        end
     end
     if Config.motion_debug_enabled == true then
         local emitted = {}

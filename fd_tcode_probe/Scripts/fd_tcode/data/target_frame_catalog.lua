@@ -34,17 +34,39 @@ local function axis(source, origin, base, tangent_from, tangent_to)
     }
 end
 
+local function vaginal_entrance()
+    local frame = entrance("M_Gen", "M_Gen")
+    frame.contactSemantic = "vaginal_origin"
+    return frame
+end
+
+local function declared(frame, semantic)
+    frame.contactSemantic = semantic
+    return frame
+end
+
+local function mouth_frame()
+    local frame = declared(entrance("M_Jaw", "M_Jaw"), "mouth_origin")
+    -- Head and eyeball origins move as a rigid head frame; lower-lip and jaw
+    -- articulation must not manufacture a head tilt.
+    frame.orientationOriginBone = "M_Head"
+    frame.forwardBone = "M_Head"
+    frame.leftBone = "L_Eye1"
+    frame.rightBone = "R_Eye1"
+    return frame
+end
+
 local function legacy_woman_frames()
     return {
-        entrance("M_Gen", "M_Gen"),
-        entrance("M_AnusInside", "M_AnusInside"),
-        plane("R_Hand", "R_Hand", "R_Middle_F01", "R_Pinky_F01", "R_Index_F01"),
-        plane("L_Hand", "L_Hand", "L_Middle_F01", "L_Index_F01", "L_Pinky_F01"),
-        plane("R_Foot", "R_Foot", "R_Toe", "R_ToeE_01", "R_ToeA_01"),
-        plane("L_Foot", "L_Foot", "L_Toe", "L_ToeA_01", "L_ToeE_01"),
-        axis("R_Breast_Nipple", "R_Breast_Nipple", "R_Breast", "M_Spine3", "M_Spine4"),
-        axis("L_Breast_Nipple", "L_Breast_Nipple", "L_Breast", "M_Spine4", "M_Spine3"),
-        plane("M_Jaw", "M_Jaw", "M_LowerLip_Base", "L_LipCorner", "R_LipCorner"),
+        vaginal_entrance(),
+        declared(entrance("M_AnusInside", "M_AnusInside"), "anal_origin"),
+        declared(plane("R_Hand", "R_Hand", "R_Middle_F01", "R_Pinky_F01", "R_Index_F01"), "right_hand"),
+        declared(plane("L_Hand", "L_Hand", "L_Middle_F01", "L_Index_F01", "L_Pinky_F01"), "left_hand"),
+        declared(plane("R_Foot", "R_Foot", "R_Toe", "R_ToeE_01", "R_ToeA_01"), "right_foot"),
+        declared(plane("L_Foot", "L_Foot", "L_Toe", "L_ToeA_01", "L_ToeE_01"), "left_foot"),
+        declared(axis("R_Breast_Nipple", "R_Breast_Nipple", "R_Breast", "L_Breast", "R_Breast"), "right_breast_contact"),
+        declared(axis("L_Breast_Nipple", "L_Breast_Nipple", "L_Breast", "L_Breast", "R_Breast"), "left_breast_contact"),
+        mouth_frame(),
     }
 end
 

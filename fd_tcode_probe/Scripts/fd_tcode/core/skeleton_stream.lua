@@ -7,10 +7,13 @@ local SkeletonStream = {
     running = false,
     loop_handle = nil,
     sequence = 0,
+    frame_sequence = 0,
+    session_id = "",
     sample_count = 0,
     attempt_count = 0,
     timestamp_base_ms = 0,
     spool = nil,
+    rotation_pending = false,
     last_hanime_state_key = nil,
     was_hanime_active = false,
     cached_hanime = nil,
@@ -28,6 +31,9 @@ local function json_escape(value)
     text = string.gsub(text, '"', '\\"')
     text = string.gsub(text, "\r", "\\r")
     text = string.gsub(text, "\n", "\\n")
+    text = string.gsub(text, "[%z\1-\31]", function(char)
+        return string.format("\\u%04x", string.byte(char))
+    end)
     return text
 end
 
@@ -58,16 +64,19 @@ end
 local function target_frames_json(frames)
     local entries = {}
     for _, frame in ipairs(frames or {}) do
-        table.insert(entries, string.format(
-            '{"mode":"%s","translationMode":"%s","sourceBone":"%s","originBone":"%s","forwardBone":"%s","leftBone":"%s","rightBone":"%s"}',
-            json_escape(frame.mode),
-            json_escape(frame.translationMode),
-            json_escape(frame.sourceBone),
-            json_escape(frame.originBone),
-            json_escape(frame.forwardBone),
-            json_escape(frame.leftBone),
-            json_escape(frame.rightBone)
-        ))
+        local encoded = string.format(
+            '{"mode":"%s","translationMode":"%s","contactSemantic":"%s","sourceBone":"%s","originBone":"%s","forwardBone":"%s","leftBone":"%s","rightBone":"%s","orientationOriginBone":"%s","orientationBone":"%s","orientationUpAxis":"%s","orientationRightAxis":"%s","secondaryOriginBone":"%s"}',
+            json_escape(frame.mode), json_escape(frame.translationMode), json_escape(frame.contactSemantic),
+            json_escape(frame.sourceBone), json_escape(frame.originBone), json_escape(frame.forwardBone),
+            json_escape(frame.leftBone), json_escape(frame.rightBone), json_escape(frame.orientationOriginBone),
+            json_escape(frame.orientationBone), json_escape(frame.orientationUpAxis), json_escape(frame.orientationRightAxis),
+            json_escape(frame.secondaryOriginBone)
+        )
+        if type(frame.l0MinMeters) == "number" and type(frame.l0MaxMeters) == "number" then
+            encoded = string.sub(encoded, 1, -2) .. string.format(
+                ',"l0MinMeters":%.6f,"l0MaxMeters":%.6f}', frame.l0MinMeters, frame.l0MaxMeters)
+        end
+        table.insert(entries, encoded)
     end
     return "[" .. table.concat(entries, ",") .. "]"
 end
@@ -145,12 +154,17 @@ local function trailer_json(participant, sample)
     )
 end
 
-local function packet_json(participant, timestamp_ms, entries, sample)
+local function packet_json(participant, timestamp_ms, entries, sample, frame, frame_index)
     return string.format(
-        '{"type":"skeleton_binary","modelName":"%s","stableKey":"%s","timestampMs":%d,"schema":"fallen-doll-ue-world-v1","boneCount":%d,"bones":[%s],"trailer":%s}',
+        '{"type":"skeleton_binary","modelName":"%s","stableKey":"%s","timestampMs":%d,"sessionId":"%s","frameSequence":%d,"sampleUnixMs":%d,"clockKind":"wall_seconds","frameParticipantCount":%d,"frameIndex":%d,"schema":"fallen-doll-ue-world-v1","boneCount":%d,"bones":[%s],"trailer":%s}',
         json_escape(participant.model_name),
         json_escape(participant.stable_key),
         timestamp_ms,
+        json_escape(SkeletonStream.session_id),
+        frame.sequence,
+        frame.sample_unix_ms,
+        frame.participant_count,
+        frame_index,
         #entries,
         table.concat(entries, ","),
         trailer_json(participant, sample)
@@ -161,10 +175,10 @@ local function write_packet(line)
     if SkeletonStream.spool == nil then
         return false
     end
-    local ok = pcall(function()
-        SkeletonStream.spool:write(line, "\n")
+    local ok, result = pcall(function()
+        return SkeletonStream.spool:write(line, "\n")
     end)
-    return ok
+    return ok and result ~= nil
 end
 
 local function ensure_parent_directory(file_path)
@@ -180,6 +194,13 @@ local function ensure_parent_directory(file_path)
     end
     os.execute('mkdir "' .. parent .. '" >nul 2>&1')
     return true
+end
+
+local function new_session()
+    _G.FD_TCODE_STREAM_SESSION_GENERATION = tonumber(_G.FD_TCODE_STREAM_SESSION_GENERATION or 0) + 1
+    SkeletonStream.session_id = string.format("%d-%d-%d", os.time(),
+        math.floor(os.clock() * 1000000), _G.FD_TCODE_STREAM_SESSION_GENERATION)
+    SkeletonStream.frame_sequence = 0
 end
 
 local function open_spool()
@@ -199,6 +220,7 @@ local function open_spool()
         end
     end
     SkeletonStream.spool = spool
+    new_session()
     SkeletonStream.spool_retry_count = 0
     SkeletonStream.samples_until_spool_retry = 0
     Log.info(string.format(
@@ -214,9 +236,10 @@ local function flush_packets()
     if SkeletonStream.spool == nil then
         return false
     end
-    return pcall(function()
-        SkeletonStream.spool:flush()
+    local ok, result = pcall(function()
+        return SkeletonStream.spool:flush()
     end)
+    return ok and result ~= nil
 end
 
 local function close_spool()
@@ -228,10 +251,74 @@ local function close_spool()
     end
 end
 
+local function frame_end_json(frame, state, reason)
+    return string.format(
+        '{"type":"skeleton_frame_end","sessionId":"%s","frameSequence":%d,"timestampMs":%d,"sampleUnixMs":%d,"clockKind":"wall_seconds","participantCount":%d,"state":"%s","reason":"%s","edition":"%s","runtimeVariant":"%s","exporterVersion":"%s"}',
+        json_escape(SkeletonStream.session_id), frame.sequence,
+        frame.timestamp_ms or frame.sample_unix_ms, frame.sample_unix_ms,
+        frame.participant_count, state, json_escape(reason), json_escape(Config.game_edition),
+        json_escape(Config.runtime_variant), json_escape(exporter_version)
+    )
+end
+
 local function clear_spool_file()
     local handle = io.open(Config.skeleton_spool_path, "w")
     if handle ~= nil then
         handle:close()
+    end
+end
+
+local function mark_rotation_if_needed()
+    local limit = tonumber(Config.skeleton_spool_max_bytes or 0) or 0
+    if limit <= 0 or SkeletonStream.spool == nil then
+        SkeletonStream.rotation_pending = false
+        return
+    end
+    local ok, size = pcall(function()
+        return SkeletonStream.spool:seek("end")
+    end)
+    if ok and type(size) == "number" then
+        SkeletonStream.rotation_pending = size >= limit
+    else
+        Log.warn("skeleton spool size check failed; rotation deferred")
+    end
+end
+
+local function rotate_pending_spool()
+    if (tonumber(Config.skeleton_spool_max_bytes or 0) or 0) <= 0 then
+        SkeletonStream.rotation_pending = false
+        return true
+    end
+    if not SkeletonStream.rotation_pending then
+        return true
+    end
+    SkeletonStream.rotation_pending = false
+    close_spool()
+    local opened, spool_error = open_spool()
+    if not opened then
+        Log.warn("skeleton spool rotation failed; retrying automatically: " .. tostring(spool_error))
+        SkeletonStream.samples_until_spool_retry = 0
+    end
+    return opened
+end
+
+local function next_frame(participant_count)
+    SkeletonStream.frame_sequence = SkeletonStream.frame_sequence + 1
+    return {
+        sequence = SkeletonStream.frame_sequence,
+        sample_unix_ms = os.time() * 1000,
+        participant_count = participant_count,
+    }
+end
+
+local function write_empty_frame(state, reason)
+    local frame = next_frame(0)
+    if not write_packet(frame_end_json(frame, state, reason)) or not flush_packets() then
+        Log.warn("skeleton frame state write failed; reopening automatically")
+        close_spool()
+        SkeletonStream.samples_until_spool_retry = 0
+    else
+        mark_rotation_if_needed()
     end
 end
 
@@ -244,10 +331,18 @@ local function stop_internal(reason, preserve_detector_cache)
         CancelDelayedAction(SkeletonStream.loop_handle)
     end
     SkeletonStream.loop_handle = nil
-    close_spool()
     if reason == "hanime-inactive" then
+        close_spool()
         clear_spool_file()
+        -- Keep the historical stale-row cleanup and leave a terminal marker.
+        SkeletonStream.spool = io.open(Config.skeleton_spool_path, "a")
+        if SkeletonStream.spool ~= nil then
+            write_empty_frame("stopped", reason)
+        end
+    elseif reason ~= "superseded-by-hot-reload" and SkeletonStream.spool ~= nil then
+        write_empty_frame("stopped", reason)
     end
+    close_spool()
     GenericHAnimeProbe.clear_cache()
     if preserve_detector_cache ~= true then
         HAnimeDetector.clear_cache()
@@ -281,6 +376,9 @@ local function sample_once()
                 Log.warn("skeleton spool unavailable; retrying: " .. tostring(spool_error))
             end
         end
+        return
+    end
+    if not rotate_pending_spool() then
         return
     end
     SkeletonStream.samples_until_hanime_poll = SkeletonStream.samples_until_hanime_poll - 1
@@ -326,7 +424,10 @@ local function sample_once()
         end
         SkeletonStream.was_hanime_active = false
         if SkeletonStream.stop_when_inactive then
+            write_empty_frame("inactive", hanime.reason)
             stop_internal("hanime-inactive", true)
+        else
+            write_empty_frame("inactive", hanime.reason)
         end
         return
     end
@@ -338,24 +439,34 @@ local function sample_once()
         if SkeletonStream.attempt_count == 1 or SkeletonStream.attempt_count % warning_interval == 0 then
             Log.warn("skeleton sample waiting: " .. tostring(sample_error))
         end
+        write_empty_frame("waiting", sample_error)
         return
     end
 
     SkeletonStream.sample_count = SkeletonStream.sample_count + 1
     local timestamp_ms = SkeletonStream.timestamp_base_ms
         + (SkeletonStream.sample_count - 1) * Config.skeleton_sample_interval_ms
-    for _, participant in ipairs(sample.participants) do
+    local frame = next_frame(#sample.participants)
+    frame.timestamp_ms = timestamp_ms
+    for frame_index, participant in ipairs(sample.participants) do
         local entries = {}
         for _, bone_name in ipairs(participant.bone_names) do
             table.insert(entries, bone_json(bone_name, participant.bones[bone_name]))
         end
-        if not write_packet(packet_json(participant, timestamp_ms, entries, sample)) then
+        if not write_packet(packet_json(participant, timestamp_ms, entries, sample, frame, frame_index - 1)) then
             Log.warn("skeleton spool write failed; reopening automatically")
             close_spool()
             SkeletonStream.samples_until_spool_retry = 0
             return
         end
         SkeletonStream.sequence = SkeletonStream.sequence + 1
+    end
+    if not write_packet(frame_end_json(frame, frame.participant_count > 0 and "active" or "waiting",
+            frame.participant_count > 0 and "" or "sample has no participants")) then
+        Log.warn("skeleton frame end write failed; reopening automatically")
+        close_spool()
+        SkeletonStream.samples_until_spool_retry = 0
+        return
     end
     if not flush_packets() then
         Log.warn("skeleton spool flush failed; reopening automatically")
@@ -364,6 +475,7 @@ local function sample_once()
         return
     end
 
+    mark_rotation_if_needed()
     if SkeletonStream.sample_count == 1 or SkeletonStream.sample_count % 20 == 0 then
         Log.info(string.format(
             "skeleton sample=%d mode=generic-hanime id=%s binding=%d participants=%d packets=%d",
@@ -391,6 +503,7 @@ function SkeletonStream.start(options)
     end
     SkeletonStream.running = true
     SkeletonStream.sequence = 0
+    SkeletonStream.rotation_pending = false
     SkeletonStream.sample_count = 0
     SkeletonStream.attempt_count = 0
     SkeletonStream.timestamp_base_ms = os.time() * 1000

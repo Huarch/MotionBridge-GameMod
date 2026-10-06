@@ -153,7 +153,7 @@ local function default_function_names(entry, identity, preferred)
         or (candidate_functions_by_category[category] or {})
 end
 
-local function target_frames_for_bones(entry, bone_names)
+local function target_frames_for_bones(entry, bone_names, identity)
     if tostring(TargetFrames.edition or "") ~= edition() then
         return {}
     end
@@ -164,7 +164,21 @@ local function target_frames_for_bones(entry, bone_names)
     local result = {}
     for _, frame in ipairs((TargetFrames.catalogs or {})[tostring(entry.id or "")] or {}) do
         if type(frame) == "table" and allowed[tostring(frame.sourceBone or "")] then
-            table.insert(result, frame)
+            local output = {}
+            for key, value in pairs(frame) do output[key] = value end
+            local hanime_id = tostring((identity or {}).hanime_id or "")
+            if entry.id == "alet-humanoid" and frame.sourceBone == "R_Hand"
+                and (hanime_id == "AletMale_Hand01" or hanime_id == "AletMale_Hand02" or hanime_id == "AletMale_Hand03")
+            then
+                -- Preserve the exact historical Hand01/02/03 declaration.
+                -- This 8-27 cm window is not a general anatomical rule.
+                output.orientationBone = "R_Hand"
+                output.orientationUpAxis = "+local_z"
+                output.orientationRightAxis = "-local_y"
+                output.l0MinMeters = 0.08
+                output.l0MaxMeters = 0.27
+            end
+            table.insert(result, output)
         end
     end
     return result
@@ -179,7 +193,7 @@ local function with_target_frame_bones(bone_names, target_frames)
         end
     end
     for _, frame in ipairs(target_frames or {}) do
-        for _, field in ipairs({ "originBone", "forwardBone", "leftBone", "rightBone" }) do
+        for _, field in ipairs({ "originBone", "forwardBone", "leftBone", "rightBone", "orientationOriginBone", "orientationBone", "secondaryOriginBone" }) do
             local bone_name = frame[field]
             if type(bone_name) == "string" and bone_name ~= "" and not seen[bone_name] then
                 seen[bone_name] = true
@@ -456,7 +470,7 @@ function Contract.resolve(entry, identity)
     end
 
     local bone_names = unique_functional_bones(entry, default_function_names(entry, identity, false))
-    local target_frames = entry.motion_role == "male" and {} or target_frames_for_bones(entry, bone_names)
+    local target_frames = entry.motion_role == "male" and {} or target_frames_for_bones(entry, bone_names, identity)
     if entry.motion_role == "male" then
         bone_names = with_humanoid_reference_plane(entry, bone_names)
     else
