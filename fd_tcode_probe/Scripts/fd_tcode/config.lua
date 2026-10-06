@@ -65,7 +65,7 @@ return {
     -- Batch two realtime frames per stdio flush. This keeps bridge latency
     -- below 100 ms while avoiding a synchronous flush on every game-thread
     -- callback.
-    skeleton_spool_flush_interval_frames = 2,
+    skeleton_spool_flush_interval_frames = 1,
     -- Routine throughput logs are diagnostic only. Logging every 20 frames
     -- caused a visible hitch roughly once per second in the UE 5.7 build.
     skeleton_log_interval_frames = 500,
