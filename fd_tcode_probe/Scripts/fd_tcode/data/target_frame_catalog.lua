@@ -47,12 +47,13 @@ end
 
 local function mouth_frame()
     local frame = declared(entrance("M_Jaw", "M_Jaw"), "mouth_origin")
-    -- Head and eyeball origins move as a rigid head frame; lower-lip and jaw
-    -- articulation must not manufacture a head tilt.
+    frame.originMode = "lateral_midpoint"
+    frame.forwardBone = "M_LowerLip_Base"
+    frame.leftBone = "L_LipCorner"
+    frame.rightBone = "R_LipCorner"
     frame.orientationOriginBone = "M_Head"
-    frame.forwardBone = "M_Head"
-    frame.leftBone = "L_Eye1"
-    frame.rightBone = "R_Eye1"
+    frame.orientationLeftBone = "L_Eye1"
+    frame.orientationRightBone = "R_Eye1"
     return frame
 end
 

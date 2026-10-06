@@ -62,10 +62,12 @@ def positions(spec):
         points[spec["leftBone"]] = bone([0, 10, -4])
         points[spec["rightBone"]] = bone([0, 10, 4])
     elif spec.get("orientationOriginBone"):
-        points[spec["forwardBone"]] = bone([0, 3, 0])
+        points[spec["forwardBone"]] = bone([0, 10, -8])
         points[spec["orientationOriginBone"]] = bone([0, 3, 0])
-        points[spec["leftBone"]] = bone([-2, 9, 0])
-        points[spec["rightBone"]] = bone([2, 9, 0])
+        points[spec["leftBone"]] = bone([-2, 10, 0])
+        points[spec["rightBone"]] = bone([2, 10, 0])
+        points[spec["orientationLeftBone"]] = bone([-2, 9, 0])
+        points[spec["orientationRightBone"]] = bone([2, 9, 0])
     else:
         points[spec["forwardBone"]] = bone([0, 10, -8])
         points[spec["leftBone"]] = bone([-4, 10, 0])

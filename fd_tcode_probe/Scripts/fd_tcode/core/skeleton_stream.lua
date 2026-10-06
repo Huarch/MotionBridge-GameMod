@@ -66,13 +66,18 @@ local function target_frames_json(frames)
     local entries = {}
     for _, frame in ipairs(frames or {}) do
         local encoded = string.format(
-            '{"mode":"%s","translationMode":"%s","contactSemantic":"%s","sourceBone":"%s","originBone":"%s","forwardBone":"%s","leftBone":"%s","rightBone":"%s","orientationOriginBone":"%s","orientationBone":"%s","orientationUpAxis":"%s","orientationRightAxis":"%s","secondaryOriginBone":"%s"}',
+            '{"mode":"%s","translationMode":"%s","contactSemantic":"%s","sourceBone":"%s","originBone":"%s","forwardBone":"%s","leftBone":"%s","rightBone":"%s","orientationOriginBone":"%s","orientationBone":"%s","orientationUpAxis":"%s","orientationRightAxis":"%s","secondaryOriginBone":"%s","originMode":"%s","orientationLeftBone":"%s","orientationRightBone":"%s"}',
             json_escape(frame.mode), json_escape(frame.translationMode), json_escape(frame.contactSemantic),
             json_escape(frame.sourceBone), json_escape(frame.originBone), json_escape(frame.forwardBone),
             json_escape(frame.leftBone), json_escape(frame.rightBone), json_escape(frame.orientationOriginBone),
             json_escape(frame.orientationBone), json_escape(frame.orientationUpAxis), json_escape(frame.orientationRightAxis),
-            json_escape(frame.secondaryOriginBone)
+            json_escape(frame.secondaryOriginBone), json_escape(frame.originMode),
+            json_escape(frame.orientationLeftBone), json_escape(frame.orientationRightBone)
         )
+        if type(frame.originOffsetMeters) == "table" then
+            local offset = frame.originOffsetMeters
+            encoded = string.sub(encoded, 1, -2) .. string.format(',"originOffsetMeters":[%.6f,%.6f,%.6f]}', offset[1], offset[2], offset[3])
+        end
         if type(frame.l0MinMeters) == "number" and type(frame.l0MaxMeters) == "number" then
             encoded = string.sub(encoded, 1, -2) .. string.format(
                 ',"l0MinMeters":%.6f,"l0MaxMeters":%.6f}', frame.l0MinMeters, frame.l0MaxMeters)
