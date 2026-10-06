@@ -282,35 +282,54 @@ local function default_function_names(entry, identity, preferred)
 end
 
 local function single_target_bone(entry, identity)
-    -- The target contributes one contact point.  Prefer the pose/category
-    -- selection (for example R_Hand for the three Alet Hand profiles), then
-    -- fall back to the first valid category candidate when no preferred table
-    -- exists (foot/breast/other).  Candidate selection belongs to the contract,
-    -- not to a 50 Hz whole-target skeleton stream.
+    -- Preserve both declared hand/foot/breast candidates and their surfaces.
+    -- The consumer locks the selected primary contact; this is not permission
+    -- to average both sides or infer an active pair from proximity. Other
+    -- categories retain their single-contact priority.
     local paired = paired_target_bones(entry, identity)
     if #paired > 0 then
         return paired
     end
     local preferred = unique_functional_bones(entry, default_function_names(entry, identity, true))
     if #preferred > 0 then
+        if (identity.category == "hand" or identity.category == "foot" or identity.category == "breast") then
+            return preferred
+        end
         return { preferred[1] }
     end
     local candidates = unique_functional_bones(entry, default_function_names(entry, identity, false))
     if #candidates > 0 then
+        if (identity.category == "hand" or identity.category == "foot" or identity.category == "breast") then
+            return candidates
+        end
         return { candidates[1] }
     end
     return {}
 end
 
 
-local function target_frames_for_bones(entry, bone_names)
+local function target_frames_for_bones(entry, bone_names, identity)
     if tostring(TargetFrames.edition or "") ~= edition() then return {} end
     local allowed = {}
     for _, bone_name in ipairs(bone_names or {}) do allowed[bone_name] = true end
     local result = {}
     for _, frame in ipairs((TargetFrames.catalogs or {})[tostring(entry.id or "")] or {}) do
         if type(frame) == "table" and allowed[tostring(frame.sourceBone or "")] then
-            table.insert(result, frame)
+            local output = {}
+            for key, value in pairs(frame) do output[key] = value end
+            local hanime_id = tostring((identity or {}).hanime_id or "")
+            if entry.id == "alet-humanoid" and frame.sourceBone == "R_Hand"
+                and (hanime_id == "AletMale_Hand01" or hanime_id == "AletMale_Hand02" or hanime_id == "AletMale_Hand03")
+            then
+                -- Preserve the exact historical Hand01/02/03 declaration.
+                -- This 8-27 cm window is not a general anatomical rule.
+                output.orientationBone = "R_Hand"
+                output.orientationUpAxis = "+local_z"
+                output.orientationRightAxis = "-local_y"
+                output.l0MinMeters = 0.08
+                output.l0MaxMeters = 0.27
+            end
+            table.insert(result, output)
         end
     end
     return result
@@ -326,7 +345,7 @@ local function with_target_frame_bones(bone_names, target_frames)
         end
     end
     for _, frame in ipairs(target_frames or {}) do
-        for _, field in ipairs({ "originBone", "forwardBone", "leftBone", "rightBone" }) do
+        for _, field in ipairs({ "originBone", "forwardBone", "leftBone", "rightBone", "orientationOriginBone", "orientationBone", "secondaryOriginBone" }) do
             local bone_name = frame[field]
             if type(bone_name) == "string" and bone_name ~= "" and not seen[bone_name] then
                 seen[bone_name] = true
@@ -625,7 +644,7 @@ function Contract.resolve(entry, identity)
             unique_functional_bones(entry, default_function_names(entry, identity, false))
         )
         or single_target_bone(entry, identity)
-    local target_frames = kind == "target" and target_frames_for_bones(entry, stream_bones) or {}
+    local target_frames = kind == "target" and target_frames_for_bones(entry, stream_bones, identity) or {}
     if kind == "target" then
         stream_bones = with_target_frame_bones(stream_bones, target_frames)
     end

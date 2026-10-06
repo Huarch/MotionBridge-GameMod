@@ -116,9 +116,12 @@ return {
     -- guessing.
     hand_pair_max_distance_cm = 100,
     skeleton_spool_path = runtime_dir .. "/fd-skeleton.ndjson",
+    -- Rotate only after a complete frame has been flushed; 0 disables rotation.
+    skeleton_spool_max_bytes = 64 * 1024 * 1024,
     precision_capture_enabled = precision_capture_enabled,
     precision_capture_edition = precision_capture_edition,
     game_edition = game_edition,
+    runtime_variant = tostring(edition_local.runtime_variant or "standard"),
     edition_local_source = tostring(edition_local.source or "<unknown>"),
     precision_capture_interval_ms = 100,
     precision_capture_spool_path = runtime_dir .. "/fd-precision-capture.ndjson",
