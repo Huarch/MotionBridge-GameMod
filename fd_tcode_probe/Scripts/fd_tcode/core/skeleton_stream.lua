@@ -2,6 +2,7 @@ local Config = require("fd_tcode.config")
 local GenericHAnimeProbe = require("fd_tcode.core.generic_hanime_probe")
 local HAnimeDetector = require("fd_tcode.core.hanime_detector")
 local Log = require("fd_tcode.core.log")
+local sample_clock_ok, SampleClock = pcall(require, "fd_tcode.core.sample_clock")
 
 local SkeletonStream = {
     running = false,
@@ -154,9 +155,18 @@ local function trailer_json(participant, sample)
     )
 end
 
+local function timing_json(frame)
+    local value = string.format(',"nominalIntervalUs":%d', frame.nominal_interval_us)
+    if frame.capture_us ~= nil then
+        value = value .. string.format(',"captureMonotonicUs":%d,"captureClockKind":"%s"',
+            frame.capture_us, json_escape(frame.capture_clock_kind))
+    end
+    return value
+end
+
 local function packet_json(participant, timestamp_ms, entries, sample, frame, frame_index)
     return string.format(
-        '{"type":"skeleton_binary","modelName":"%s","stableKey":"%s","timestampMs":%d,"sessionId":"%s","frameSequence":%d,"sampleUnixMs":%d,"clockKind":"wall_seconds","frameParticipantCount":%d,"frameIndex":%d,"schema":"fallen-doll-ue-world-v1","boneCount":%d,"bones":[%s],"trailer":%s}',
+        '{"type":"skeleton_binary","modelName":"%s","stableKey":"%s","timestampMs":%d,"sessionId":"%s","frameSequence":%d,"sampleUnixMs":%d,"clockKind":"wall_seconds","frameParticipantCount":%d,"frameIndex":%d,"schema":"fallen-doll-ue-world-v1","boneCount":%d,"bones":[%s],"trailer":%s%s}',
         json_escape(participant.model_name),
         json_escape(participant.stable_key),
         timestamp_ms,
@@ -167,7 +177,7 @@ local function packet_json(participant, timestamp_ms, entries, sample, frame, fr
         frame_index,
         #entries,
         table.concat(entries, ","),
-        trailer_json(participant, sample)
+        trailer_json(participant, sample), timing_json(frame)
     )
 end
 
@@ -253,11 +263,11 @@ end
 
 local function frame_end_json(frame, state, reason)
     return string.format(
-        '{"type":"skeleton_frame_end","sessionId":"%s","frameSequence":%d,"timestampMs":%d,"sampleUnixMs":%d,"clockKind":"wall_seconds","participantCount":%d,"state":"%s","reason":"%s","edition":"%s","runtimeVariant":"%s","exporterVersion":"%s"}',
+        '{"type":"skeleton_frame_end","sessionId":"%s","frameSequence":%d,"timestampMs":%d,"sampleUnixMs":%d,"clockKind":"wall_seconds","participantCount":%d,"state":"%s","reason":"%s","edition":"%s","runtimeVariant":"%s","exporterVersion":"%s"%s}',
         json_escape(SkeletonStream.session_id), frame.sequence,
         frame.timestamp_ms or frame.sample_unix_ms, frame.sample_unix_ms,
         frame.participant_count, state, json_escape(reason), json_escape(Config.game_edition),
-        json_escape(Config.runtime_variant), json_escape(exporter_version)
+        json_escape(Config.runtime_variant), json_escape(exporter_version), timing_json(frame)
     )
 end
 
@@ -302,13 +312,18 @@ local function rotate_pending_spool()
     return opened
 end
 
-local function next_frame(participant_count)
+local function next_frame(participant_count, sample)
     SkeletonStream.frame_sequence = SkeletonStream.frame_sequence + 1
-    return {
+    local frame = {
         sequence = SkeletonStream.frame_sequence,
         sample_unix_ms = os.time() * 1000,
         participant_count = participant_count,
+        nominal_interval_us = math.max(1, math.floor(Config.skeleton_sample_interval_ms * 1000)),
     }
+    if sample_clock_ok and type(SampleClock.capture) == "function" then
+        frame.capture_us, frame.capture_clock_kind = SampleClock.capture(sample)
+    end
+    return frame
 end
 
 local function write_empty_frame(state, reason)
@@ -446,7 +461,7 @@ local function sample_once()
     SkeletonStream.sample_count = SkeletonStream.sample_count + 1
     local timestamp_ms = SkeletonStream.timestamp_base_ms
         + (SkeletonStream.sample_count - 1) * Config.skeleton_sample_interval_ms
-    local frame = next_frame(#sample.participants)
+    local frame = next_frame(#sample.participants, sample)
     frame.timestamp_ms = timestamp_ms
     for frame_index, participant in ipairs(sample.participants) do
         local entries = {}
