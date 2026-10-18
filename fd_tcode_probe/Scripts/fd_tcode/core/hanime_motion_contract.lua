@@ -72,6 +72,14 @@ local function contact_pair(id, participant_slot, participant_tag, catalog_id, s
 end
 
 local contact_pairs_by_hanime_id = {
+    -- Playtest runtime: DroneA is the lower reference beside M_Gen;
+    -- DroneB is above it. The user confirmed simultaneous vaginal + oral
+    -- contact. Keep both targets instead of applying the vaginal category
+    -- to both references. Catalog identity avoids case/number tag aliases.
+    AletDrone_Vaginal01 = {
+        contact_pair("vaginal-a", "a", "", "alet-humanoid", "vaginal_origin", "M_Gen"),
+        contact_pair("mouth-b", "b", "", "alet-humanoid", "mouth_origin", "M_Jaw"),
+    },
     -- TableHAnim's MaleAB/DreamerAB families provide two independent male
     -- streams.  These entries intentionally bind each stream to its own
     -- character contact point; never fall back to the family's category.
@@ -130,6 +138,12 @@ local contact_pairs_by_hanime_id = {
 
 local function edition()
     return tostring(Config.game_edition or "")
+end
+
+local function active_contact_pairs(identity)
+    local id = tostring((identity or {}).hanime_id or "")
+    if id == "AletDrone_Vaginal01" and edition() ~= "playtest-ue5" then return {} end
+    return contact_pairs_by_hanime_id[id] or {}
 end
 
 local function enabled_profile(profile)
@@ -221,7 +235,7 @@ local function unique_functional_bones(entry, function_names)
 end
 
 local function paired_target_bones(entry, identity)
-    local pairs = contact_pairs_by_hanime_id[tostring(identity.hanime_id or "")] or {}
+    local pairs = active_contact_pairs(identity)
     local functional = entry.functional or {}
     local result, seen = {}, {}
     for _, pair in ipairs(pairs) do
@@ -357,7 +371,7 @@ local function with_target_frame_bones(bone_names, target_frames)
 end
 
 function Contract.contact_pairs(identity)
-    return contact_pairs_by_hanime_id[tostring((identity or {}).hanime_id or "")] or {}
+    return active_contact_pairs(identity)
 end
 
 local function nonhuman_candidate(profile, entry, hanime_id)

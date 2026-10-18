@@ -20,6 +20,10 @@ end
 
 local function participant_slot(participant_tag)
     local raw_tag = string.lower(tostring(participant_tag or ""))
+    -- These exact TableHAnim tags omit the underscore used by Male_A/B.
+    -- Treating both as generic collapses two independent contact streams.
+    local drone_slot = string.match(raw_tag, "^drone([ab])$")
+    if Config.game_edition == "playtest-ue5" and drone_slot ~= nil then return drone_slot end
     return string.match(raw_tag, "[_%-]([abc])[_%-]?%d*$")
         or string.match(raw_tag, "[_%-]([abc])$")
         or "generic"
@@ -27,6 +31,7 @@ end
 
 local function participant_base(participant_tag)
     local raw_tag = string.lower(tostring(participant_tag or ""))
+    if Config.game_edition == "playtest-ue5" and string.match(raw_tag, "^drone[ab]$") then return "drone" end
     raw_tag = string.gsub(raw_tag, "[_%-][abc][_%-%d]*$", "")
     raw_tag = string.gsub(raw_tag, "[_%-]%d+$", "")
     return normalized(raw_tag)
