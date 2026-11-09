@@ -107,6 +107,24 @@ check(acquire(s)==nil,"Duplicate actor list entries must be rejected")
 s=scene(true);s.performer.AnimInstanceList=list({})
 check(acquire(s)==nil,"An empty actor list is waiting, not no-contact")
 s=scene(true,17);check(acquire(s)==nil,"Acquisition must have an explicit actor budget")
+s=scene(true)
+local fallback=s.components[1]
+fallback.IsRegistered=function() error("unavailable reflected method") end
+local live_anim=object("current-anim","AnimInstance",s.world);live_anim.outer=fallback
+fallback.GetAnimInstance=function() return live_anim end
+identity=acquire(s)
+check(identity~=nil,"Unavailable registration needs an owned current animation instance")
+fallback.GetAnimInstance=function() return nil end
+check(not Binding.validate(identity),"Lost fallback readiness must invalidate a cached binding")
+check(acquire(s)==nil,"Missing animation instance cannot establish fallback readiness")
+fallback.GetAnimInstance=function() return live_anim end;live_anim.outer=s.components[2]
+check(acquire(s)==nil,"Borrowed animation instances cannot establish readiness")
+live_anim.outer=fallback;live_anim.valid=false
+check(acquire(s)==nil,"Destroyed animation instances cannot establish readiness")
+live_anim.valid=true;fallback.IsRegistered=function() return false end
+check(acquire(s)==nil,"An explicit unregistered result must not use fallback readiness")
+fallback.IsRegistered=function() return nil end
+check(acquire(s)==nil,"Malformed registration results must still fail closed")
 s=scene(true);s.actors[1].choices={}
 check(acquire(s)==nil,"Unknown main-body rig cannot be guessed")
 s=scene(true)
@@ -226,5 +244,5 @@ local partial,partial_reason=probe.sample(active)
 check(bone_reads>0 and partial==nil and partial_reason=="scene_actor_scope_mismatch","A scene change during bone reads must discard the complete sample")
 detector.set_local_action_active(false)
 check(not detector.sample().active and clear_count==1,"Exit must close output and clear registry bindings")
-print("Experiment binding runtime checks passed: "..checks)
+print("Playtest experiment binding offline checks passed: "..checks)
 return checks

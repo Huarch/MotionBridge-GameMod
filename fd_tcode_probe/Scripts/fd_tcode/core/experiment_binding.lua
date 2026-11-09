@@ -108,7 +108,12 @@ end
 local function component_live(component)
     if not Safe.is_object(component) then return false end
     local ok, registered = pcall(function() return component:IsRegistered() end)
-    return ok and registered == true
+    if ok then return registered == true end
+    -- Registration may not be reflected by this UE4SS/game combination.
+    -- Require a current animation instance owned by this exact component;
+    -- actor ownership, primary-body membership and bone reads remain gated.
+    local anim_ok, instance = pcall(function() return component:GetAnimInstance() end)
+    return anim_ok and Safe.is_object(instance) and same(Safe.outer(instance), component)
 end
 
 local function main_component(actor)
