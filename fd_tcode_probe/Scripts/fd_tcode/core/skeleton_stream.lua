@@ -343,13 +343,17 @@ local function next_frame(participant_count, sample)
 end
 
 local function frame_end_json(frame, state, reason)
-    return string.format(
+    local encoded = string.format(
         '{"type":"skeleton_frame_end","sessionId":"%s","frameSequence":%d,"timestampMs":%d,"sampleUnixMs":%d,"clockKind":"wall_seconds","participantCount":%d,"state":"%s","reason":"%s","edition":"%s","runtimeVariant":"%s","exporterVersion":"%s"%s}',
         json_escape(SkeletonStream.session_id), frame.sequence,
         frame.timestamp_ms or frame.sample_unix_ms, frame.sample_unix_ms,
         frame.participant_count, state, json_escape(reason), json_escape(Config.game_edition),
         json_escape(Config.runtime_variant), json_escape(exporter_version), timing_json(frame)
     )
+    if Config.all_contact_sampling_enabled == true then
+        encoded = string.sub(encoded,1,-2) .. ',"contactSelection":"all"}'
+    end
+    return encoded
 end
 
 local function write_empty_frame(state, reason)
@@ -490,10 +494,10 @@ local function sample_once()
         SkeletonStream.was_hanime_active = false
         SkeletonStream.active_hanime_id = nil
         if SkeletonStream.stop_when_inactive then
-            write_empty_frame("inactive", hanime.reason)
+            write_empty_frame(hanime.state == "waiting" and "waiting" or "inactive", hanime.reason)
             stop_internal("hanime-inactive", true)
         else
-            write_empty_frame("inactive", hanime.reason)
+            write_empty_frame(hanime.state == "waiting" and "waiting" or "inactive", hanime.reason)
         end
         return
     end
@@ -502,6 +506,7 @@ local function sample_once()
 
     local sample, sample_error = GenericHAnimeProbe.sample(hanime)
     if sample == nil then
+        if Config.all_contact_sampling_enabled == true then SkeletonStream.samples_until_hanime_poll = 0 end
         local warning_interval = math.max(1, math.floor(2000 / Config.skeleton_sample_interval_ms))
         if SkeletonStream.attempt_count == 1 or SkeletonStream.attempt_count % warning_interval == 0 then
             Log.warn("skeleton sample waiting: " .. tostring(sample_error))

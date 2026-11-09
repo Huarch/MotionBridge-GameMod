@@ -330,6 +330,7 @@ local function read_component(binding, identity)
         component = component,
         component_name = component_name,
         component_match_method = (binding.component_evidence or {}).method,
+        instance_key = binding.instance_key,
         catalog = entry.id,
         catalog_role = entry.role,
         role = contract.role,
@@ -421,6 +422,7 @@ local function assign_stable_indices(participants)
         participant.stable_key = string.format("fallen-doll:%s:%d", participant.role, index)
         if participant.all_contacts then
             participant.stable_key = "fallen-doll:" .. participant.catalog .. ":" .. participant.component_name
+            if participant.instance_key then participant.stable_key = participant.stable_key .. ":" .. participant.instance_key end
         end
     end
 end
@@ -459,11 +461,20 @@ function GenericHAnimeProbe.sample(hanime)
         return nil, "HAnime gate is not active"
     end
     local identity = hanime.identity or {}
+    local scene_binding = identity.binding_source == "local_experiment_instances"
+        and require("fd_tcode.core.experiment_binding") or nil
+    if scene_binding ~= nil then
+        local valid, reason = scene_binding.validate(identity)
+        if not valid then return nil, reason end
+    end
     if type(identity.motion_reference_missing) == "table" and #identity.motion_reference_missing > 0 then
         return nil, "motion contract reference missing after restricted rescan: "
             .. table.concat(identity.motion_reference_missing, ",")
     end
     local bindings = unique_live_bindings(identity)
+    if Config.all_contact_sampling_enabled == true and #bindings ~= #(identity.participant_bindings or {}) then
+        return nil, "all-contact participant binding incomplete"
+    end
     if #bindings == 0 then
         return nil, "exact HAnime has no live registered participant components"
     end
@@ -495,6 +506,11 @@ function GenericHAnimeProbe.sample(hanime)
     end
 
     if #errors > 0 then
+        if Config.all_contact_sampling_enabled == true then
+            -- A surviving pair cannot prove that a missing participant has
+            -- no contact. Preserve the complete admitted experiment group.
+            return nil, "all-contact participant read incomplete: " .. table.concat(errors, "; ")
+        end
         -- UE 5.7 can keep an old character actor registered and visible after
         -- a pose/character swap. Drop only participants whose complete
         -- functional contract failed, and emit the frame only if the
@@ -520,6 +536,10 @@ function GenericHAnimeProbe.sample(hanime)
     end
 
     assign_stable_indices(participants)
+    if scene_binding ~= nil then
+        local valid, reason = scene_binding.validate(identity)
+        if not valid then return nil, reason end
+    end
     update_binding(participants, identity.hanime_id)
     return {
         participants = participants,

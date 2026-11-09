@@ -6,6 +6,7 @@ local MotionContract = require("fd_tcode.core.hanime_motion_contract")
 local Log = require("fd_tcode.core.log")
 local Safe = require("fd_tcode.core.safe")
 local SkeletonCatalog = require("fd_tcode.core.skeleton_catalog")
+local ExperimentBinding = require("fd_tcode.core.experiment_binding")
 
 -- F10 deliberately reloads only the detector to avoid UE4SS's unsafe full-Mod
 -- RestartMod path.  The realtime reader is a plain Lua table already held by
@@ -49,6 +50,7 @@ then
     hot_swap_table_module("fd_tcode.data.target_frame_catalog")
     hot_swap_table_module("fd_tcode.core.hanime_identity_catalog")
     hot_swap_table_module("fd_tcode.core.skeleton_catalog")
+    hot_swap_table_module("fd_tcode.core.experiment_binding")
     -- Registry metadata contains catalog role decisions made during component
     -- discovery.  Rebuild it after SkeletonCatalog or a newly added Ada body
     -- would stay cached as role=<none> until the next game restart.
@@ -992,6 +994,18 @@ function HAnimeDetector.sample()
         return status("inactive", false, {}, "local_player_not_in_h")
     end
     ensure_hot_spool_batching()
+    if Config.all_contact_sampling_enabled == true then
+        if HAnimeDetector.component_discovery_pending == true then refresh_requested_components() end
+        local identity, reason = ExperimentBinding.sample(ComponentRegistry,HAnimeDetector.transition_review_requested)
+        HAnimeDetector.transition_review_requested = false
+        HAnimeDetector.active = identity
+        if identity ~= nil then
+            HAnimeDetector.component_discovery_pending = false
+            HAnimeDetector.component_discovery_attempts = 0
+            HAnimeDetector.component_discovery_classes = {}
+        end
+        return status(identity and "active" or "waiting",identity ~= nil,{},reason)
+    end
     if HAnimeDetector.active ~= nil
         and HAnimeDetector.last_observation ~= nil
         and identity_components_are_registered(HAnimeDetector.active)
@@ -1096,6 +1110,7 @@ function HAnimeDetector.sample()
 end
 
 function HAnimeDetector.clear_cache()
+    ExperimentBinding.invalidate()
     ComponentRegistry.clear()
     HAnimeDetector.candidate_id = nil
     HAnimeDetector.candidate_frames = 0
@@ -1122,6 +1137,7 @@ end
 
 function HAnimeDetector.set_local_action_active(active)
     active = active == true
+    ExperimentBinding.set_active(active)
     if HAnimeDetector.local_action_active == active then
         return false
     end
@@ -1174,6 +1190,7 @@ function HAnimeDetector.queue_component(component)
 end
 
 function HAnimeDetector.queue_actor_components(actor)
+    ExperimentBinding.actor_changed(actor)
     -- BeginPlay supplies the concrete actor, so read its extracted primary-mesh
     -- properties immediately. This captures every same-class participant
     -- (Male_A/Male_B/etc.) without FindAllOf or a steady-state object scan.
