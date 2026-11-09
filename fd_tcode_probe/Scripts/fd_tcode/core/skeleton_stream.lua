@@ -81,6 +81,10 @@ local function target_frames_json(frames)
             local offset = frame.originOffsetMeters
             encoded = string.sub(encoded, 1, -2) .. string.format(',"originOffsetMeters":[%.6f,%.6f,%.6f]}', offset[1], offset[2], offset[3])
         end
+        if frame.mode == "point" then
+            encoded = string.format('{"mode":"point","sourceBone":"%s","originBone":"%s","contactSemantic":"%s"}',
+                json_escape(frame.sourceBone),json_escape(frame.originBone),json_escape(frame.contactSemantic))
+        end
         if type(frame.l0MinMeters) == "number" and type(frame.l0MaxMeters) == "number" then
             encoded = string.sub(encoded, 1, -2) .. string.format(
                 ',"l0MinMeters":%.6f,"l0MaxMeters":%.6f}', frame.l0MinMeters, frame.l0MaxMeters)
@@ -151,7 +155,7 @@ end
 
 local function trailer_json(participant, sample)
     local identity = sample.hanime_identity or {}
-    return string.format(
+    local trailer = string.format(
         '{"profileId":"fallen-doll","poseId":"%s","poseStatus":"%s","hanimeActive":true,"hanimeId":"%s","hanimeAsset":"%s","hanimeCategory":"%s","hanimePhase":"%s","hanimeState":"%s","recognitionSource":"%s","bindingGeneration":%d,"role":"%s","roleIndex":%d,"characterRole":"%s","catalogId":"%s","participantTag":"%s","participantSlot":"%s","participantPriority":%d,"component":"%s","componentMatchMethod":"%s","preferredBones":%s,"contactBones":%s,"contactPairs":%s,"targetFrames":%s,"motionContractKind":"%s","motionContractSource":"%s","directGeometry":%s,"streamMode":"functional-contact-bones","exporterVersion":"%s"}',
         json_escape(sample.matched_pose or ""),
         json_escape(sample.matched_pose_status or "unmapped"),
@@ -180,6 +184,13 @@ local function trailer_json(participant, sample)
         direct_geometry_json(participant.direct_geometry),
         json_escape(exporter_version)
     )
+    if participant.all_contacts then
+        local frames = {}
+        for _, frame in ipairs(participant.reference_frames or {}) do frames[#frames + 1] = direct_geometry_json(frame) end
+        trailer = string.sub(trailer, 1, -2) .. ',"contactSelection":"all","referenceFrames":['
+            .. table.concat(frames, ",") .. ']}'
+    end
+    return trailer
 end
 
 local function timing_json(frame)

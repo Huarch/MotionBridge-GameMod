@@ -62,6 +62,8 @@ return {
     -- participant. The desktop bridge enables/disables candidates and chooses priority.
     -- Full-body debug skeletons are deliberately excluded from this loop.
     skeleton_sample_interval_ms = 20,
+    -- Branch protocol: all declared contact surfaces and rig reference chains.
+    all_contact_sampling_enabled = true,
     -- Batch two realtime frames per stdio flush. This keeps bridge latency
     -- below 100 ms while avoiding a synchronous flush on every game-thread
     -- callback.

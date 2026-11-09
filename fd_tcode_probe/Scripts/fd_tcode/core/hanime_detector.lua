@@ -55,6 +55,7 @@ then
     hot_swap_table_module("fd_tcode.core.hanime_component_registry")
     hot_swap_table_module("fd_tcode.core.hanime_identity_resolver")
     hot_swap_table_module("fd_tcode.core.hanime_motion_contract")
+    hot_swap_table_module("fd_tcode.core.all_contact_contract")
     hot_swap_table_module("fd_tcode.core.generic_hanime_probe")
 end
 

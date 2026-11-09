@@ -141,6 +141,7 @@ $probeRuntimeFiles = @(
     "Scripts/fd_tcode/config.lua",
     "Scripts/fd_tcode/edition_local.lua",
     "Scripts/fd_tcode/core/generic_hanime_probe.lua",
+    "Scripts/fd_tcode/core/all_contact_contract.lua",
     "Scripts/fd_tcode/core/hanime_component_registry.lua",
     "Scripts/fd_tcode/core/hanime_detector.lua",
     "Scripts/fd_tcode/core/hanime_hsystem_state.lua",
