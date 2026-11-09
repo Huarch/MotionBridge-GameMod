@@ -138,7 +138,13 @@ end
 local function component_live(component)
     if not Safe.is_object(component) then return false end
     local ok, registered = pcall(function() return component:IsRegistered() end)
-    return ok and registered == true
+    if ok then return registered == true end
+    -- Demo UE4.25 does not expose IsRegistered to Lua. Require a current
+    -- animation instance owned by this component instead of treating an
+    -- unavailable API as either an explicit false or unconditional success.
+    -- Scope/body membership and complete bone transforms are checked as well.
+    local anim_ok, anim = pcall(function() return component:GetAnimInstance() end)
+    return anim_ok and Safe.is_object(anim) and same(Safe.outer(anim), component)
 end
 
 local function current_body(actor, component)
@@ -155,6 +161,31 @@ local function current_body(actor, component)
     return ok and result == true
 end
 
+local function auxiliary_body(actor, scene_world)
+    -- SetupTargets includes scene attachments as well as contact actors.
+    -- This exact Blueprint/component pair is declared by the installed Demo
+    -- CharacterGroupManager and verified live as a one-bone handcuff prop.
+    -- Unknown actors, contact rigs and changed prop bodies must still wait.
+    local ok, result = pcall(function()
+        if actor:GetClass():GetFullName() ~= "BlueprintGeneratedClass /Game/BP/Character/CharacterHandcuff.CharacterHandcuff_C" then return nil end
+        local parts = actor.BodyParts
+        if parts:GetArrayNum() ~= 1 then return nil end
+        local found
+        parts:ForEach(function(_, parameter)
+            local component = parameter:get()
+            local name = Safe.object_name(component) or ""
+            local _, entry = Catalog.match_component(component)
+            if found or entry ~= nil or string.match(name, "%.([^%.]+)$") ~= "Mesh_DoubleDildo"
+                or not same(Safe.outer(component), actor) or not same(world(component), scene_world)
+                or not component_live(component) or component:GetNumBones() ~= 1 then error("auxiliary body changed") end
+            found = component
+        end)
+        if parts:GetArrayNum() ~= 1 then return nil end
+        return found
+    end)
+    return ok and result or nil
+end
+
 function Binding.clear()
     revision = revision + 1
     cached, known_controller = nil, nil
@@ -169,11 +200,12 @@ function Binding.validate(identity)
     if not scope.active then return false, "local_player_not_in_h" end
     if not same(old.player, scope.player) or not same(old.animation, scope.animation)
         or not same(old.group, scope.group) or not same(old.world, scope.world)
-        or old.group_id ~= scope.group_id or #identity.participant_bindings ~= #scope.actors then
+        or old.group_id ~= scope.group_id or #(identity.scene_actor_bindings or {}) ~= #scope.actors then
         return false, "scene_generation_changed"
     end
+    local contact_count = 0
     for index, item in ipairs(scope.actors) do
-        local binding = identity.participant_bindings[index]
+        local binding = identity.scene_actor_bindings[index]
         if binding == nil or binding.source_slot ~= item.slot or not same(binding.actor, item.actor)
             or not same(Safe.outer(binding.component), item.actor) then return false, "scene_actor_list_changed" end
         if not component_live(binding.component) or not current_body(item.actor, binding.component) or not same(world(binding.component), scope.world)
@@ -183,7 +215,14 @@ function Binding.validate(identity)
             (binding.mesh_identity.property ~= mesh.property or not same(binding.mesh_identity.object, mesh.object))) then
             return false, "scene_mesh_changed"
         end
+        if binding.auxiliary == true then
+            if not same(auxiliary_body(item.actor, scope.world), binding.component) then return false, "scene_auxiliary_changed" end
+        else
+            contact_count = contact_count + 1
+            if identity.participant_bindings[contact_count] ~= binding then return false, "scene_contact_list_changed" end
+        end
     end
+    if contact_count == 0 or contact_count ~= #identity.participant_bindings then return false, "scene_contact_list_changed" end
     return true
 end
 
@@ -221,7 +260,7 @@ function Binding.sample(registry)
     if #components > 256 then return nil, "scene_component_budget", "waiting" end
     local identity = {binding_source="demo_local_experiment_instances", binding_revision=revision, scene_scope=scope,
         hanime_id="local-experiment", category="all_contacts", phase="experiment",
-        recognition_source="demo_local_experiment_instances", participant_bindings={}, participant_components={}}
+        recognition_source="demo_local_experiment_instances", scene_actor_bindings={}, participant_bindings={}, participant_components={}}
     for index, item in ipairs(scope.actors) do
         local chosen
         for _, component in ipairs(components) do
@@ -236,11 +275,20 @@ function Binding.sample(registry)
                 end
             end
         end
-        if chosen == nil then return nil, "scene_primary_component_unavailable", "waiting" end
+        if chosen == nil then
+            local component = item.slot ~= 1 and auxiliary_body(item.actor, scope.world) or nil
+            if component == nil then return nil, "scene_primary_component_unavailable", "waiting" end
+            chosen = {actor=item.actor, component=component, component_name=Safe.object_name(component),
+                source_slot=item.slot, auxiliary=true, mesh_identity=mesh_identity(component)}
+        end
         chosen.instance_key = table.concat({tostring(raw_address(scope.controller)), tostring(raw_address(scope.animation)), tostring(scope.group_id),
             tostring(raw_address(item.actor)), tostring(raw_address(chosen.component)),
             chosen.mesh_identity and tostring(raw_address(chosen.mesh_identity.object)) or "blueprint-primary"}, ":")
-        identity.participant_bindings[index], identity.participant_components[index] = chosen, chosen.component
+        identity.scene_actor_bindings[index] = chosen
+        if not chosen.auxiliary then
+            identity.participant_bindings[#identity.participant_bindings+1] = chosen
+            identity.participant_components[#identity.participant_components+1] = chosen.component
+        end
     end
     local valid, error = Binding.validate(identity)
     if not valid then return nil, error, "waiting" end

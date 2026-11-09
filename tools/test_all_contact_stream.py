@@ -20,6 +20,9 @@ def run(output):
         scripts = ROOT / folder / SUB
         lua.globals().scripts_path = scripts.as_posix()
         lua.globals().edition = edition
+        phases = ['preparation', 'normal', 'ending'] if edition == 'demo-ue4.25' else ['preparation', 'normal', 'special']
+        lua.globals().test_phases = lua.table_from(phases)
+        lua.globals().transition_phase = phases[-1]
         lua.execute(r'''
             package.path = scripts_path .. '/?.lua;' .. package.path
             lines = {}; tick = 0; calls = 0
@@ -79,7 +82,7 @@ def run(output):
             # A rig ID denotes stable facts; synthetic variants need a new ID.
             fallback=lua.table_from({'id':'position-only-fixture','role':'anya','motion_role':'female',
                                     'functional':{'right_hand':'R_Hand','left_foot':'L_Foot'}},recursive=True)
-            result=contract.resolve(fallback,lua.table_from({'hanime_id':'unlisted-special'}))
+            result=contract.resolve(fallback,lua.table_from({'hanime_id':'unlisted-ending'}))
             result=result[0] if isinstance(result,tuple) else result
             assert len(result.target_frames)==2 and all(f.mode=='point' for _,f in result.target_frames.items())
         reference_entry = {"id": "male-b-humanoid", "role": "male", "motion_role": "male", "functional": {
@@ -112,7 +115,7 @@ def run(output):
             local sample=assert(probe.sample({active=true,identity=identity}))
             assert(#sample.participants==2)
             first_key=sample.participants[1].stable_key
-            identity.hanime_id='unlisted-special';identity.phase='special'
+            identity.hanime_id='unlisted-'..transition_phase;identity.phase=transition_phase
             sample=assert(probe.sample({active=true,identity=identity}))
             assert(sample.participants[1].stable_key==first_key)
             -- An optional missing surface must not suppress other fresh positions.
@@ -129,7 +132,7 @@ def run(output):
             identity.participant_bindings[3]=nil
             assert(probe.sample({active=true,identity=identity}))
             stream=require('fd_tcode.core.skeleton_stream');stream.start()
-            for _,phase in ipairs({'preparation','normal','special'}) do
+            for _,phase in ipairs(test_phases) do
                 identity.phase=phase;tick=tick+1;step()
             end
         ''')
@@ -139,12 +142,12 @@ def run(output):
         assert all("referenceFrames" in r["trailer"] for r in participants)
         targets = [r for r in participants if len(r["trailer"]["targetFrames"]) == 9]
         assert targets and all(len(r["trailer"]["contactBones"]) == 9 for r in targets)
-        assert any(r["trailer"]["hanimePhase"] == "special" for r in targets)
+        assert all(any(r["trailer"]["hanimePhase"] == phase for r in targets) for phase in phases)
         lua.execute('stream.stop()')
         stopped=json.loads(lua.globals().lines[len(lua.globals().lines)])
         assert stopped['type']=='skeleton_frame_end' and stopped['participantCount']==0 and stopped['contactSelection']=='all'
         (output / f"{folder}.ndjson").write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in records)+"\n",encoding="utf-8")
-        print(folder, len(participants), "participant packets, all 9 surfaces in preparation/main/special; identity stable")
+        print(folder, len(participants), "participant packets, all 9 surfaces in " + '/'.join(phases) + "; identity stable")
 
     # The real Playtest lifecycle gate must remain separate from actor discovery.
     lua=LuaRuntime(unpack_returned_tuples=True)

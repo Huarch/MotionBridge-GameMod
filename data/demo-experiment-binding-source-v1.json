@@ -1,14 +1,22 @@
 {
   "schema": "fd-demo-experiment-binding-evidence/v1",
   "edition": "demo-ue4.25",
-  "checkedOn": "2026-11-09",
-  "scope": "installed Demo Desktop and VR packages; static declarations and Kismet only",
+  "checkedOn": "2026-11-10",
+  "scope": "installed Demo Desktop and VR source comparison; one live Demo Desktop Alet/male experiment",
   "runtimeVerified": false,
-  "controllers": ["/Game/BP/HSceneManager.HSceneManager_C", "/Game/BP/VRManager.VRManager_C"],
+  "controllers": [
+    "/Game/BP/HSceneManager.HSceneManager_C",
+    "/Game/BP/VRManager.VRManager_C"
+  ],
   "managerOwnership": "Both controllers declare CharacterGroupManager and AnimManager ActorComponent properties; instance binding additionally requires GetOwner to match the local controller.",
   "participantAssignment": {
     "function": "/Game/BP/HAnimManager.HAnimManager_C:SetupTargets",
-    "slots": ["FemaleAnimInstance", "TargetAAnimInstance", "TargetBAnimInstance", "TargetCAnimInstance"],
+    "slots": [
+      "FemaleAnimInstance",
+      "TargetAAnimInstance",
+      "TargetBAnimInstance",
+      "TargetCAnimInstance"
+    ],
     "array": "AnimInstanceList",
     "innerType": "InterfaceProperty IHAnimActor_C",
     "slotCount": 4,
@@ -31,7 +39,7 @@
     "The Desktop HSceneManager graph assigns AnimManager.Gruop, but the VRManager graph does not; Gruop equality is not a shared eligibility requirement.",
     "Visibility, a nearby actor, an action name or the existence of a manager cannot establish local experiment membership."
   ],
-  "bodyBinding": "BaseAnimCharacter.BodyParts is the current body-component array; GetCurrentPlayState uses its first element's AnimInstance. Require a catalogue-approved primary component in that actor's current BodyParts, registered and in the same world.",
+  "bodyBinding": "BaseAnimCharacter.BodyParts is the current body-component array. Require a catalogue-approved primary component in the same world. Honor explicit IsRegistered results; when the API is unavailable, require a current valid AnimInstance whose outer is this component, plus complete validated bone reads.",
   "desktopVrStructuralComparisons": [
     "HAnimManager.SetupTargets",
     "HAnimManager.PlayAnim",
@@ -44,5 +52,49 @@
     "CharacterGroupManager.SpawnCharacter"
   ],
   "comparisonResult": "The decoded instruction structures of these nine functions agree in the installed Desktop and VR packages.",
-  "unverified": ["Live UE4SS interface-property marshalling", "Live LocalPlayer/controller/component relationships", "Real preparation/main/ending transitions", "Hidden-body VR playback", "Physical-device motion"]
+  "unverified": [
+    "Other Demo characters, scene groups and attachments",
+    "Full exit/re-entry and world-transition acceptance",
+    "Playtest live instance graph",
+    "Hidden-body VR playback",
+    "Physical-device motion"
+  ],
+  "runtimeVerificationScope": "partial: Demo Desktop only; runtimeVerified remains false for full edition/lifecycle acceptance",
+  "acceptedAuxiliaryActors": [
+    {
+      "actorClassPath": "/Game/BP/Character/CharacterHandcuff.CharacterHandcuff_C",
+      "componentName": "Mesh_DoubleDildo",
+      "bodyComponentCount": 1,
+      "boneCount": 1,
+      "contactActor": false,
+      "evidence": "CharacterGroupManager imports this exact Blueprint/component pair. Live Demo Desktop slot 3 contains that actor, with one current body component and one-bone rig. It remains in complete scene pre/post validation; unknown or changed bodies still reject."
+    }
+  ],
+  "liveDemoDesktop": {
+    "observedOn": "2026-11-10",
+    "actors": [
+      "alet-humanoid",
+      "male-b-humanoid"
+    ],
+    "sampledBoneCounts": [
+      32,
+      12
+    ],
+    "sourceSelection": "current instance slots, independent of action names",
+    "registrationApi": "IsRegistered is not callable from this Lua interface; owned current AnimInstance fallback verified",
+    "phases": "Tester confirmed preparation first, then formal vaginal experiment. No user-facing Special actions in Demo.",
+    "formalCaptureReplay": {
+      "frames": 3390,
+      "before": {
+        "contact": 1422,
+        "noContact": 1968
+      },
+      "after": {
+        "contact": 3390,
+        "noContact": 0
+      },
+      "fix": "Plane alignment remains a ranking/rotation input, not a hard positional-contact veto."
+    },
+    "offlineBindingAssertions": 71
+  }
 }

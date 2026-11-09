@@ -11,6 +11,7 @@ local function object(name,class,world,super)
     function o:GetClass()
         local function klass(name,parent)
             return {valid=true,GetFName=function() return {ToString=function() return name end} end,
+                GetFullName=function() return "BlueprintGeneratedClass /Game/BP/Character/"..name:gsub("_C$","").."."..name end,
                 GetSuperStruct=function() return parent and klass(parent) or nil end}
         end
         return klass(self.class,super)
@@ -95,7 +96,46 @@ s=scene(1);s.animation.PrevAnimState=nil;check(acquire(s)==nil,"Unreadable playb
 s=scene(1);s.controller.Player=nil;check(acquire(s)==nil,"Missing local-player proof cannot fall back to action names")
 s=scene(1);local second=scene(1);s.controllers={s.controller,second.controller};check(acquire(s)==nil,"Multiple local scopes cannot choose an arbitrary controller")
 s=scene(1);s.components[1].primary=false;check(acquire(s)==nil,"Helper components cannot replace the main body")
+local function with_handcuff()
+    local result=scene(1,3)
+    result.actors[3].class="CharacterHandcuff_C"
+    result.components[3].name="actor-3.Mesh_DoubleDildo";result.components[3].entry=nil
+    result.components[3].GetNumBones=function() return 1 end
+    return result
+end
+s=with_handcuff();identity=acquire(s)
+check(identity and #identity.participant_bindings==2 and #identity.scene_actor_bindings==3,"A verified handcuff attachment stays scoped without becoming a contact actor")
+check(Binding.validate(identity),"A valid attachment and complete contact group must validate")
+s.components[3].GetNumBones=function() return 2 end
+check(not Binding.validate(identity),"A changed prop skeleton invalidates the scene")
+check(acquire(s)==nil,"Changed auxiliary rigs cannot be silently skipped")
+s=with_handcuff();s.actors[3].class="UnknownActor_C"
+check(acquire(s)==nil,"An unknown non-contact actor must not inherit the attachment exemption")
+s=with_handcuff();s.components[3].entry={id="contact-rig",role="female"};s.components[3].primary=false
+check(acquire(s)==nil,"A catalogue contact rig cannot be exempted as an attachment")
+s=with_handcuff();s.components[3].name="actor-3.OtherMesh"
+check(acquire(s)==nil,"The attachment exemption requires the exact component identity")
+s=with_handcuff();identity=acquire(s);table.remove(identity.participant_bindings)
+check(not Binding.validate(identity),"An attachment must not conceal a missing contact participant")
 s=scene(1);s.actors[1].BodyParts=array({});check(acquire(s)==nil,"The chosen body must be in the actor's current BodyParts")
+s=scene(1)
+local fallback_component=s.components[1]
+fallback_component.IsRegistered=function() error("attempt to call a TrivialObject value") end
+local anim=object("animation-instance","AnimInstance",s.world);anim.outer=fallback_component
+fallback_component.GetAnimInstance=function() return anim end
+identity=acquire(s)
+check(identity~=nil,"Demo's unavailable registration API requires a current owned animation instance")
+fallback_component.GetAnimInstance=function() return nil end
+check(not Binding.validate(identity),"An unavailable animation instance must close the fallback readiness gate")
+check(acquire(s)==nil,"Missing readiness proof must not admit a component")
+anim.outer=s.components[2];fallback_component.GetAnimInstance=function() return anim end
+check(acquire(s)==nil,"A borrowed animation instance cannot prove component readiness")
+anim.outer=fallback_component;anim.valid=false
+check(acquire(s)==nil,"A destroyed animation instance cannot prove component readiness")
+anim.valid=true;fallback_component.IsRegistered=function() return false end
+check(acquire(s)==nil,"An explicit unregistered result must not use the fallback")
+fallback_component.IsRegistered=function() return nil end
+check(acquire(s)==nil,"A malformed registration result must fail closed")
 s=scene(1);identity=acquire(s);s.components[1].registered=false;check(not Binding.validate(identity),"Unregistered components invalidate the sample")
 s=scene(1);identity=acquire(s);s.actors[1].BodyParts=array({s.components[2]});check(not Binding.validate(identity),"A body replacement cannot leave the old component bound")
 s=scene(1);identity=acquire(s);s.components[1].SkeletalMesh=object("new mesh","SkeletalMesh",s.world)
@@ -109,7 +149,7 @@ replaced=Binding.sample(s.registry)
 check(replaced and replaced.participant_bindings[1].instance_key~=identity.participant_bindings[1].instance_key,"A new group cannot inherit prior contact history on reused actors")
 
 -- Real detector dispatch and real bone sampler; legacy name paths must throw.
-s=scene(1)
+s=with_handcuff()
 local forbidden=setmetatable({clear=function() end},{__index=function(_,key) return function() error("legacy path called: "..key) end end})
 package.preload["fd_tcode.config"]=function() return {all_contact_sampling_enabled=true} end
 package.preload["fd_tcode.core.hanime_component_registry"]=function() return s.registry end
@@ -138,7 +178,12 @@ for _,c in ipairs(s.components) do
 end
 local probe=require("fd_tcode.core.generic_hanime_probe")
 local sample=probe.sample(active)
-check(sample and #sample.participants==2,"The actual sampler must read the complete instance group")
+check(sample and #sample.participants==2,"The actual sampler must read both contact actors while retaining the verified attachment in scene scope")
+check(#active.identity.scene_actor_bindings==3,"The sampler must not discard attachment scope validation")
+local attachment_bones=s.components[3].GetNumBones
+s.components[3].GetNumBones=function() return 2 end
+check(probe.sample(active)==nil,"A changed attachment must invalidate the whole sample")
+s.components[3].GetNumBones=attachment_bones
 check(sample.participants[1].stable_key:find(active.identity.participant_bindings[1].instance_key,1,true)~=nil,"Wire identity must preserve the concrete scene instance")
 change="body"
 check(probe.sample(active)==nil,"Body replacement during a read must discard the complete sample")
