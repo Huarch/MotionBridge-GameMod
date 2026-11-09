@@ -106,6 +106,14 @@ def run(output):
             local saved=target_values[omitted];target_values[omitted]=nil
             assert(probe.sample({active=true,identity=identity}))
             target_values[omitted]=saved
+            -- A failed third participant cannot be dropped just because
+            -- the surviving two still form a reference/target pair.
+            identity.participant_bindings[3]={component=component('extra',{}),
+                component_name='extra',catalog_entry=target_entry,participant_priority=2}
+            local partial,partial_reason=probe.sample({active=true,identity=identity})
+            assert(partial==nil and partial_reason:find('incomplete',1,true),partial_reason)
+            identity.participant_bindings[3]=nil
+            assert(probe.sample({active=true,identity=identity}))
             stream=require('fd_tcode.core.skeleton_stream');stream.start()
             for _,phase in ipairs({'preparation','normal','special'}) do
                 identity.phase=phase;tick=tick+1;step()
@@ -118,6 +126,9 @@ def run(output):
         targets = [r for r in participants if len(r["trailer"]["targetFrames"]) == 9]
         assert targets and all(len(r["trailer"]["contactBones"]) == 9 for r in targets)
         assert any(r["trailer"]["hanimePhase"] == "special" for r in targets)
+        lua.execute('stream.stop()')
+        stopped=json.loads(lua.globals().lines[len(lua.globals().lines)])
+        assert stopped['type']=='skeleton_frame_end' and stopped['participantCount']==0 and stopped['contactSelection']=='all'
         (output / f"{folder}.ndjson").write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in records)+"\n",encoding="utf-8")
         print(folder, len(participants), "participant packets, all 9 surfaces in preparation/main/special; identity stable")
 

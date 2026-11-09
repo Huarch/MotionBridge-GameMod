@@ -278,13 +278,17 @@ local function close_spool()
 end
 
 local function frame_end_json(frame, state, reason)
-    return string.format(
+    local encoded = string.format(
         '{"type":"skeleton_frame_end","sessionId":"%s","frameSequence":%d,"timestampMs":%d,"sampleUnixMs":%d,"clockKind":"wall_seconds","participantCount":%d,"state":"%s","reason":"%s","edition":"%s","runtimeVariant":"%s","exporterVersion":"%s"%s}',
         json_escape(SkeletonStream.session_id), frame.sequence,
         frame.timestamp_ms or frame.sample_unix_ms, frame.sample_unix_ms,
         frame.participant_count, state, json_escape(reason), json_escape(Config.game_edition),
         json_escape(Config.runtime_variant), json_escape(exporter_version), timing_json(frame)
     )
+    if Config.all_contact_sampling_enabled == true then
+        encoded = string.sub(encoded,1,-2) .. ',"contactSelection":"all"}'
+    end
+    return encoded
 end
 
 local function clear_spool_file()

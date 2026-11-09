@@ -248,6 +248,9 @@ function GenericHAnimeProbe.sample(hanime)
             .. table.concat(identity.motion_reference_missing, ",")
     end
     local bindings = unique_live_bindings(identity)
+    if Config.all_contact_sampling_enabled == true and #bindings ~= #(identity.participant_bindings or {}) then
+        return nil, "all-contact participant binding incomplete"
+    end
     if #bindings == 0 then
         return nil, "exact HAnime has no live registered participant components"
     end
