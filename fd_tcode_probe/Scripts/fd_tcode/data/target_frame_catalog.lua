@@ -1,7 +1,7 @@
 -- Demo UE4.25 target contact surfaces verified from exported REFSKELT data.
--- Penetration entrances use a stable torso/thigh plane for translations;
--- deforming labia/anal-ring bones are deliberately excluded from the
--- per-frame intersection normal. Surface contacts retain point translations.
+-- Vaginal direction uses the rigid M_Gen axes verified from both Demo rigs;
+-- a torso/thigh plane describes the torso, not the entrance direction.
+-- Other uncalibrated planes retain their landmark estimates.
 
 local function plane(source, origin, forward, left, right, translation_mode)
     return {
@@ -37,6 +37,11 @@ end
 local function vaginal_entrance()
     local frame = entrance("M_Gen", "M_Gen")
     frame.contactSemantic = "vaginal_origin"
+    -- REFSKELT: the labia extend mainly along M_Gen -Y, with left/right
+    -- separation along X. Use the rigid axis, not a deforming labial ring.
+    frame.orientationBone = "M_Gen"
+    frame.orientationUpAxis = "+local_y"
+    frame.orientationRightAxis = "-local_x"
     return frame
 end
 

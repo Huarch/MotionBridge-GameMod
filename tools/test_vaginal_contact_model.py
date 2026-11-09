@@ -18,6 +18,7 @@ def run(output: Path):
     for edition, wire_edition, catalog_id, expected_count, filename in (
         ("fallen-doll-demo", "demo-ue4.25", "alet-humanoid", 2, "demo.ndjson"),
         ("fallen-doll-playtest", "playtest-ue5", "ada-humanoid", 10, "playtest-ada.ndjson"),
+        ("fallen-doll-playtest", "playtest-ue5", "alet-humanoid", 10, "playtest-alet.ndjson"),
     ):
         lua = LuaRuntime(unpack_returned_tuples=True)
         catalog = lua.execute((ROOT / edition / SCRIPTS / "data/target_frame_catalog.lua").read_text(encoding="utf-8"))
@@ -26,6 +27,12 @@ def run(output: Path):
         for character, surfaces in catalog.catalogs.items():
             selected = [f for _, f in surfaces.items() if f.contactSemantic == "vaginal_origin"]
             assert len(selected) == 1, (edition, character)
+            if edition == "fallen-doll-demo" or character == "alet-humanoid":
+                assert selected[0].orientationBone == "M_Gen", "Verified rigid entrance direction was lost"
+                assert selected[0].orientationUpAxis == "+local_y"
+                assert selected[0].orientationRightAxis == "-local_x"
+            else:
+                assert selected[0].orientationBone is None, "Unverified Playtest axes must not inherit Alet calibration"
             assert selected[0].mode == "plane_intersection"
             assert selected[0].translationMode == "plane_intersection"
             assert selected[0].sourceBone == selected[0].originBone
@@ -101,6 +108,10 @@ def run(output: Path):
         assert records[-1]["edition"] == wire_edition
         assert records[1]["trailer"]["targetFrames"][0]["contactSemantic"] == "vaginal_origin"
         assert records[1]["trailer"]["targetFrames"][0]["sourceBone"] == spec["sourceBone"]
+        if spec.get("orientationBone"):
+            encoded = records[1]["trailer"]["targetFrames"][0]
+            for field in ("orientationBone", "orientationUpAxis", "orientationRightAxis"):
+                assert encoded[field] == spec[field], "Rigid entrance axes must survive the real serializer"
         assert len(records[0]["bones"]) == 4 and len(records[1]["bones"]) == 4
         (output / filename).write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in records) + "\n", encoding="utf-8")
         print(edition, expected_count, "explicit vaginal catalog entries; actual serializer preserved", spec["sourceBone"])
