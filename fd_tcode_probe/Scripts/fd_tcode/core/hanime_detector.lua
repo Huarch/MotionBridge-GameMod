@@ -6,6 +6,7 @@ local MotionContract = require("fd_tcode.core.hanime_motion_contract")
 local Log = require("fd_tcode.core.log")
 local Safe = require("fd_tcode.core.safe")
 local SkeletonCatalog = require("fd_tcode.core.skeleton_catalog")
+local ExperimentBinding = require("fd_tcode.core.experiment_binding")
 local HAnimeDetector = {
     candidate_id = nil,
     candidate_frames = 0,
@@ -392,6 +393,11 @@ local function status(state, active, observation, reason)
 end
 
 function HAnimeDetector.sample()
+    if Config.all_contact_sampling_enabled == true then
+        local identity, reason, state = ExperimentBinding.sample(ComponentRegistry)
+        HAnimeDetector.active = identity
+        return status(identity and "active" or state or "waiting", identity ~= nil, {}, reason)
+    end
     local observed, observation = observe()
     if observed ~= nil then
         HAnimeDetector.empty_frames = 0
@@ -469,6 +475,7 @@ function HAnimeDetector.sample()
 end
 
 function HAnimeDetector.clear_cache()
+    ExperimentBinding.clear()
     ComponentRegistry.clear()
     HAnimeDetector.candidate_id = nil
     HAnimeDetector.candidate_frames = 0

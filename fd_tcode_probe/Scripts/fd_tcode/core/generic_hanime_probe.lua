@@ -133,6 +133,7 @@ local function read_component(binding, identity)
         component = component,
         component_name = binding.component_name or Safe.object_name(component) or "<unknown>",
         component_match_method = (binding.component_evidence or {}).method,
+        instance_key = binding.instance_key,
         catalog = entry.id,
         catalog_role = entry.role,
         role = contract.role,
@@ -205,6 +206,7 @@ local function assign_stable_indices(participants)
         participant.stable_key = string.format("fallen-doll:%s:%d", participant.role, index)
         if participant.all_contacts then
             participant.stable_key = "fallen-doll:" .. participant.catalog .. ":" .. participant.component_name
+            if participant.instance_key then participant.stable_key = participant.stable_key .. ":" .. participant.instance_key end
         end
     end
 end
@@ -243,6 +245,12 @@ function GenericHAnimeProbe.sample(hanime)
         return nil, "HAnime gate is not active"
     end
     local identity = hanime.identity or {}
+    local scene_binding = identity.binding_source == "demo_local_experiment_instances"
+        and require("fd_tcode.core.experiment_binding") or nil
+    if scene_binding ~= nil then
+        local valid, reason = scene_binding.validate(identity)
+        if not valid then return nil, reason end
+    end
     if type(identity.motion_reference_missing) == "table" and #identity.motion_reference_missing > 0 then
         return nil, "motion contract reference missing after restricted rescan: "
             .. table.concat(identity.motion_reference_missing, ",")
@@ -276,6 +284,10 @@ function GenericHAnimeProbe.sample(hanime)
     end
 
     assign_stable_indices(participants)
+    if scene_binding ~= nil then
+        local valid, reason = scene_binding.validate(identity)
+        if not valid then return nil, reason end
+    end
     update_binding(participants, identity.hanime_id)
     return {
         participants = participants,

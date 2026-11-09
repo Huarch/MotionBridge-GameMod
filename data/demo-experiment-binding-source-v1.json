@@ -1,0 +1,48 @@
+{
+  "schema": "fd-demo-experiment-binding-evidence/v1",
+  "edition": "demo-ue4.25",
+  "checkedOn": "2026-11-09",
+  "scope": "installed Demo Desktop and VR packages; static declarations and Kismet only",
+  "runtimeVerified": false,
+  "controllers": ["/Game/BP/HSceneManager.HSceneManager_C", "/Game/BP/VRManager.VRManager_C"],
+  "managerOwnership": "Both controllers declare CharacterGroupManager and AnimManager ActorComponent properties; instance binding additionally requires GetOwner to match the local controller.",
+  "participantAssignment": {
+    "function": "/Game/BP/HAnimManager.HAnimManager_C:SetupTargets",
+    "slots": ["FemaleAnimInstance", "TargetAAnimInstance", "TargetBAnimInstance", "TargetCAnimInstance"],
+    "array": "AnimInstanceList",
+    "innerType": "InterfaceProperty IHAnimActor_C",
+    "slotCount": 4,
+    "optionalNullSlots": "Non-primary slots may be null; a non-null invalid actor is not an empty slot.",
+    "evidence": "SetupTargets copies the four inputs to their instance properties, then constructs AnimInstanceList from those same four properties. Both controller graphs forward their current setup-target arguments to SetupTargets."
+  },
+  "lifecycle": {
+    "requestedState": "HAnimManager.AnimState",
+    "idleState": 0,
+    "preparationState": 1,
+    "evidence": "PlayAnim assigns its State input to AnimState. HSceneManager pose selection and VRManager.SelectPoseState request state 1; group idle/reset requests state 0.",
+    "playingState": "HAnimManager.PrevAnimState",
+    "playingEvidence": "CheckAnimStateChange obtains GetCurrentAnimState, stores it in PrevAnimState and broadcasts it. GetCurrentAnimState delegates to the current FemaleAnimInstance actor's GetCurrentPlayState.",
+    "sectionEvidence": "BaseAnimCharacter.GetCurrentPlayState returns 0 for absent Montage/body or no section, maps SP1/SP2/SP3 to 13/14/15 and otherwise parses S<number>.",
+    "rule": "Requested state 0 closes. Requested active plus actual playback in 1..15 may sample after instance validation. Unavailable or zero playback waits and cannot prove no contact."
+  },
+  "rejectedShortcuts": [
+    "CharacterGroupManager.SpawnCharacter builds AllTragets from 19 cached actors including other groups and props; it is not the active participant list.",
+    "SpawnCharacter supplies no Actor Owner for those spawned objects; do not copy Playtest's actor.Owner == performer rule into Demo.",
+    "The Desktop HSceneManager graph assigns AnimManager.Gruop, but the VRManager graph does not; Gruop equality is not a shared eligibility requirement.",
+    "Visibility, a nearby actor, an action name or the existence of a manager cannot establish local experiment membership."
+  ],
+  "bodyBinding": "BaseAnimCharacter.BodyParts is the current body-component array; GetCurrentPlayState uses its first element's AnimInstance. Require a catalogue-approved primary component in that actor's current BodyParts, registered and in the same world.",
+  "desktopVrStructuralComparisons": [
+    "HAnimManager.SetupTargets",
+    "HAnimManager.PlayAnim",
+    "HAnimManager.CheckAnimStateChange",
+    "VRManager.SelectPoseState",
+    "VRManager.ExecuteUbergraph_VRManager",
+    "BaseAnimCharacter.GetCurrentPlayState",
+    "BaseAnimCharacter.SetupBodyParts",
+    "CharacterGroupManager.OnEventSetupTragets",
+    "CharacterGroupManager.SpawnCharacter"
+  ],
+  "comparisonResult": "The decoded instruction structures of these nine functions agree in the installed Desktop and VR packages.",
+  "unverified": ["Live UE4SS interface-property marshalling", "Live LocalPlayer/controller/component relationships", "Real preparation/main/ending transitions", "Hidden-body VR playback", "Physical-device motion"]
+}

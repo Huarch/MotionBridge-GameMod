@@ -30,6 +30,17 @@ local function optional_precision_capture()
 end
 
 local function register_hanime_events()
+    if Config.all_contact_sampling_enabled == true then
+        local world_ok, world_error = pcall(function()
+            NotifyOnNewObject("/Script/Engine.World", function()
+                -- Invalidate Lua caches only; construction callbacks never read
+                -- participants or retain the just-created World wrapper.
+                HAnimeDetector.clear_cache()
+                HAnimeStreamGate.notify_hanime_event()
+            end)
+        end)
+        if not world_ok then Log.warn("World cache boundary unavailable: " .. tostring(world_error)) end
+    end
     local created_ok, created_error = pcall(function()
         NotifyOnNewObject("/Script/Engine.SkeletalMeshComponent", function(component)
             HAnimeDetector.queue_component(component)

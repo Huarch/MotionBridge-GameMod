@@ -1,8 +1,8 @@
 -- Low-frequency HAnime gate for the Demo runtime.
 --
--- Menu and room-idle states run only this 4 Hz identity watcher. The 50 Hz
--- functional-bone loop is created after an exact HAnime is confirmed and
--- destroys itself when that gate becomes inactive.
+-- Menu and room-idle states run only this 4 Hz watcher. All-contact mode
+-- requires a current local instance scope; legacy mode requires exact HAnime.
+-- The 50 Hz bone loop starts only while that gate is active and stops on exit.
 
 local Config = require("fd_tcode.config")
 local HAnimeDetector = require("fd_tcode.core.hanime_detector")
@@ -97,8 +97,9 @@ function Gate.start()
     _G.FD_TCODE_DEMO_GATE_HANDLE = Gate.loop_handle
     ExecuteInGameThread(review_once)
     Log.info(string.format(
-        "HAnime gate armed at %.1f Hz; 50 Hz skeleton sampling starts only after exact HAnime activation",
-        1000 / Config.hanime_poll_interval_ms
+        "HAnime gate armed at %.1f Hz; 50 Hz skeleton sampling requires %s",
+        1000 / Config.hanime_poll_interval_ms,
+        Config.all_contact_sampling_enabled == true and "local experiment instances" or "exact HAnime activation"
     ))
 end
 

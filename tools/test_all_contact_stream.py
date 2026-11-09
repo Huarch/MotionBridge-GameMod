@@ -52,6 +52,19 @@ def run(output):
         if isinstance(contract, tuple): contract = contract[0]
         catalog = lua.eval("require('fd_tcode.data.target_frame_catalog')")
         if isinstance(catalog, tuple): catalog = catalog[0]
+        rigs = lua.eval("require('fd_tcode.core.skeleton_catalog')")
+        if isinstance(rigs, tuple): rigs = rigs[0]
+        female_rigs = 0
+        for _, entry in rigs.entries.items():
+            result = contract.resolve(entry, lua.table_from({"hanime_id": "unlisted-preparation-or-special"}))
+            result = result[0] if isinstance(result, tuple) else result
+            assert result is not None, (edition, entry.id)
+            assert len(result.target_frames) or len(result.reference_frames), (edition, entry.id)
+            if entry.motion_role == "female":
+                female_rigs += 1
+                assert len(result.target_frames) == 9, (edition, entry.id, "missing target surface")
+        assert female_rigs > 0
+        print(folder, sum(1 for _ in rigs.entries.items()), "rig contracts resolve;", female_rigs, "female rigs each declare all 9 surfaces")
         for catalog_id, frames in catalog.catalogs.items():
             entry = lua.table_from({"id": catalog_id, "motion_role": "female", "role": "female"})
             result = contract.resolve(entry, lua.table_from({"hanime_id": "unlisted-special", "category": "hand"}))
@@ -63,7 +76,8 @@ def run(output):
                 "left_breast_contact", "right_breast_contact"}
         target_entry = {"id": target_id, "role": "female", "motion_role": "female"}
         if edition == 'demo-ue4.25':
-            fallback=lua.table_from({'id':'anya-humanoid','role':'anya','motion_role':'female',
+            # A rig ID denotes stable facts; synthetic variants need a new ID.
+            fallback=lua.table_from({'id':'position-only-fixture','role':'anya','motion_role':'female',
                                     'functional':{'right_hand':'R_Hand','left_foot':'L_Foot'}},recursive=True)
             result=contract.resolve(fallback,lua.table_from({'hanime_id':'unlisted-special'}))
             result=result[0] if isinstance(result,tuple) else result

@@ -459,10 +459,10 @@ local function sample_once()
         end
         SkeletonStream.was_hanime_active = false
         if SkeletonStream.stop_when_inactive then
-            write_empty_frame("inactive", hanime.reason)
+            write_empty_frame(hanime.state == "waiting" and "waiting" or "inactive", hanime.reason)
             stop_internal("hanime-inactive", true)
         else
-            write_empty_frame("inactive", hanime.reason)
+            write_empty_frame(hanime.state == "waiting" and "waiting" or "inactive", hanime.reason)
         end
         return
     end
@@ -470,6 +470,7 @@ local function sample_once()
 
     local sample, sample_error = GenericHAnimeProbe.sample(hanime)
     if sample == nil then
+        if Config.all_contact_sampling_enabled == true then SkeletonStream.samples_until_hanime_poll = 0 end
         local warning_interval = math.max(1, math.floor(2000 / Config.skeleton_sample_interval_ms))
         if SkeletonStream.attempt_count == 1 or SkeletonStream.attempt_count % warning_interval == 0 then
             Log.warn("skeleton sample waiting: " .. tostring(sample_error))
