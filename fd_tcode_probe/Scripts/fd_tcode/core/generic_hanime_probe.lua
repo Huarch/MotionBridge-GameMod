@@ -74,7 +74,8 @@ local function read_component(binding, identity)
     -- A target's direction landmarks and alternative contacts may be absent
     -- while its primary position remains fresh. References and old contracts
     -- without declared contact frames retain their complete-read requirement.
-    local partial_contact = contract.kind == "target" and #(contract.target_frames or {}) > 0
+    local partial_contact = contract.all_contacts == true
+        or (contract.kind == "target" and #(contract.target_frames or {}) > 0)
     local first_read_error = nil
     local source_bones = contract.source_bones or {}
     for _, bone_name in ipairs(requested_bone_names) do
@@ -91,12 +92,18 @@ local function read_component(binding, identity)
     end
     if partial_contact then
         local has_contact_position = false
-        for _, frame in ipairs(contract.target_frames) do
+        for _, frame in ipairs(contract.target_frames or {}) do
             local center_available = frame.originMode ~= "lateral_midpoint"
                 or (bones[frame.leftBone] ~= nil and bones[frame.rightBone] ~= nil)
             if center_available and bones[frame.sourceBone] ~= nil and bones[frame.originBone] ~= nil then
                 has_contact_position = true
                 break
+            end
+        end
+        for _, frame in ipairs(contract.reference_frames or {}) do
+            if bones[frame.referenceOriginBone] and bones[frame.referenceSupportBone]
+                and (frame.axisFallback or (bones[frame.referenceDirectionBone] and bones[frame.referenceTipBone])) then
+                has_contact_position = true
             end
         end
         if not has_contact_position then
@@ -134,8 +141,10 @@ local function read_component(binding, identity)
         -- The target contract is built from the edition-specific unpacked
         -- skeleton catalog.  Export it explicitly so the bridge never has to
         -- infer a genital/anal/mouth socket from a generic bone-name list.
-        contact_bone_names = contract.kind == "target" and (contract.preferred_bone_names or {}) or {},
+        contact_bone_names = (contract.kind == "target" or contract.all_contacts) and (contract.preferred_bone_names or {}) or {},
         target_frames = contract.target_frames or {},
+        reference_frames = contract.reference_frames or {},
+        all_contacts = contract.all_contacts == true,
         participant_tag = binding.participant_tag,
         participant_slot = binding.participant_slot,
         participant_priority = binding.participant_priority or 0,
@@ -194,6 +203,9 @@ local function assign_stable_indices(participants)
         participant.role_index = index
         participant.model_name = string.format("fd:%s:%d", participant.catalog, index)
         participant.stable_key = string.format("fallen-doll:%s:%d", participant.role, index)
+        if participant.all_contacts then
+            participant.stable_key = "fallen-doll:" .. participant.catalog .. ":" .. participant.component_name
+        end
     end
 end
 

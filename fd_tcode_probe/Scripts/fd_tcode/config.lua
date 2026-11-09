@@ -62,6 +62,8 @@ return {
     -- participant. F8Studio enables/disables candidates and chooses priority.
     -- Full-body debug skeletons are deliberately excluded from this loop.
     skeleton_sample_interval_ms = 20,
+    -- Branch protocol: all declared contact surfaces and rig reference chains.
+    all_contact_sampling_enabled = true,
     -- HAnime/Montage discovery reads only cached primary components and does
     -- not need to run on every motion frame.
     hanime_poll_interval_ms = 250,

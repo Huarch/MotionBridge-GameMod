@@ -450,6 +450,9 @@ function Contract.resolve(entry, identity)
     if type(entry) ~= "table" then
         return nil, "component is not in the unpacked skeleton catalog"
     end
+    if Config.all_contact_sampling_enabled == true then
+        return require("fd_tcode.core.all_contact_contract").resolve(entry)
+    end
     identity = type(identity) == "table" and identity or {}
 
     if entry.nonhuman_direct == true then

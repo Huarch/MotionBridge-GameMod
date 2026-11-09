@@ -1,0 +1,150 @@
+"""Run both real edition contracts, samplers and serializers with live-pose mocks.
+
+This verifies the wire pipeline, not Unreal reflection or physical-device motion.
+"""
+import argparse
+import json
+import tempfile
+from pathlib import Path
+from lupa import LuaRuntime
+
+ROOT = Path(__file__).resolve().parents[2]
+SUB = Path("fd_tcode_probe/Scripts")
+
+
+def run(output):
+    output.mkdir(parents=True, exist_ok=True)
+    for folder, edition, target_id in (("fallen-doll-demo", "demo-ue4.25", "alet-humanoid"),
+                                       ("fallen-doll-playtest", "playtest-ue5", "juzi-humanoid")):
+        lua = LuaRuntime(unpack_returned_tuples=True)
+        scripts = ROOT / folder / SUB
+        lua.globals().scripts_path = scripts.as_posix()
+        lua.globals().edition = edition
+        lua.execute(r'''
+            package.path = scripts_path .. '/?.lua;' .. package.path
+            lines = {}; tick = 0; calls = 0
+            os.time = function() return 1000 end
+            os.clock = function() return tick * .02 end
+            os.execute = function() return true end
+            io.open = function() return {
+                write=function(self,line) lines[#lines+1]=line; return self end,
+                flush=function() return true end, close=function() end,
+                seek=function() return 0 end} end
+            LoopInGameThreadWithDelay=function(_,callback) step=callback;return 1 end
+            CancelDelayedAction=function() end
+            package.preload['fd_tcode.config']=function() return {
+                game_edition=edition, version='all-contact-test',all_contact_sampling_enabled=true,
+                skeleton_spool_path='mock.ndjson',skeleton_sample_interval_ms=20,skeleton_sample_limit=0,
+                skeleton_log_interval_frames=500,hanime_poll_interval_ms=20,
+                skeleton_spool_flush_interval_frames=1,hanime_confirm_frames=1} end
+            package.preload['fd_tcode.core.log']=function() return {info=function() end,warn=function() end,error=function() end} end
+            package.preload['fd_tcode.core.safe']=function() return {
+                is_object=function(v) return v~=nil end,object_name=function(v) return v.name end,
+                transform_values=function(v) return v end,is_valid_transform=function(v) return v~=nil end} end
+            FName=function(v) return v end
+            StaticFindObject=function() return function(component,name,space) return component:GetSocketTransform(name,space) end end
+            function bone(x,y,z) return {position={x,y,z},rotation={0,0,0,1}} end
+            function component(name,values) return {name=name,values=values,
+                IsRegistered=function() return true end,
+                GetSocketTransform=function(self,name) calls=calls+1;return self.values[name] end} end
+        ''')
+        contract = lua.eval("require('fd_tcode.core.hanime_motion_contract')")
+        if isinstance(contract, tuple): contract = contract[0]
+        catalog = lua.eval("require('fd_tcode.data.target_frame_catalog')")
+        if isinstance(catalog, tuple): catalog = catalog[0]
+        for catalog_id, frames in catalog.catalogs.items():
+            entry = lua.table_from({"id": catalog_id, "motion_role": "female", "role": "female"})
+            result = contract.resolve(entry, lua.table_from({"hanime_id": "unlisted-special", "category": "hand"}))
+            result = result[0] if isinstance(result, tuple) else result
+            assert len(result.target_frames) == 9, (edition, catalog_id)
+            assert len(set(result.bone_names.values())) == len(result.bone_names)
+            assert {f.contactSemantic for _, f in result.target_frames.items()} == {
+                "vaginal_origin", "anal_origin", "mouth_origin", "left_hand", "right_hand", "left_foot", "right_foot",
+                "left_breast_contact", "right_breast_contact"}
+        target_entry = {"id": target_id, "role": "female", "motion_role": "female"}
+        if edition == 'demo-ue4.25':
+            fallback=lua.table_from({'id':'anya-humanoid','role':'anya','motion_role':'female',
+                                    'functional':{'right_hand':'R_Hand','left_foot':'L_Foot'}},recursive=True)
+            result=contract.resolve(fallback,lua.table_from({'hanime_id':'unlisted-special'}))
+            result=result[0] if isinstance(result,tuple) else result
+            assert len(result.target_frames)==2 and all(f.mode=='point' for _,f in result.target_frames.items())
+        reference_entry = {"id": "male-b-humanoid", "role": "male", "motion_role": "male", "functional": {
+            "primary_origin": "Penis01", "primary_tip": "Penis02", "extended_tip": "Penis09", "support": "M_Hips"}}
+        lua.globals().target_entry = lua.table_from(target_entry, recursive=True)
+        lua.globals().reference_entry = lua.table_from(reference_entry, recursive=True)
+        lua.execute(r'''
+            local Contract=require('fd_tcode.core.hanime_motion_contract')
+            target_contract=Contract.resolve(target_entry,{hanime_id='unlisted',category='hand'})
+            target_values={}
+            for _,name in ipairs(target_contract.bone_names) do target_values[name]=bone(100,10,5) end
+            for i,spec in ipairs(target_contract.target_frames) do
+                local x = spec.contactSemantic=='right_foot' and 0 or 100+i*10
+                target_values[spec.sourceBone]=bone(x,10,0)
+                target_values[spec.originBone]=bone(x,10,0)
+                if spec.forwardBone then target_values[spec.forwardBone]=bone(x,10,3) end
+                if spec.leftBone then target_values[spec.leftBone]=bone(x-3,10,0) end
+                if spec.rightBone then target_values[spec.rightBone]=bone(x+3,10,0) end
+            end
+            reference_values={Penis01=bone(0,0,0),Penis02=bone(0,5,0),Penis09=bone(0,20,0),
+                M_Hips=bone(0,0,0),M_Spine1=bone(0,0,20),L_Thigh=bone(-10,0,0),R_Thigh=bone(10,0,0)}
+            reference_component=component('reference-actor',reference_values)
+            target_component=component('target-actor',target_values)
+            identity={hanime_id='unlisted-preparation',category='hand',phase='preparation',participant_bindings={
+                {component=reference_component,catalog_entry=reference_entry,component_name='reference-actor'},
+                {component=target_component,catalog_entry=target_entry,component_name='target-actor'}}}
+            package.preload['fd_tcode.core.hanime_detector']=function() return {
+                clear_cache=function() end,sample=function() return {active=true,state='active',identity=identity} end} end
+            probe=require('fd_tcode.core.generic_hanime_probe')
+            local sample=assert(probe.sample({active=true,identity=identity}))
+            assert(#sample.participants==2)
+            first_key=sample.participants[1].stable_key
+            identity.hanime_id='unlisted-special';identity.phase='special'
+            sample=assert(probe.sample({active=true,identity=identity}))
+            assert(sample.participants[1].stable_key==first_key)
+            -- An optional missing surface must not suppress other fresh positions.
+            local omitted=target_contract.target_frames[1].sourceBone
+            local saved=target_values[omitted];target_values[omitted]=nil
+            assert(probe.sample({active=true,identity=identity}))
+            target_values[omitted]=saved
+            stream=require('fd_tcode.core.skeleton_stream');stream.start()
+            for _,phase in ipairs({'preparation','normal','special'}) do
+                identity.phase=phase;tick=tick+1;step()
+            end
+        ''')
+        records = [json.loads(v) for _, v in lua.globals().lines.items()]
+        participants = [r for r in records if r["type"] == "skeleton_binary"]
+        assert participants and all(r["trailer"]["contactSelection"] == "all" for r in participants)
+        assert all("referenceFrames" in r["trailer"] for r in participants)
+        targets = [r for r in participants if len(r["trailer"]["targetFrames"]) == 9]
+        assert targets and all(len(r["trailer"]["contactBones"]) == 9 for r in targets)
+        assert any(r["trailer"]["hanimePhase"] == "special" for r in targets)
+        (output / f"{folder}.ndjson").write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in records)+"\n",encoding="utf-8")
+        print(folder, len(participants), "participant packets, all 9 surfaces in preparation/main/special; identity stable")
+
+    # The real Playtest lifecycle gate must remain separate from actor discovery.
+    lua=LuaRuntime(unpack_returned_tuples=True)
+    lua.globals().scripts_path=(ROOT/'fallen-doll-playtest'/SUB).as_posix()
+    lua.execute(r'''
+        package.path=scripts_path..'/?.lua;'..package.path
+        package.preload['fd_tcode.core.log']=function() return {info=function() end,warn=function() end} end
+        RegisterHook=function(path,callback) hook=callback;return 1,2 end
+        gate=require('fd_tcode.core.local_player_action_gate')
+        observed=false;gate.start(function(active) observed=active end)
+        assert(not gate.is_active() and not observed)
+        local function param(value) return {get=function() return value end} end
+        hook(nil,param(999),param(999),param(2))
+        assert(gate.is_active() and observed)
+        hook(nil,param(2),param(2),param(0))
+        assert(not gate.is_active() and not observed)
+        hook(nil,param(0),param(0),param(4))
+        assert(gate.is_active())
+        gate.world_changed()
+        assert(not gate.is_active() and not observed)
+    ''')
+    print('Playtest local gate: inactive by default, validated enum slot, enter/exit/world reset passed')
+
+
+if __name__ == "__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--output-dir",type=Path,default=Path(tempfile.mkdtemp(prefix="all-contact-stream-")))
+    run(parser.parse_args().output_dir)
