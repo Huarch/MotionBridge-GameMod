@@ -48,7 +48,7 @@ local function mouth_frame(frame, head, left_eye, right_eye)
     return frame
 end
 
-local function old_static_frames(anal_right)
+local function old_static_frames()
     return {
         vaginal_entrance("M_Gen", "M_Gen", "M_Spine1", "L_Thigh", "R_Thigh"),
         declared(entrance("M_AnusInside", "M_AnusInside", "M_Spine1", "L_Thigh", "R_Thigh"), "anal_origin"),
@@ -89,13 +89,21 @@ local ada_frames = {
     mouth_frame(entrance("FACIAL_C_Jaw", "FACIAL_C_Jaw", "FACIAL_C_LipLower", "FACIAL_L_LipCorner", "FACIAL_R_LipCorner")),
 }
 
+-- The exported Playtest Alet REFSKELT has the same M_Gen/labia axes as
+-- Demo Alet (quaternion sign differs only). Do not infer other rigs' local
+-- axes from their bone names; they retain their landmark estimates.
+local alet_frames = old_static_frames()
+alet_frames[1].orientationBone = "M_Gen"
+alet_frames[1].orientationUpAxis = "+local_y"
+alet_frames[1].orientationRightAxis = "-local_x"
+
 return {
     schema_version = 2,
     edition = "playtest-ue5",
     evidence = "latest extracted main-body UAsset name maps; ADA remains a separate generated rig",
     catalogs = {
-        ["alet-humanoid"] = old_static_frames(),
-        ["anya-humanoid"] = old_static_frames("R_Anus3"),
+        ["alet-humanoid"] = alet_frames,
+        ["anya-humanoid"] = old_static_frames(),
         ["erika-humanoid"] = old_static_frames(),
         ["ada-humanoid"] = ada_frames,
         ["galatea-humanoid"] = new_static_frames({ head = "Head_master", analOrigin = "M_Anus_Inside1", mouth = "M_Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
