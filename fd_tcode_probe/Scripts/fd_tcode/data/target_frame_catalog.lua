@@ -37,6 +37,10 @@ end
 local function vaginal_entrance()
     local frame = entrance("M_Gen", "M_Gen")
     frame.contactSemantic = "vaginal_origin"
+    -- Contact occupies the finite opening-to-inner-pivot channel. A rotating
+    -- entrance can move off the shaft while the inner landmark remains in
+    -- contact; this does not move the signal's physical entrance anchor.
+    frame.contactInteriorBone = "M_Gen"
     -- M_Gen is the internal rigid pivot. Measure the entrance at the centre
     -- of its paired middle labial landmarks, using live positions rather
     -- than a fixed rest-pose offset or the internal pivot's depth.

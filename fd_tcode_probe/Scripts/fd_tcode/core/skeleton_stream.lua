@@ -66,13 +66,13 @@ local function target_frames_json(frames)
     local entries = {}
     for _, frame in ipairs(frames or {}) do
         local encoded = string.format(
-            '{"mode":"%s","translationMode":"%s","contactSemantic":"%s","sourceBone":"%s","originBone":"%s","forwardBone":"%s","leftBone":"%s","rightBone":"%s","orientationOriginBone":"%s","orientationBone":"%s","orientationUpAxis":"%s","orientationRightAxis":"%s","secondaryOriginBone":"%s","originMode":"%s","orientationLeftBone":"%s","orientationRightBone":"%s"}',
+            '{"mode":"%s","translationMode":"%s","contactSemantic":"%s","sourceBone":"%s","originBone":"%s","forwardBone":"%s","leftBone":"%s","rightBone":"%s","orientationOriginBone":"%s","orientationBone":"%s","orientationUpAxis":"%s","orientationRightAxis":"%s","secondaryOriginBone":"%s","originMode":"%s","orientationLeftBone":"%s","orientationRightBone":"%s","contactInteriorBone":"%s"}',
             json_escape(frame.mode), json_escape(frame.translationMode), json_escape(frame.contactSemantic),
             json_escape(frame.sourceBone), json_escape(frame.originBone), json_escape(frame.forwardBone),
             json_escape(frame.leftBone), json_escape(frame.rightBone), json_escape(frame.orientationOriginBone),
             json_escape(frame.orientationBone), json_escape(frame.orientationUpAxis), json_escape(frame.orientationRightAxis),
             json_escape(frame.secondaryOriginBone), json_escape(frame.originMode),
-            json_escape(frame.orientationLeftBone), json_escape(frame.orientationRightBone)
+            json_escape(frame.orientationLeftBone), json_escape(frame.orientationRightBone), json_escape(frame.contactInteriorBone)
         )
         if type(frame.originOffsetMeters) == "table" then
             local offset = frame.originOffsetMeters

@@ -204,6 +204,13 @@ def run(output):
         assert all("referenceFrames" in r["trailer"] for r in participants)
         targets = [r for r in participants if len(r["trailer"]["targetFrames"]) == 9]
         assert targets and all(len(r["trailer"]["contactBones"]) == 9 for r in targets)
+        for record in targets:
+            trailer=record['trailer']
+            interior=next(s for s in trailer['targetFrames'] if s['contactSemantic']=='vaginal_origin')['contactInteriorBone']
+            assert interior == ('M_Gen' if edition=='demo-ue4.25' or trailer['catalogId']=='alet-humanoid' else '')
+        if edition=='playtest-ue5':
+            assert not catalog.catalogs['ada-humanoid'][1].contactInteriorBone
+            assert catalog.catalogs['alet-humanoid'][1].contactInteriorBone=='M_Gen'
         if edition == 'demo-ue4.25':
             assert all(r["trailer"]["experimentRequestedState"] == 1 and r["trailer"]["experimentPlayingState"] == 2 for r in participants)
         assert all(any(r["trailer"]["hanimePhase"] == phase for r in targets) for phase in phases)

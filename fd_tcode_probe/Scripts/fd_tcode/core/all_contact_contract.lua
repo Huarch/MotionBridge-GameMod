@@ -25,7 +25,7 @@ function Contract.resolve(entry)
         for _, frame in ipairs((Surfaces.catalogs or {})[entry.id] or {}) do
             targets[#targets + 1] = frame
             for _, field in ipairs({"sourceBone", "originBone", "forwardBone", "leftBone", "rightBone",
-                "orientationOriginBone", "orientationBone", "secondaryOriginBone", "orientationLeftBone", "orientationRightBone"}) do
+                "orientationOriginBone", "orientationBone", "secondaryOriginBone", "orientationLeftBone", "orientationRightBone", "contactInteriorBone"}) do
                 bone(frame[field])
             end
         end
