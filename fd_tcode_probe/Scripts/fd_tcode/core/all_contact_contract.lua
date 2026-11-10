@@ -96,7 +96,10 @@ function Contract.resolve(entry)
         end
     elseif entry.motion_role == "male" then
         local f = entry.functional or {}
-        reference({originBone=f.primary_origin, directionBone=f.primary_tip,
+        -- The short proximal segment bends independently during setup/main
+        -- transitions. The measured reference spans the whole declared shaft;
+        -- its direction and length must describe the same finite segment.
+        reference({originBone=f.primary_origin, directionBone=f.extended_tip,
             tipBone=f.extended_tip, supportBone=f.support}, {"L0","L1","L2","R0","R1","R2"})
         local frame = references[1]
         if frame then

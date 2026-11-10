@@ -93,6 +93,9 @@ local ada_frames = {
 -- Demo Alet (quaternion sign differs only). Do not infer other rigs' local
 -- axes from their bone names; they retain their landmark estimates.
 local alet_frames = old_static_frames()
+alet_frames[1].originMode = "lateral_midpoint"
+alet_frames[1].leftBone = "L_Labia_Minora3"
+alet_frames[1].rightBone = "R_Labia_Minora3"
 alet_frames[1].orientationBone = "M_Gen"
 alet_frames[1].orientationUpAxis = "+local_y"
 alet_frames[1].orientationRightAxis = "-local_x"
