@@ -5,10 +5,8 @@ local function optional(name)
     return ok and type(value) == "table" and value or {}
 end
 local Surfaces = optional("target_frame_catalog")
-local Profiles = optional("nonhuman_direct_output_profile_data")
+local Rigs = require("fd_tcode.data.contact_reference_rig_catalog")
 local Planes = optional("body_plane_catalog")
-local Sylph = optional("sylph_direct_l0_profile_data")
-local FF = optional("female_female_direct_l0_profile_data")
 local Contract = {}
 local cache = {}
 
@@ -63,38 +61,14 @@ function Contract.resolve(entry)
             for _, field in ipairs({"centerBone", "forwardBone", "leftBone", "rightBone"}) do bone(plane[field]) end
         end
     end
-    if entry.nonhuman_direct == true then
-        -- Collect distinct appendages, e.g. Hound tail/tongue and both Lloigor
-        -- chains. Sorting profile IDs makes output independent of Lua hash order.
-        local profiles, ids = (Profiles.profiles or {})[edition] or {}, {}
-        for id in pairs(profiles) do ids[#ids + 1] = id end
-        table.sort(ids)
-        for _, id in ipairs(ids) do
-            local profile = profiles[id]
-            if profile.deviceOutput == "enabled" or profile.deviceOutput == "l0_only" then
-                for _, candidate in ipairs(profile.referenceCandidates or {}) do
-                    if candidate.monsterDirectory == entry.monster_directory then
-                        reference(candidate, {"L0", "L1", "L2"}, "activity_window")
-                    end
-                end
-            end
+    -- A rig declares all of its reference appendages once. The current action,
+    -- category and phase never select a bone chain or a contact coordinate.
+    if Rigs.edition == edition then
+        for _, candidate in ipairs((Rigs.references or {})[entry.id] or {}) do
+            reference(candidate, candidate.outputAxes, candidate.normalization)
         end
-        -- A same-bone Sylph tip needs its rig-calibrated length, never a zero
-        -- length axis or a guessed game-wide size.
-        local sylph_profiles = edition == "demo-ue4.25" and Sylph.demo_profiles or Sylph.profiles
-        for _, profile in pairs(sylph_profiles or {}) do
-            for _, candidate in ipairs(profile.referenceCandidates or {}) do
-                if candidate.monsterDirectory == entry.monster_directory and candidate.axisFallback then
-                    for _, frame in ipairs(references) do
-                        if frame.referenceOriginBone == candidate.originBone then
-                            frame.axisFallback = candidate.axisFallback
-                            frame.outputAxes = {"L0"}
-                        end
-                    end
-                end
-            end
-        end
-    elseif entry.motion_role == "male" then
+    end
+    if entry.nonhuman_direct ~= true and entry.motion_role == "male" then
         local f = entry.functional or {}
         -- The short proximal segment bends independently during setup/main
         -- transitions. The measured reference spans the whole declared shaft;
@@ -105,15 +79,6 @@ function Contract.resolve(entry)
         if frame then
             frame.referencePlane = {mode="humanoid_pelvis",centerBone="M_Hips",forwardBone="M_Spine1",leftBone="L_Thigh",rightBone="R_Thigh"}
             for _, name in ipairs({"M_Hips","M_Spine1","L_Thigh","R_Thigh"}) do bone(name) end
-        end
-    end
-    -- Preserve source-backed female reference chains as well as their target
-    -- surfaces. A phase may change which participant supplies the reference.
-    if FF.edition == edition then
-        for _, profile in pairs(FF.profiles or {}) do
-            if profile.referenceCatalog == entry.id and type(profile.referenceBones) == "table" then
-                reference(profile.referenceBones, {"L0"})
-            end
         end
     end
     table.sort(references, function(a,b)

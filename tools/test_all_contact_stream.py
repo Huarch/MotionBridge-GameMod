@@ -40,6 +40,16 @@ def run(output):
                 skeleton_spool_path='mock.ndjson',skeleton_sample_interval_ms=20,skeleton_sample_limit=0,
                 skeleton_log_interval_frames=500,hanime_poll_interval_ms=20,
                 skeleton_spool_flush_interval_frames=1,hanime_confirm_frames=1} end
+            -- All-contact mode must not even load legacy action tables.
+            legacy_load_attempts=0
+            for _,name in ipairs({'nonhuman_direct_output_profile_data',
+                'demo_nonhuman_calibration_data','sylph_direct_l0_profile_data',
+                'female_female_direct_l0_profile_data'}) do
+                package.preload['fd_tcode.data.'..name]=function()
+                    legacy_load_attempts=legacy_load_attempts+1
+                    error('legacy action table loaded in all-contact mode: '..name)
+                end
+            end
             package.preload['fd_tcode.core.log']=function() return {info=function() end,warn=function() end,error=function() end} end
             package.preload['fd_tcode.core.safe']=function() return {
                 is_object=function(v) return v~=nil end,object_name=function(v) return v.name end,
@@ -58,15 +68,36 @@ def run(output):
         rigs = lua.eval("require('fd_tcode.core.skeleton_catalog')")
         if isinstance(rigs, tuple): rigs = rigs[0]
         female_rigs = 0
+        nonhuman_rigs, appendages = 0, 0
         for _, entry in rigs.entries.items():
             result = contract.resolve(entry, lua.table_from({"hanime_id": "unlisted-preparation-or-special"}))
             result = result[0] if isinstance(result, tuple) else result
             assert result is not None, (edition, entry.id)
             assert len(result.target_frames) or len(result.reference_frames), (edition, entry.id)
+            if entry.nonhuman_direct:
+                nonhuman_rigs += 1
+                appendages += len(result.reference_frames)
+                assert len(result.reference_frames) >= 1
+                if entry.monster_directory == 'Hound':
+                    assert {f.referenceOriginBone for _, f in result.reference_frames.items()} == {'Tail0_M', 'Tongue1'}
+                if entry.monster_directory == 'Lloigor' and edition == 'playtest-ue5':
+                    assert {f.referenceOriginBone for _, f in result.reference_frames.items()} == {'j01_joint1', 'j02_joint1'}
+                if entry.monster_directory == 'Sylph':
+                    assert list(result.reference_frames[1].outputAxes.values()) == ['L0']
+                    assert result.reference_frames[1].axisFallback.lengthCm == 8.005407333
             if entry.motion_role == "female":
                 female_rigs += 1
                 assert len(result.target_frames) == 9, (edition, entry.id, "missing target surface")
         assert female_rigs > 0
+        assert (nonhuman_rigs, appendages) == ((10, 11) if edition == 'demo-ue4.25' else (18, 20))
+        lua.execute("""
+            assert(legacy_load_attempts==0, 'legacy action table load attempted')
+            for _,name in ipairs({'nonhuman_direct_output_profile_data',
+                'demo_nonhuman_calibration_data','sylph_direct_l0_profile_data',
+                'female_female_direct_l0_profile_data'}) do
+                assert(package.loaded['fd_tcode.data.'..name]==nil, name)
+            end
+        """)
         print(folder, sum(1 for _ in rigs.entries.items()), "rig contracts resolve;", female_rigs, "female rigs each declare all 9 surfaces")
         for catalog_id, frames in catalog.catalogs.items():
             entry = lua.table_from({"id": catalog_id, "motion_role": "female", "role": "female"})
@@ -116,6 +147,33 @@ def run(output):
             package.preload['fd_tcode.core.hanime_detector']=function() return {
                 clear_cache=function() end,sample=function() return {active=true,state='active',identity=identity} end} end
             probe=require('fd_tcode.core.generic_hanime_probe')
+            -- Move each declared nonhuman origin after sampling. A new action
+            -- name/phase must still read the new live pose from the same rig.
+            local saved_identity=identity
+            for _,entry in pairs(require('fd_tcode.core.skeleton_catalog').entries) do
+                if entry.nonhuman_direct then
+                    local rig_contract=Contract.resolve(entry,{hanime_id='unknown-setup',category='hand'})
+                    local values={}
+                    for _,name in ipairs(rig_contract.bone_names) do values[name]=bone(10,20,30) end
+                    local body=component(entry.id,values)
+                    identity={hanime_id='unknown-setup',phase='preparation',participant_bindings={
+                        {component=body,catalog_entry=entry,component_name=entry.id},
+                        {component=target_component,catalog_entry=target_entry,component_name='target-actor'}}}
+                    local before=assert(probe.sample({active=true,identity=identity}))
+                    local origin=rig_contract.reference_frames[1].referenceOriginBone
+                    values[origin]=bone(123,234,345)
+                    identity.hanime_id='unknown-other-action';identity.phase=transition_phase
+                    identity.category='mouth'
+                    local after=assert(probe.sample({active=true,identity=identity}))
+                    local first,second
+                    for _,p in ipairs(before.participants) do if p.catalog==entry.id then first=p end end
+                    for _,p in ipairs(after.participants) do if p.catalog==entry.id then second=p end end
+                    assert(first and second and first.stable_key==second.stable_key,entry.id)
+                    assert(first.bones[origin].position[1]==10 and second.bones[origin].position[1]==123,entry.id)
+                    assert(second.bones[origin].position[2]==234 and second.bones[origin].position[3]==345,entry.id)
+                end
+            end
+            identity=saved_identity
             local sample=assert(probe.sample({active=true,identity=identity}))
             assert(#sample.participants==2)
             first_key=sample.participants[1].stable_key

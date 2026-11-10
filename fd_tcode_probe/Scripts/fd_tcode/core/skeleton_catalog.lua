@@ -5,9 +5,14 @@
 
 local Safe = require("fd_tcode.core.safe")
 local Config = require("fd_tcode.config")
-local direct_profiles_ok, DirectProfiles = pcall(require, "fd_tcode.data.nonhuman_direct_output_profile_data")
-if not direct_profiles_ok or type(DirectProfiles) ~= "table" then
-    DirectProfiles = {}
+-- All-contact identities come from the rig inventory, never an action table.
+-- The legacy path retains its existing edition/action profile identities.
+local nonhuman_source = Config.all_contact_sampling_enabled == true
+    and "fd_tcode.data.contact_reference_rig_catalog"
+    or "fd_tcode.data.nonhuman_direct_output_profile_data"
+local nonhuman_catalog_ok, NonhumanCatalog = pcall(require, nonhuman_source)
+if not nonhuman_catalog_ok or type(NonhumanCatalog) ~= "table" then
+    NonhumanCatalog = {}
 end
 local component_bindings_ok, NonhumanComponentBindings = pcall(require, "fd_tcode.data.nonhuman_component_binding_data")
 if not component_bindings_ok or type(NonhumanComponentBindings) ~= "table" then
@@ -272,7 +277,7 @@ Catalog.entries = {
 -- bone SR6 path, while catalog IDs remain species-specific for binding and
 -- diagnostics.  Unlike modular humanoids, these meshes are their actor's
 -- only animated body component, so a verified asset match is primary.
-for _, source in ipairs(DirectProfiles.catalogEntries or {}) do
+for _, source in ipairs(NonhumanCatalog.catalogEntries or {}) do
     if tostring(source.edition or "") == tostring(Config.game_edition or "") then
         local role_key = tostring(source.roleKey or "")
         if role_key ~= "" and Catalog.entries[role_key] == nil then
