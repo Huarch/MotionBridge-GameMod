@@ -57,7 +57,7 @@ return {
     },
     ["playtest-ue5"] = {
         -- Current UE5.7 mapping: exact native actor fields. Rendering may
-        -- animate the opacity body; source selection requires its owned AnimBP.
+        -- animate both bodies; source selection checks the native AnimInsts group.
         ["DeepOne"] = {ownerClass="A_CharacterDeepOne", componentName="Mesh_DeepOne",
             componentNames={"Mesh_DeepOne", "Mesh_DeepOne_opacity"}, animBlueprintClasses={"AMBP_DeepOne_C"}},
         ["ElderThing"] = {ownerClass="A_CharacterElderThing", componentName="Mesh_ElderThing",

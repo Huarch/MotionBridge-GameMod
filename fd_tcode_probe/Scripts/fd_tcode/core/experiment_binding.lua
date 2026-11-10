@@ -124,6 +124,65 @@ local function component_live(component)
     return anim_ok and Safe.is_object(instance) and same(Safe.outer(instance), component)
 end
 
+local function display_primary(actor)
+    -- Both normal and opacity bodies can own the same live AnimBP. The
+    -- game's display child declares MainMesh; use that concrete relationship
+    -- rather than treating a second rendering body as a second character.
+    local component = object_property(actor, "DisplayCom")
+    if component == nil or not same(Safe.outer(component), actor)
+        or not same(world(component), world(actor)) then return nil end
+    -- GetChildActor is not reflected in the current UE4SS build.
+    local display = object_property(component, "ChildActor")
+    if display == nil or not has_class(display, "A_CharacterDisplayComp")
+        or not same(object_property(display, "Parent"), actor)
+        or not same(world(display), world(actor)) then return nil end
+    return object_property(display, "MainMesh"), component, display
+end
+
+local function registered_animation_primary(actor, choices)
+    -- Native Playtest characters register both synchronized rendering bodies
+    -- in AnimInsts. MainMesh can be unset. Follow that authored animation
+    -- group only when every candidate is the same rig, asset and AnimBP.
+    local first = choices[1]
+    if not first or first.entry.nonhuman_direct ~= true then return nil end
+    local asset = object_property(first.component, "SkinnedAsset") or object_property(first.component, "SkeletalMesh")
+    if asset == nil then return nil end
+    local by_instance, count, anim_class = {}, 0, nil
+    for _, item in ipairs(choices) do
+        if item.entry ~= first.entry or not same(object_property(actor, item.property_name), item.component)
+            or not same(Safe.outer(item.component), actor) or not same(world(item.component), world(actor))
+            or not component_live(item.component) or not preferred_component(item)
+            or not same(object_property(item.component, "SkinnedAsset") or object_property(item.component, "SkeletalMesh"), asset) then return nil end
+        local ok, instance = pcall(function() return item.component:GetAnimInstance() end)
+        if not ok or not same(Safe.outer(instance), item.component) then return nil end
+        local key, class = address(instance), Safe.class_name(instance)
+        if key == nil or by_instance[key] or (anim_class ~= nil and class ~= anim_class) then return nil end
+        anim_class = class; by_instance[key] = item; count = count + 1
+    end
+    local ok, selected, instances = pcall(function()
+        local list = actor.AnimInsts
+        local size = list:GetArrayNum()
+        if type(size) ~= "number" or size % 1 ~= 0 or size < count or size > 32 then return nil end
+        local values, seen, matched, chosen = {}, {}, 0, nil
+        list:ForEach(function(index, parameter)
+            if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or index > size or values[index] then error("invalid animation index") end
+            local instance = parameter:get()
+            local key = address(instance)
+            if key == nil or seen[key] then error("invalid animation group") end
+            seen[key] = true; values[index] = instance
+        end)
+        if #values ~= size or list:GetArrayNum() ~= size then return nil end
+        for _, instance in ipairs(values) do
+            local item = by_instance[address(instance)]
+            if item then matched = matched + 1; chosen = chosen or item end
+        end
+        if matched ~= count then return nil end
+        return chosen, values
+    end)
+    if not ok or selected == nil then return nil end
+    return selected, {kind="native-animation-group", choices=choices, instances=instances}
+end
+
 local function main_component(actor)
     local items = Catalog.primary_components_from_actor(actor)
     local choices = {}
@@ -133,14 +192,25 @@ local function main_component(actor)
             and Catalog.is_primary_component(item.component, item.entry) then choices[#choices + 1] = item end
     end
     if #choices == 1 then return choices[1] end
-    local chosen = nil
+    local preferred = {}
     for _, item in ipairs(choices) do
         if preferred_component(item) then
-            if chosen ~= nil then return nil end
-            chosen = item
+            preferred[#preferred + 1] = item
         end
     end
-    return chosen
+    if #preferred == 1 then return preferred[1] end
+    if #preferred < 2 then return nil end
+    local main, component, display = display_primary(actor)
+    for _, item in ipairs(preferred) do
+        if same(item.component, main) then
+            item.primary_source = {kind="display-main-mesh", component=component, display=display}
+            return item
+        end
+    end
+    if main ~= nil then return nil end
+    local item, source = registered_animation_primary(actor, preferred)
+    if item then item.primary_source=source end
+    return item
 end
 
 local function mesh_identity(component)
@@ -203,6 +273,22 @@ function Binding.validate(identity)
             if binding.primary_property_readable and not same(object_property(actor,binding.primary_property),binding.component) then
                 return false, "scene_primary_property_changed"
             end
+            if binding.primary_source ~= nil then
+                local source = binding.primary_source
+                if source.kind == "native-animation-group" then
+                    local item, current = registered_animation_primary(actor, source.choices)
+                    if item == nil or not same(item.component,binding.component) or #current.instances ~= #source.instances then
+                        return false, "scene_animation_group_changed"
+                    end
+                    for i, instance in ipairs(current.instances) do
+                        if not same(instance,source.instances[i]) then return false,"scene_animation_group_changed" end
+                    end
+                else
+                    local main, component, display = display_primary(actor)
+                    if not same(main, binding.component) or not same(component, source.component)
+                        or not same(display, source.display) then return false, "scene_display_primary_changed" end
+                end
+            end
             local current_mesh = mesh_identity(binding.component)
             if (binding.mesh_identity == nil) ~= (current_mesh == nil)
                 or (binding.mesh_identity and (binding.mesh_identity.property ~= current_mesh.property
@@ -264,6 +350,7 @@ function Binding.sample(registry, refresh)
                 component_evidence={method="local-scene-primary-component"}, participant_tag=chosen.entry.id,
                 participant_slot="actor:" .. tostring(index), participant_priority=index-1,
                 mesh_identity=mesh_identity(chosen.component)}
+            binding.primary_source=chosen.primary_source
             binding.primary_property=chosen.property_name
             binding.primary_property_readable=chosen.property_name ~= nil and same(object_property(actor,chosen.property_name),chosen.component)
             -- Session-scoped concrete instance identity. A new performer or mesh

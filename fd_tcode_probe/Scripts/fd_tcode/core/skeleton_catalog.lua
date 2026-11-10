@@ -423,7 +423,7 @@ Catalog.entries = {
 
 -- Edition-scoped mesh rigs use exact native/Blueprint body fields. Normal
 -- and opacity bodies can share a rig; DickCap/POV helpers are never primary.
--- An owned current animation instance resolves the active body at binding.
+-- The scene binder resolves owned animation instances and the native body group.
 for _, source in ipairs(NonhumanCatalog.catalogEntries or {}) do
     if tostring(source.edition or "") == tostring(Config.game_edition or "") then
         local role_key = tostring(source.roleKey or "")

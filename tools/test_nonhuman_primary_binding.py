@@ -1,6 +1,6 @@
 """Exercise the real catalog and experiment binder for every Playtest rig.
 
-Checks native actor aliases, both body modes, and rejection of helper meshes.
+Checks native actor aliases, both body modes, and the game's display MainMesh.
 Unreal reflection and physical device behavior are outside this test.
 """
 from pathlib import Path
@@ -71,9 +71,55 @@ for _,rig in ipairs(Rigs.catalogEntries) do
         function other:GetAnimInstance() return ambiguous end
         Binding.invalidate()
         assert(Binding.sample(registry)==nil,rig.id..' must refuse two active primary bodies')
+        local display_component=object('display','ChildActorComponent',world);display_component.outer=actor
+        local display=object('display-child','A_CharacterDisplayComp',world)
+        display_component.ChildActor=display;actor.DisplayCom=display_component
+        display.Parent=actor;display.MainMesh=components[active]
+        local selected,display_reason=Binding.sample(registry)
+        assert(selected,rig.id..': '..tostring(display_reason))
+        assert(selected.participant_bindings[1].component==components[active],rig.id..' ignored display MainMesh')
+        assert(Binding.validate(selected),rig.id)
+        display.MainMesh=other
+        local valid,reason=Binding.validate(selected)
+        assert(not valid and reason=='scene_display_primary_changed',rig.id..' retained stale display source')
+        Binding.invalidate()
+        local replaced=assert(Binding.sample(registry))
+        assert(replaced.participant_bindings[1].component==other,rig.id..' failed to follow MainMesh change')
+        display.Parent=performer
+        assert(not Binding.validate(replaced),rig.id..' accepted foreign display parent')
+        Binding.invalidate();assert(Binding.sample(registry)==nil,rig.id)
+        display.Parent=actor;display.MainMesh=helper
+        assert(Binding.sample(registry)==nil,rig.id..' accepted auxiliary display MainMesh')
+        display.MainMesh=components[active];display.world=object('foreign-world','World')
+        assert(Binding.sample(registry)==nil,rig.id..' accepted foreign display world')
+        display.world=world;display.MainMesh=nil
+        local asset=object('same-rig-asset','SkeletalMesh',world)
+        for _,body in ipairs(components) do body.SkeletalMesh=asset end
+        local instances={components[active]:GetAnimInstance(),other:GetAnimInstance()}
+        actor.AnimInsts={GetArrayNum=function() return #instances end,ForEach=function(_,callback)
+            for i,v in ipairs(instances) do callback(i,{get=function() return v end}) end
+        end}
+        local grouped=assert(Binding.sample(registry))
+        assert(grouped.participant_bindings[1].component==components[active],rig.id..' ignored native animation order')
+        assert(Binding.validate(grouped),rig.id)
+        other.SkeletalMesh=object('foreign-asset','SkeletalMesh',world)
+        assert(not Binding.validate(grouped),rig.id..' accepted unrelated second mesh')
+        Binding.invalidate();assert(Binding.sample(registry)==nil,rig.id)
+        other.SkeletalMesh=asset
+        instances={instances[2]}
+        assert(Binding.sample(registry)==nil,rig.id..' accepted unregistered primary animation')
+        instances={components[active]:GetAnimInstance(),other:GetAnimInstance()}
+        local registered=assert(Binding.sample(registry))
+        instances={instances[2],instances[1]}
+        assert(not Binding.validate(registered),rig.id..' ignored native animation group replacement')
+        Binding.invalidate()
+        local reordered=assert(Binding.sample(registry))
+        assert(reordered.participant_bindings[1].component==other,rig.id..' ignored reordered native group')
+        display.MainMesh=helper
+        Binding.invalidate();assert(Binding.sample(registry)==nil,rig.id..' ignored contradictory display MainMesh')
     end
     count=count+1
 end
 assert(count==18)
-print('Playtest native primary binding passed: '..count..' rigs, both body modes, helper/ambiguity rejection')
+print('Playtest native primary binding passed: '..count..' rigs, both body modes, display source changes and invalid relationships')
 ''')

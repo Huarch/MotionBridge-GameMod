@@ -44,6 +44,8 @@ then
     hot_swap_table_module("fd_tcode.data.update_2026_08_28_hanime_identity_data")
     hot_swap_table_module("fd_tcode.data.playtest_ue57_playable_hanime_identity_data")
     hot_swap_table_module("fd_tcode.data.nonhuman_direct_output_profile_data")
+    hot_swap_table_module("fd_tcode.data.contact_reference_rig_catalog")
+    hot_swap_table_module("fd_tcode.data.nonhuman_component_binding_data")
     -- Target frames are data rather than detector code. Reload them before
     -- rebuilding the motion contract so F10 picks up corrected static-rig or
     -- ADA generated-rig bone names without restarting the game.
