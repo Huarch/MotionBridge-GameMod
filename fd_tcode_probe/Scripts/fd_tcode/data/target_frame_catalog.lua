@@ -3,7 +3,8 @@
 -- pelvis/gen/rectum and lowercase limb hierarchy. Penetration entrances opt
 -- into plane_intersection. Vaginal positions use the paired external rim;
 -- their normals use the rig's rigid native gen axes, not deforming rim bones.
--- Surface contacts retain single-point translations.
+-- Feet declare a finite ankle/forefoot surface; other surface contacts retain
+-- their existing point translations.
 
 local function plane(source, origin, forward, left, right, translation_mode)
     return { mode = "plane_normal", sourceBone = source, originBone = origin,
@@ -34,6 +35,7 @@ end
 
 local function declared(frame, semantic)
     frame.contactSemantic = semantic
+    if semantic == "right_foot" or semantic == "left_foot" then frame.mode = "foot_surface" end
     return frame
 end
 
