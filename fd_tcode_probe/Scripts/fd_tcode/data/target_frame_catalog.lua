@@ -47,8 +47,8 @@ local function vaginal_entrance()
     frame.originMode = "lateral_midpoint"
     frame.leftBone = "L_Labia_Minora3"
     frame.rightBone = "R_Labia_Minora3"
-    -- REFSKELT: the labia extend mainly along M_Gen -Y, with left/right
-    -- separation along X. Use the rigid axis, not a deforming labial ring.
+    -- Native UE transforms place the rim mainly along M_Gen +Y, and
+    -- left-to-right along -X. ActorX exports mirror Y; native axes are used.
     frame.orientationBone = "M_Gen"
     frame.orientationUpAxis = "+local_y"
     frame.orientationRightAxis = "-local_x"
@@ -89,9 +89,10 @@ end
 return {
     schema_version = 2,
     edition = "demo-ue4.25",
-    evidence = "Demo Mesh_Alet.pskx and Mesh_Erika.pskx REFSKELT",
+    evidence = "Demo Mesh_Alet, Mesh_Erika and MeshAnya REFSKELT; native-axis convention checked against live Alet",
     catalogs = {
         ["alet-humanoid"] = legacy_woman_frames(),
         ["erika-humanoid"] = legacy_woman_frames(),
+        ["anya-humanoid"] = legacy_woman_frames(),
     },
 }

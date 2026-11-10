@@ -1,0 +1,3569 @@
+{
+  "schema": "fd-rig-reference-evidence/v1",
+  "capturedOn": "2026-11-11",
+  "policy": "Native edition-specific source facts only. Curated used-bone subsets, not complete skeleton inventories. Missing source entries are not covered. No game or device acceptance.",
+  "cases": [
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-byakhee",
+      "source": "Game/Characters/Monster/FlyCreature/Mesh_Byakhee.uasset",
+      "referenceBoneCount": 173,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "Root_M",
+        "jj1_M",
+        "jj_joint02",
+        "jj_joint07"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "jj1_M",
+          "directionBone": "jj_joint02",
+          "tipBone": "jj_joint07",
+          "directionLengthCm": 5.1364472,
+          "spanCm": 32.1566636,
+          "directionTipDot": 0.985124
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-deepone",
+      "source": "Game/Characters/Monster/DeepOne/Meshes/Mesh_DeepOne.uasset",
+      "referenceBoneCount": 176,
+      "sourceBoneSubset": [
+        "JJ02_joint1",
+        "JJ02_joint15",
+        "JJ02_joint2",
+        "L_Thigh",
+        "M_Hips",
+        "M_Spine1",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "JJ02_joint1",
+          "directionBone": "JJ02_joint2",
+          "tipBone": "JJ02_joint15",
+          "directionLengthCm": 2.0942507,
+          "spanCm": 27.0112433,
+          "directionTipDot": 0.720936
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-elderthingsupplemental",
+      "source": "Game/Characters/Monster/ElderThing/Mesh_ElderThing.uasset",
+      "referenceBoneCount": 266,
+      "sourceBoneSubset": [
+        "Antennae_joint1",
+        "Antennae_joint2",
+        "Antennae_joint41",
+        "BackLeg1_L",
+        "BackLeg1_R",
+        "Root_M",
+        "Spine1_M"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Antennae_joint1",
+          "directionBone": "Antennae_joint2",
+          "tipBone": "Antennae_joint41",
+          "directionLengthCm": 5.7580821,
+          "spanCm": 230.3232822,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-ghast",
+      "source": "Game/Characters/Monster/Ghast/Mesh_Ghast.uasset",
+      "referenceBoneCount": 156,
+      "sourceBoneSubset": [
+        "Ghast_jj_joint1",
+        "Ghast_jj_joint16",
+        "Ghast_jj_joint2",
+        "L_Thigh",
+        "M_Hips",
+        "M_Spine1",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Ghast_jj_joint1",
+          "directionBone": "Ghast_jj_joint2",
+          "tipBone": "Ghast_jj_joint16",
+          "directionLengthCm": 1.6260398,
+          "spanCm": 24.390597,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-hound",
+      "source": "Game/Characters/Monster/Hound/Meshes/Mesh_Hound.uasset",
+      "referenceBoneCount": 205,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "KnotBnA",
+        "Root_M",
+        "Tail0_M",
+        "Tail1_M",
+        "Tail8_M",
+        "Tongue1",
+        "Tongue2",
+        "Tongue71",
+        "knotBn10"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "KnotBnA",
+          "directionBone": "knotBn10",
+          "tipBone": "knotBn10",
+          "directionLengthCm": 12.7716749,
+          "spanCm": 12.7716749,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "Tail0_M",
+          "directionBone": "Tail1_M",
+          "tipBone": "Tail8_M",
+          "directionLengthCm": 5.6827377,
+          "spanCm": 38.2320803,
+          "directionTipDot": 0.959036
+        },
+        {
+          "originBone": "Tongue1",
+          "directionBone": "Tongue2",
+          "tipBone": "Tongue71",
+          "directionLengthCm": 1.1120798,
+          "spanCm": 77.8408982,
+          "directionTipDot": 0.999875
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-lloigor",
+      "source": "Game/Characters/Monster/Lloigor/Mesh/Mesh_Lloigor.uasset",
+      "referenceBoneCount": 317,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "Root_M",
+        "j01_joint1",
+        "j01_joint2",
+        "j01_joint21",
+        "j02_joint1",
+        "j02_joint2",
+        "j02_joint21"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "j01_joint1",
+          "directionBone": "j01_joint2",
+          "tipBone": "j01_joint21",
+          "directionLengthCm": 2.0306463,
+          "spanCm": 40.2590895,
+          "directionTipDot": 0.986089
+        },
+        {
+          "originBone": "j02_joint1",
+          "directionBone": "j02_joint2",
+          "tipBone": "j02_joint21",
+          "directionLengthCm": 2.021224,
+          "spanCm": 40.251425,
+          "directionTipDot": 0.943656
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-shaggaisupplemental",
+      "source": "Game/Characters/Monster/Shaggai/Mesh_Shaggai.uasset",
+      "referenceBoneCount": 181,
+      "sourceBoneSubset": [
+        "MiddleLeg1_L",
+        "MiddleLeg1_R",
+        "Reoot_M",
+        "Spine1_M",
+        "Tail1Part1_M",
+        "Tail1Part2_M",
+        "joint4"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Tail1Part1_M",
+          "directionBone": "Tail1Part2_M",
+          "tipBone": "joint4",
+          "directionLengthCm": 1.1901334,
+          "spanCm": 37.247087,
+          "directionTipDot": 0.997768
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-skorpiossupplemental",
+      "source": "Game/Characters/Monster/Skorpios/Meshes/Mesh_Skorpios_Crawler.uasset",
+      "referenceBoneCount": 53,
+      "sourceBoneSubset": [
+        "MiddleLeg1_L",
+        "MiddleLeg1_R",
+        "Root_M",
+        "Tail001_M",
+        "Tail002_M",
+        "hipsplineIkBnA",
+        "tail14"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Tail001_M",
+          "directionBone": "Tail002_M",
+          "tipBone": "tail14",
+          "directionLengthCm": 3.3767268,
+          "spanCm": 45.1133541,
+          "directionTipDot": 0.929502
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-sylph",
+      "source": "Game/Characters/Monster/Sylph/Mesh_Sylph.uasset",
+      "referenceBoneCount": 24,
+      "sourceBoneSubset": [
+        "Drill3",
+        "Drill3_0",
+        "neck_M",
+        "shoulder_L",
+        "shoulder_R",
+        "waist_M"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Drill3",
+          "directionBone": "Drill3_0",
+          "tipBone": "Drill3_0",
+          "directionLengthCm": 8.005407,
+          "spanCm": 8.005407,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "nonhuman-demo-ue4.25-tentacle",
+      "source": "Game/Characters/Monster/GreatRaceofYith/Mesh_Tentacle.uasset",
+      "referenceBoneCount": 481,
+      "sourceBoneSubset": [
+        "Skirt_old13",
+        "Skirt_old37",
+        "a2Joint0splineIkBn1",
+        "a2Joint0splineIkBnA",
+        "a2Joint60Bn9",
+        "pasted__body_joint",
+        "waist_jiointBnA"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "a2Joint0splineIkBnA",
+          "directionBone": "a2Joint0splineIkBn1",
+          "tipBone": "a2Joint60Bn9",
+          "directionLengthCm": 1.3832986,
+          "spanCm": 95.44924,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "alet-humanoid",
+      "source": "Game/Characters/Alet/Body/Meshes/Mesh_Alet.uasset",
+      "referenceBoneCount": 443,
+      "sourceBoneSubset": [
+        "L_Breast",
+        "L_Breast_Nipple",
+        "L_Eye1",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_Labia_Minora3",
+        "L_LipCorner",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "M_AnusInside",
+        "M_Gen",
+        "M_Head",
+        "M_Jaw",
+        "M_LowerLip_Base",
+        "M_Spine1",
+        "R_Breast",
+        "R_Breast_Nipple",
+        "R_Eye1",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_Labia_Minora3",
+        "R_LipCorner",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_Labia_Minora5": [
+          -0.132378,
+          5.739822,
+          -0.646833
+        ],
+        "R_Labia_Minora4": [
+          -0.177039,
+          5.82673,
+          -0.022315
+        ],
+        "R_Labia_Minora3": [
+          -0.23233,
+          5.775757,
+          1.095041
+        ],
+        "R_Labia_Minora2": [
+          -0.257546,
+          5.450554,
+          2.322902
+        ],
+        "R_Labia_Minora1": [
+          -0.183647,
+          5.127605,
+          3.439747
+        ],
+        "L_Labia_Minora5": [
+          0.132352,
+          5.739793,
+          -0.646829
+        ],
+        "L_Labia_Minora4": [
+          0.174537,
+          5.826731,
+          -0.022314
+        ],
+        "L_Labia_Minora3": [
+          0.229821,
+          5.775758,
+          1.095043
+        ],
+        "L_Labia_Minora2": [
+          0.252559,
+          5.450252,
+          2.323028
+        ],
+        "L_Labia_Minora1": [
+          0.181126,
+          5.127606,
+          3.439749
+        ]
+      }
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "erika-humanoid",
+      "source": "Game/Characters/Eirka/Body/Meshes/Mesh_Erika.uasset",
+      "referenceBoneCount": 416,
+      "sourceBoneSubset": [
+        "L_Breast",
+        "L_Breast_Nipple",
+        "L_Eye1",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_Labia_Minora3",
+        "L_LipCorner",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "M_AnusInside",
+        "M_Gen",
+        "M_Head",
+        "M_Jaw",
+        "M_LowerLip_Base",
+        "M_Spine1",
+        "R_Breast",
+        "R_Breast_Nipple",
+        "R_Eye1",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_Labia_Minora3",
+        "R_LipCorner",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_Labia_Minora5": [
+          -0.182889,
+          5.84945,
+          -1.446134
+        ],
+        "R_Labia_Minora4": [
+          -0.26652,
+          6.052554,
+          -0.411694
+        ],
+        "R_Labia_Minora3": [
+          -0.323539,
+          6.083289,
+          0.606082
+        ],
+        "R_Labia_Minora2": [
+          -0.420067,
+          6.189168,
+          1.421482
+        ],
+        "R_Labia_Minora1": [
+          -0.194955,
+          6.128117,
+          2.855665
+        ],
+        "L_Labia_Minora5": [
+          0.183248,
+          5.847567,
+          -1.452191
+        ],
+        "L_Labia_Minora4": [
+          0.254693,
+          6.051793,
+          -0.416169
+        ],
+        "L_Labia_Minora3": [
+          0.324946,
+          6.083289,
+          0.606085
+        ],
+        "L_Labia_Minora2": [
+          0.421477,
+          6.189168,
+          1.421478
+        ],
+        "L_Labia_Minora1": [
+          0.1948,
+          6.125489,
+          2.855836
+        ]
+      }
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "anya-humanoid",
+      "source": "Game/Characters/Anya/Body/MeshAnya.uasset",
+      "referenceBoneCount": 433,
+      "sourceBoneSubset": [
+        "L_Breast",
+        "L_Breast_Nipple",
+        "L_Eye1",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_Labia_Minora3",
+        "L_LipCorner",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "M_AnusInside",
+        "M_Gen",
+        "M_Head",
+        "M_Jaw",
+        "M_LowerLip_Base",
+        "M_Spine1",
+        "R_Breast",
+        "R_Breast_Nipple",
+        "R_Eye1",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_Labia_Minora3",
+        "R_LipCorner",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_Labia_Minora5": [
+          -0.14783,
+          0.740109,
+          -2.007628
+        ],
+        "R_Labia_Minora4": [
+          -0.248212,
+          1.189475,
+          -0.690941
+        ],
+        "R_Labia_Minora3": [
+          -0.399331,
+          1.728687,
+          0.047831
+        ],
+        "R_Labia_Minora2": [
+          -0.488555,
+          2.026217,
+          0.798371
+        ],
+        "R_Labia_Minora1": [
+          -0.476404,
+          2.114712,
+          1.765688
+        ],
+        "L_Labia_Minora5": [
+          0.164663,
+          0.81104,
+          -1.975074
+        ],
+        "L_Labia_Minora4": [
+          0.249551,
+          1.190344,
+          -0.692615
+        ],
+        "L_Labia_Minora3": [
+          0.400226,
+          1.728252,
+          0.050275
+        ],
+        "L_Labia_Minora2": [
+          0.487778,
+          2.013411,
+          0.799498
+        ],
+        "L_Labia_Minora1": [
+          0.482728,
+          2.10766,
+          1.76688
+        ]
+      }
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "desktop",
+      "catalogId": "male-b-humanoid",
+      "source": "Game/Characters/MaleB/MeshMaleB.uasset",
+      "referenceBoneCount": 353,
+      "sourceBoneSubset": [
+        "L_Foot",
+        "L_Hand",
+        "L_Thigh",
+        "M_Hips",
+        "M_Jaw",
+        "M_Spine1",
+        "Penis01",
+        "Penis09",
+        "R_Foot",
+        "R_Hand",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Penis01",
+          "directionBone": "Penis09",
+          "tipBone": "Penis09",
+          "directionLengthCm": 19.569073,
+          "spanCm": 19.569073,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-byakhee",
+      "source": "Game/Characters/Monster/FlyCreature/Mesh_Byakhee.uasset",
+      "referenceBoneCount": 173,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "Root_M",
+        "jj1_M",
+        "jj_joint02",
+        "jj_joint07"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "jj1_M",
+          "directionBone": "jj_joint02",
+          "tipBone": "jj_joint07",
+          "directionLengthCm": 5.1364472,
+          "spanCm": 32.1566636,
+          "directionTipDot": 0.985124
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-deepone",
+      "source": "Game/Characters/Monster/DeepOne/Meshes/Mesh_DeepOne.uasset",
+      "referenceBoneCount": 176,
+      "sourceBoneSubset": [
+        "JJ02_joint1",
+        "JJ02_joint15",
+        "JJ02_joint2",
+        "L_Thigh",
+        "M_Hips",
+        "M_Spine1",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "JJ02_joint1",
+          "directionBone": "JJ02_joint2",
+          "tipBone": "JJ02_joint15",
+          "directionLengthCm": 2.0942507,
+          "spanCm": 27.0112433,
+          "directionTipDot": 0.720936
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-elderthingsupplemental",
+      "source": "Game/Characters/Monster/ElderThing/Mesh_ElderThing.uasset",
+      "referenceBoneCount": 266,
+      "sourceBoneSubset": [
+        "Antennae_joint1",
+        "Antennae_joint2",
+        "Antennae_joint41",
+        "BackLeg1_L",
+        "BackLeg1_R",
+        "Root_M",
+        "Spine1_M"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Antennae_joint1",
+          "directionBone": "Antennae_joint2",
+          "tipBone": "Antennae_joint41",
+          "directionLengthCm": 5.7580821,
+          "spanCm": 230.3232822,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-ghast",
+      "source": "Game/Characters/Monster/Ghast/Mesh_Ghast.uasset",
+      "referenceBoneCount": 156,
+      "sourceBoneSubset": [
+        "Ghast_jj_joint1",
+        "Ghast_jj_joint16",
+        "Ghast_jj_joint2",
+        "L_Thigh",
+        "M_Hips",
+        "M_Spine1",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Ghast_jj_joint1",
+          "directionBone": "Ghast_jj_joint2",
+          "tipBone": "Ghast_jj_joint16",
+          "directionLengthCm": 1.6260398,
+          "spanCm": 24.390597,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-hound",
+      "source": "Game/Characters/Monster/Hound/Meshes/Mesh_Hound.uasset",
+      "referenceBoneCount": 205,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "KnotBnA",
+        "Root_M",
+        "Tail0_M",
+        "Tail1_M",
+        "Tail8_M",
+        "Tongue1",
+        "Tongue2",
+        "Tongue71",
+        "knotBn10"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "KnotBnA",
+          "directionBone": "knotBn10",
+          "tipBone": "knotBn10",
+          "directionLengthCm": 12.7716749,
+          "spanCm": 12.7716749,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "Tail0_M",
+          "directionBone": "Tail1_M",
+          "tipBone": "Tail8_M",
+          "directionLengthCm": 5.6827377,
+          "spanCm": 38.2320803,
+          "directionTipDot": 0.959036
+        },
+        {
+          "originBone": "Tongue1",
+          "directionBone": "Tongue2",
+          "tipBone": "Tongue71",
+          "directionLengthCm": 1.1120798,
+          "spanCm": 77.8408982,
+          "directionTipDot": 0.999875
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-lloigor",
+      "source": "Game/Characters/Monster/Lloigor/Mesh/Mesh_Lloigor.uasset",
+      "referenceBoneCount": 317,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "Root_M",
+        "j01_joint1",
+        "j01_joint2",
+        "j01_joint21",
+        "j02_joint1",
+        "j02_joint2",
+        "j02_joint21"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "j01_joint1",
+          "directionBone": "j01_joint2",
+          "tipBone": "j01_joint21",
+          "directionLengthCm": 2.0306463,
+          "spanCm": 40.2590895,
+          "directionTipDot": 0.986089
+        },
+        {
+          "originBone": "j02_joint1",
+          "directionBone": "j02_joint2",
+          "tipBone": "j02_joint21",
+          "directionLengthCm": 2.021224,
+          "spanCm": 40.251425,
+          "directionTipDot": 0.943656
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-shaggaisupplemental",
+      "source": "Game/Characters/Monster/Shaggai/Mesh_Shaggai.uasset",
+      "referenceBoneCount": 181,
+      "sourceBoneSubset": [
+        "MiddleLeg1_L",
+        "MiddleLeg1_R",
+        "Reoot_M",
+        "Spine1_M",
+        "Tail1Part1_M",
+        "Tail1Part2_M",
+        "joint4"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Tail1Part1_M",
+          "directionBone": "Tail1Part2_M",
+          "tipBone": "joint4",
+          "directionLengthCm": 1.1901334,
+          "spanCm": 37.247087,
+          "directionTipDot": 0.997768
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-skorpiossupplemental",
+      "source": "Game/Characters/Monster/Skorpios/Meshes/Mesh_Skorpios_Crawler.uasset",
+      "referenceBoneCount": 53,
+      "sourceBoneSubset": [
+        "MiddleLeg1_L",
+        "MiddleLeg1_R",
+        "Root_M",
+        "Tail001_M",
+        "Tail002_M",
+        "hipsplineIkBnA",
+        "tail14"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Tail001_M",
+          "directionBone": "Tail002_M",
+          "tipBone": "tail14",
+          "directionLengthCm": 3.3767268,
+          "spanCm": 45.1133541,
+          "directionTipDot": 0.929502
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-sylph",
+      "source": "Game/Characters/Monster/Sylph/Mesh_Sylph.uasset",
+      "referenceBoneCount": 24,
+      "sourceBoneSubset": [
+        "Drill3",
+        "Drill3_0",
+        "neck_M",
+        "shoulder_L",
+        "shoulder_R",
+        "waist_M"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Drill3",
+          "directionBone": "Drill3_0",
+          "tipBone": "Drill3_0",
+          "directionLengthCm": 8.005407,
+          "spanCm": 8.005407,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "nonhuman-demo-ue4.25-tentacle",
+      "source": "Game/Characters/Monster/GreatRaceofYith/Mesh_Tentacle.uasset",
+      "referenceBoneCount": 481,
+      "sourceBoneSubset": [
+        "Skirt_old13",
+        "Skirt_old37",
+        "a2Joint0splineIkBn1",
+        "a2Joint0splineIkBnA",
+        "a2Joint60Bn9",
+        "pasted__body_joint",
+        "waist_jiointBnA"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "a2Joint0splineIkBnA",
+          "directionBone": "a2Joint0splineIkBn1",
+          "tipBone": "a2Joint60Bn9",
+          "directionLengthCm": 1.3832986,
+          "spanCm": 95.44924,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "alet-humanoid",
+      "source": "Game/Characters/Alet/Body/Meshes/Mesh_Alet.uasset",
+      "referenceBoneCount": 443,
+      "sourceBoneSubset": [
+        "L_Breast",
+        "L_Breast_Nipple",
+        "L_Eye1",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_Labia_Minora3",
+        "L_LipCorner",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "M_AnusInside",
+        "M_Gen",
+        "M_Head",
+        "M_Jaw",
+        "M_LowerLip_Base",
+        "M_Spine1",
+        "R_Breast",
+        "R_Breast_Nipple",
+        "R_Eye1",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_Labia_Minora3",
+        "R_LipCorner",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_Labia_Minora5": [
+          -0.132378,
+          5.739822,
+          -0.646833
+        ],
+        "R_Labia_Minora4": [
+          -0.177039,
+          5.82673,
+          -0.022315
+        ],
+        "R_Labia_Minora3": [
+          -0.23233,
+          5.775757,
+          1.095041
+        ],
+        "R_Labia_Minora2": [
+          -0.257546,
+          5.450554,
+          2.322902
+        ],
+        "R_Labia_Minora1": [
+          -0.183647,
+          5.127605,
+          3.439747
+        ],
+        "L_Labia_Minora5": [
+          0.132352,
+          5.739793,
+          -0.646829
+        ],
+        "L_Labia_Minora4": [
+          0.174537,
+          5.826731,
+          -0.022314
+        ],
+        "L_Labia_Minora3": [
+          0.229821,
+          5.775758,
+          1.095043
+        ],
+        "L_Labia_Minora2": [
+          0.252559,
+          5.450252,
+          2.323028
+        ],
+        "L_Labia_Minora1": [
+          0.181126,
+          5.127606,
+          3.439749
+        ]
+      }
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "erika-humanoid",
+      "source": "Game/Characters/Eirka/Body/Meshes/Mesh_Erika.uasset",
+      "referenceBoneCount": 416,
+      "sourceBoneSubset": [
+        "L_Breast",
+        "L_Breast_Nipple",
+        "L_Eye1",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_Labia_Minora3",
+        "L_LipCorner",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "M_AnusInside",
+        "M_Gen",
+        "M_Head",
+        "M_Jaw",
+        "M_LowerLip_Base",
+        "M_Spine1",
+        "R_Breast",
+        "R_Breast_Nipple",
+        "R_Eye1",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_Labia_Minora3",
+        "R_LipCorner",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_Labia_Minora5": [
+          -0.182889,
+          5.84945,
+          -1.446134
+        ],
+        "R_Labia_Minora4": [
+          -0.26652,
+          6.052554,
+          -0.411694
+        ],
+        "R_Labia_Minora3": [
+          -0.323539,
+          6.083289,
+          0.606082
+        ],
+        "R_Labia_Minora2": [
+          -0.420067,
+          6.189168,
+          1.421482
+        ],
+        "R_Labia_Minora1": [
+          -0.194955,
+          6.128117,
+          2.855665
+        ],
+        "L_Labia_Minora5": [
+          0.183248,
+          5.847567,
+          -1.452191
+        ],
+        "L_Labia_Minora4": [
+          0.254693,
+          6.051793,
+          -0.416169
+        ],
+        "L_Labia_Minora3": [
+          0.324946,
+          6.083289,
+          0.606085
+        ],
+        "L_Labia_Minora2": [
+          0.421477,
+          6.189168,
+          1.421478
+        ],
+        "L_Labia_Minora1": [
+          0.1948,
+          6.125489,
+          2.855836
+        ]
+      }
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "anya-humanoid",
+      "source": "Game/Characters/Anya/Body/MeshAnya.uasset",
+      "referenceBoneCount": 433,
+      "sourceBoneSubset": [
+        "L_Breast",
+        "L_Breast_Nipple",
+        "L_Eye1",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_Labia_Minora3",
+        "L_LipCorner",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "M_AnusInside",
+        "M_Gen",
+        "M_Head",
+        "M_Jaw",
+        "M_LowerLip_Base",
+        "M_Spine1",
+        "R_Breast",
+        "R_Breast_Nipple",
+        "R_Eye1",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_Labia_Minora3",
+        "R_LipCorner",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_Labia_Minora5": [
+          -0.14783,
+          0.740109,
+          -2.007628
+        ],
+        "R_Labia_Minora4": [
+          -0.248212,
+          1.189475,
+          -0.690941
+        ],
+        "R_Labia_Minora3": [
+          -0.399331,
+          1.728687,
+          0.047831
+        ],
+        "R_Labia_Minora2": [
+          -0.488555,
+          2.026217,
+          0.798371
+        ],
+        "R_Labia_Minora1": [
+          -0.476404,
+          2.114712,
+          1.765688
+        ],
+        "L_Labia_Minora5": [
+          0.164663,
+          0.81104,
+          -1.975074
+        ],
+        "L_Labia_Minora4": [
+          0.249551,
+          1.190344,
+          -0.692615
+        ],
+        "L_Labia_Minora3": [
+          0.400226,
+          1.728252,
+          0.050275
+        ],
+        "L_Labia_Minora2": [
+          0.487778,
+          2.013411,
+          0.799498
+        ],
+        "L_Labia_Minora1": [
+          0.482728,
+          2.10766,
+          1.76688
+        ]
+      }
+    },
+    {
+      "edition": "demo-ue4.25",
+      "variant": "vr",
+      "catalogId": "male-b-humanoid",
+      "source": "Game/Characters/MaleB/MeshMaleB.uasset",
+      "referenceBoneCount": 353,
+      "sourceBoneSubset": [
+        "L_Foot",
+        "L_Hand",
+        "L_Thigh",
+        "M_Hips",
+        "M_Jaw",
+        "M_Spine1",
+        "Penis01",
+        "Penis09",
+        "R_Foot",
+        "R_Hand",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Penis01",
+          "directionBone": "Penis09",
+          "tipBone": "Penis09",
+          "directionLengthCm": 19.569073,
+          "spanCm": 19.569073,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-yeyan",
+      "source": "Paralogue/Content/Characters/Monster/yeyan/nightgaunt.uasset",
+      "referenceBoneCount": 249,
+      "sourceBoneSubset": [
+        "legBack_L0_0_Jnt",
+        "legBack_R0_0_Jnt",
+        "spine_C0_pelvis_Jnt",
+        "spine_C0_spine_01_Jnt",
+        "wing04_R1_10_Jnt",
+        "wing_R1_0_Jnt",
+        "wing_R1_1_Jnt"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "wing_R1_0_Jnt",
+          "directionBone": "wing_R1_1_Jnt",
+          "tipBone": "wing04_R1_10_Jnt",
+          "directionLengthCm": 9.93685,
+          "spanCm": 160.5848665,
+          "directionTipDot": 0.6696
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-revenantofsaaitii_1",
+      "source": "Paralogue/Content/Characters/Monster/RevenantOfSaaitii_1/Meshes/Saaitii.uasset",
+      "referenceBoneCount": 108,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "Root_M",
+        "penis_joint1",
+        "penis_joint36",
+        "penis_root"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "penis_root",
+          "directionBone": "penis_joint1",
+          "tipBone": "penis_joint36",
+          "directionLengthCm": 9.5554642,
+          "spanCm": 41.007423,
+          "directionTipDot": 0.984787
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-ghoul",
+      "source": "Paralogue/Content/Characters/Monster/Ghoul/Mesh_Ghoul.uasset",
+      "referenceBoneCount": 330,
+      "sourceBoneSubset": [
+        "JJ_join_Skin14",
+        "JJ_join_Skin2",
+        "JJ_joint",
+        "L_Thigh",
+        "M_Hips",
+        "M_Spine1",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "JJ_joint",
+          "directionBone": "JJ_join_Skin2",
+          "tipBone": "JJ_join_Skin14",
+          "directionLengthCm": 3.3212327,
+          "spanCm": 22.80236,
+          "directionTipDot": 0.975652
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-ghast",
+      "source": "Paralogue/Content/Characters/Monster/Ghast/Mesh_Ghast.uasset",
+      "referenceBoneCount": 160,
+      "sourceBoneSubset": [
+        "Ghast_jj_joint1",
+        "Ghast_jj_joint16",
+        "Ghast_jj_joint2",
+        "L_Thigh",
+        "M_Hips",
+        "M_Spine1",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Ghast_jj_joint1",
+          "directionBone": "Ghast_jj_joint2",
+          "tipBone": "Ghast_jj_joint16",
+          "directionLengthCm": 1.62604,
+          "spanCm": 24.3906,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-tchotcho",
+      "source": "Paralogue/Content/Characters/Monster/TchoTcho/tchotcho.uasset",
+      "referenceBoneCount": 413,
+      "sourceBoneSubset": [
+        "JJ_skin1splineIkBn1",
+        "JJ_skin1splineIkBn20",
+        "JJ_skin1splineIkBnA",
+        "L_Thigh",
+        "M_Hips",
+        "M_Spine1",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "JJ_skin1splineIkBnA",
+          "directionBone": "JJ_skin1splineIkBn1",
+          "tipBone": "JJ_skin1splineIkBn20",
+          "directionLengthCm": 0.9019026,
+          "spanCm": 17.9965833,
+          "directionTipDot": 0.997378
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-guge",
+      "source": "Paralogue/Content/Characters/Monster/guge/SM_gug.uasset",
+      "referenceBoneCount": 191,
+      "sourceBoneSubset": [
+        "JJ_skin1",
+        "JJ_skin2",
+        "JJ_skin21",
+        "leg_L0_0_jnt",
+        "leg_R0_0_jnt",
+        "spine_C0_0_jnt",
+        "spine_C0_1_jnt"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "JJ_skin1",
+          "directionBone": "JJ_skin2",
+          "tipBone": "JJ_skin21",
+          "directionLengthCm": 1.96715,
+          "spanCm": 39.7733475,
+          "directionTipDot": 0.976012
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-sylph",
+      "source": "Paralogue/Content/Characters/Monster/Sylph/Mesh_Sylph.uasset",
+      "referenceBoneCount": 24,
+      "sourceBoneSubset": [
+        "Drill3",
+        "Drill3_0",
+        "neck_M",
+        "shoulder_L",
+        "shoulder_R",
+        "waist_M"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Drill3",
+          "directionBone": "Drill3_0",
+          "tipBone": "Drill3_0",
+          "directionLengthCm": 8.005407,
+          "spanCm": 8.005407,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-flycreature",
+      "source": "Paralogue/Content/Characters/Monster/FlyCreature/Mesh_Byakhee.uasset",
+      "referenceBoneCount": 142,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "Root_M",
+        "jj1_M",
+        "jj_joint02",
+        "jj_joint07"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "jj1_M",
+          "directionBone": "jj_joint02",
+          "tipBone": "jj_joint07",
+          "directionLengthCm": 5.1364442,
+          "spanCm": 32.1566601,
+          "directionTipDot": 0.985123
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-skorpios",
+      "source": "Paralogue/Content/Characters/Monster/Skorpios/Meshes/Mesh_Skorpios_Crawler.uasset",
+      "referenceBoneCount": 46,
+      "sourceBoneSubset": [
+        "MiddleLeg1_L",
+        "MiddleLeg1_R",
+        "Root_M",
+        "Tail001_M",
+        "Tail002_M",
+        "hipsplineIkBnA",
+        "tail14"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Tail001_M",
+          "directionBone": "Tail002_M",
+          "tipBone": "tail14",
+          "directionLengthCm": 3.3767268,
+          "spanCm": 45.1133536,
+          "directionTipDot": 0.929502
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-greatraceofyith",
+      "source": "Paralogue/Content/Characters/Monster/GreatRaceofYith/Mesh_Tentacle.uasset",
+      "referenceBoneCount": 483,
+      "sourceBoneSubset": [
+        "Skirt_old13",
+        "Skirt_old37",
+        "pasted__body_joint",
+        "waist_jiointBn1",
+        "waist_jiointBn5",
+        "waist_jiointBnA"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "waist_jiointBnA",
+          "directionBone": "waist_jiointBn1",
+          "tipBone": "waist_jiointBn5",
+          "directionLengthCm": 11.8524,
+          "spanCm": 59.262,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-lloigor",
+      "source": "Paralogue/Content/Characters/Monster/Lloigor/Mesh/Mesh_Lloigor.uasset",
+      "referenceBoneCount": 284,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "Root_M",
+        "j01_joint1",
+        "j01_joint2",
+        "j01_joint21",
+        "j02_joint1",
+        "j02_joint2",
+        "j02_joint21"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "j01_joint1",
+          "directionBone": "j01_joint2",
+          "tipBone": "j01_joint21",
+          "directionLengthCm": 2.0306463,
+          "spanCm": 39.9802152,
+          "directionTipDot": 0.985405
+        },
+        {
+          "originBone": "j02_joint1",
+          "directionBone": "j02_joint2",
+          "tipBone": "j02_joint21",
+          "directionLengthCm": 2.021224,
+          "spanCm": 40.251423,
+          "directionTipDot": 0.943655
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-deepone",
+      "source": "Paralogue/Content/Characters/Monster/DeepOne/Meshes/Mesh_DeepOne.uasset",
+      "referenceBoneCount": 176,
+      "sourceBoneSubset": [
+        "JJ02_joint1",
+        "JJ02_joint15",
+        "JJ02_joint2",
+        "L_Thigh",
+        "M_Hips",
+        "M_Spine1",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "JJ02_joint1",
+          "directionBone": "JJ02_joint2",
+          "tipBone": "JJ02_joint15",
+          "directionLengthCm": 2.0942507,
+          "spanCm": 27.0110839,
+          "directionTipDot": 0.720939
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-shaggai",
+      "source": "Paralogue/Content/Characters/Monster/Shaggai/Mesh_Shaggai.uasset",
+      "referenceBoneCount": 169,
+      "sourceBoneSubset": [
+        "MiddleLeg1_L",
+        "MiddleLeg1_R",
+        "Reoot_M",
+        "Spine1_M",
+        "Tail1Part1_M",
+        "Tail1_M",
+        "joint4"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Tail1_M",
+          "directionBone": "Tail1Part1_M",
+          "tipBone": "joint4",
+          "directionLengthCm": 1.1901334,
+          "spanCm": 38.4346469,
+          "directionTipDot": 0.997904
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-hippocamp_1",
+      "source": "Paralogue/Content/Characters/Monster/Hippocamp_1/Mesh_Hippocamp.uasset",
+      "referenceBoneCount": 199,
+      "sourceBoneSubset": [
+        "Hip_L",
+        "Hip_R",
+        "JJ_skin1",
+        "JJ_skin2",
+        "JJ_skin28",
+        "RootPart1_M",
+        "Root_M"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "JJ_skin1",
+          "directionBone": "JJ_skin2",
+          "tipBone": "JJ_skin28",
+          "directionLengthCm": 2.0399304,
+          "spanCm": 55.0765459,
+          "directionTipDot": 0.999997
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-shantak",
+      "source": "Paralogue/Content/Characters/Monster/Shantak/Shantak_New.uasset",
+      "referenceBoneCount": 312,
+      "sourceBoneSubset": [
+        "JJ2splineIkBn1",
+        "JJ2splineIkBn20",
+        "JJ2splineIkBnA",
+        "shoulder_L0_shoulder_jnt",
+        "shoulder_R0_shoulder_jnt",
+        "waist_C0_0_jnt",
+        "waist_C0_1_jnt"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "JJ2splineIkBnA",
+          "directionBone": "JJ2splineIkBn1",
+          "tipBone": "JJ2splineIkBn20",
+          "directionLengthCm": 1.4540274,
+          "spanCm": 28.9400004,
+          "directionTipDot": 0.995754
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-hound",
+      "source": "Paralogue/Content/Characters/Monster/Hound/Meshes/Mesh_Hound.uasset",
+      "referenceBoneCount": 203,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "KnotBnA",
+        "Root_M",
+        "Tail0_M",
+        "Tail1_M",
+        "Tail8_M",
+        "Tongue1",
+        "Tongue2",
+        "Tongue71",
+        "knotBn10"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "KnotBnA",
+          "directionBone": "knotBn10",
+          "tipBone": "knotBn10",
+          "directionLengthCm": 12.771677,
+          "spanCm": 12.771677,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "Tail0_M",
+          "directionBone": "Tail1_M",
+          "tipBone": "Tail8_M",
+          "directionLengthCm": 5.682739,
+          "spanCm": 38.2320883,
+          "directionTipDot": 0.959036
+        },
+        {
+          "originBone": "Tongue1",
+          "directionBone": "Tongue2",
+          "tipBone": "Tongue71",
+          "directionLengthCm": 1.11208,
+          "spanCm": 76.6093798,
+          "directionTipDot": 0.999931
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-hound",
+      "source": "Paralogue/Content/Characters/Monster/Hound/Meshes/Mesh_HoundRemake.uasset",
+      "referenceBoneCount": 264,
+      "sourceBoneSubset": [
+        "Chest_M",
+        "Hip_L",
+        "Hip_R",
+        "KnotBnA",
+        "Root_M",
+        "Tail0_M",
+        "Tail1_M",
+        "Tail8_M",
+        "Tongue1",
+        "Tongue2",
+        "Tongue71",
+        "knotBn10"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "KnotBnA",
+          "directionBone": "knotBn10",
+          "tipBone": "knotBn10",
+          "directionLengthCm": 12.771677,
+          "spanCm": 12.771677,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "Tail0_M",
+          "directionBone": "Tail1_M",
+          "tipBone": "Tail8_M",
+          "directionLengthCm": 5.682739,
+          "spanCm": 38.2320883,
+          "directionTipDot": 0.959036
+        },
+        {
+          "originBone": "Tongue1",
+          "directionBone": "Tongue2",
+          "tipBone": "Tongue71",
+          "directionLengthCm": 1.11208,
+          "spanCm": 76.6093798,
+          "directionTipDot": 0.999931
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-migo_2",
+      "source": "Paralogue/Content/Characters/Monster/Migo_2/migo_warrior.uasset",
+      "referenceBoneCount": 367,
+      "sourceBoneSubset": [
+        "shoulder_L3_shoulder_jnt",
+        "shoulder_R3_shoulder_jnt",
+        "spine_C0_0_jnt",
+        "spine_C0_1_jnt",
+        "tail_C0_0_jnt",
+        "tail_C0_1_jnt",
+        "tail_C0_44_jnt"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "tail_C0_0_jnt",
+          "directionBone": "tail_C0_1_jnt",
+          "tipBone": "tail_C0_44_jnt",
+          "directionLengthCm": 2.7036985,
+          "spanCm": 118.9444383,
+          "directionTipDot": 1.0
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "nonhuman-playtest-ue5-elderthing",
+      "source": "Paralogue/Content/Characters/Monster/ElderThing/Mesh_ElderThing.uasset",
+      "referenceBoneCount": 268,
+      "sourceBoneSubset": [
+        "BackLeg1_L",
+        "BackLeg1_R",
+        "Petals1_1_R",
+        "Petals1_2_R",
+        "Petals1_8_R",
+        "Root_M",
+        "Spine1_M"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Petals1_1_R",
+          "directionBone": "Petals1_2_R",
+          "tipBone": "Petals1_8_R",
+          "directionLengthCm": 6.6,
+          "spanCm": 36.2858679,
+          "directionTipDot": 0.980504
+        }
+      ]
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "yanshi-humanoid",
+      "source": "Paralogue/Content/Characters/yanshi/Body/Meshes/Mesh_yanshi.uasset",
+      "referenceBoneCount": 869,
+      "sourceBoneSubset": [
+        "Head_master",
+        "L_Breast_nipple",
+        "L_Breast_pvt_start",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_LabiaMinora_5_SRT",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "L_eye_ball",
+        "L_lip_corner",
+        "Lower_lip",
+        "M_Anus_Inside1",
+        "M_Gen",
+        "M_Jaw_master",
+        "M_Spine1",
+        "R_Breast_nipple",
+        "R_Breast_pvt_start",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_LabiaMinora_5_SRT",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01",
+        "R_eye_ball",
+        "R_lip_corner"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_LabiaMinora_8_SRT": [
+          -0.235621,
+          5.42181,
+          2.151809
+        ],
+        "R_LabiaMinora_7_SRT": [
+          -0.317748,
+          5.554064,
+          1.620282
+        ],
+        "R_LabiaMinora_6_SRT": [
+          -0.346284,
+          5.567816,
+          0.919649
+        ],
+        "R_LabiaMinora_5_SRT": [
+          -0.309215,
+          5.362652,
+          0.180237
+        ],
+        "R_LabiaMinora_4_SRT": [
+          -0.193738,
+          5.007355,
+          -0.607465
+        ],
+        "R_LabiaMinora_3_SRT": [
+          -0.14217,
+          4.713837,
+          -1.225479
+        ],
+        "R_LabiaMinora_2_SRT": [
+          -0.096527,
+          4.51548,
+          -1.722138
+        ],
+        "R_LabiaMinora_1_SRT": [
+          -0.045395,
+          4.436986,
+          -1.901518
+        ],
+        "L_LabiaMinora_1_SRT": [
+          0.048502,
+          4.436659,
+          -1.898711
+        ],
+        "L_LabiaMinora_2_SRT": [
+          0.09931,
+          4.515345,
+          -1.718544
+        ],
+        "L_LabiaMinora_3_SRT": [
+          0.144281,
+          4.714834,
+          -1.220677
+        ],
+        "L_LabiaMinora_4_SRT": [
+          0.197442,
+          5.007692,
+          -0.601458
+        ],
+        "L_LabiaMinora_5_SRT": [
+          0.310238,
+          5.358577,
+          0.185521
+        ],
+        "L_LabiaMinora_6_SRT": [
+          0.353399,
+          5.571296,
+          0.922912
+        ],
+        "L_LabiaMinora_7_SRT": [
+          0.33042,
+          5.559758,
+          1.622949
+        ],
+        "L_LabiaMinora_8_SRT": [
+          0.24599,
+          5.422771,
+          2.150989
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "alet-humanoid",
+      "source": "Paralogue/Content/Characters/Alet/Body/Meshes/Mesh_Alet.uasset",
+      "referenceBoneCount": 396,
+      "sourceBoneSubset": [
+        "L_Breast",
+        "L_Breast_Nipple",
+        "L_Eye1",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_Labia_Minora3",
+        "L_LipCorner",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "M_AnusInside",
+        "M_Gen",
+        "M_Head",
+        "M_Hips",
+        "M_Jaw",
+        "M_LowerLip_Base",
+        "M_Spine1",
+        "R_Breast",
+        "R_Breast_Nipple",
+        "R_Eye1",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_Labia_Minora3",
+        "R_LipCorner",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "M_Hips",
+          "directionBone": "M_Gen",
+          "tipBone": "M_Gen",
+          "directionLengthCm": 0.1791839,
+          "spanCm": 0.1791839,
+          "directionTipDot": 1.0
+        }
+      ],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_Labia_Minora5": [
+          -0.132378,
+          5.739822,
+          -0.646833
+        ],
+        "R_Labia_Minora4": [
+          -0.177039,
+          5.82673,
+          -0.022315
+        ],
+        "R_Labia_Minora3": [
+          -0.23233,
+          5.775759,
+          1.095041
+        ],
+        "R_Labia_Minora2": [
+          -0.257546,
+          5.450557,
+          2.322902
+        ],
+        "R_Labia_Minora1": [
+          -0.183647,
+          5.127603,
+          3.439748
+        ],
+        "L_Labia_Minora5": [
+          0.132352,
+          5.739793,
+          -0.646829
+        ],
+        "L_Labia_Minora4": [
+          0.174537,
+          5.826732,
+          -0.022314
+        ],
+        "L_Labia_Minora3": [
+          0.229821,
+          5.77576,
+          1.095043
+        ],
+        "L_Labia_Minora2": [
+          0.252559,
+          5.450256,
+          2.323027
+        ],
+        "L_Labia_Minora1": [
+          0.181126,
+          5.127604,
+          3.439749
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "talon-humanoid",
+      "source": "Paralogue/Content/Characters/Talon/Body/Meshes/mesh_talon.uasset",
+      "referenceBoneCount": 527,
+      "sourceBoneSubset": [
+        "Jaw_master",
+        "L_Breast_nipple",
+        "L_Breast_pvt_start",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_LabiaMinora_4_SRT",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "L_lip_corner",
+        "Lower_lip",
+        "M_Anus_1_SRT",
+        "M_Gen",
+        "M_Spine1",
+        "R_Breast_nipple",
+        "R_Breast_pvt_start",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_LabiaMinora_5_SRT",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01",
+        "R_lip_corner"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_LabiaMinora_1_SRT": [
+          -0.280429,
+          6.970578,
+          3.901612
+        ],
+        "R_LabiaMinora_2_SRT": [
+          -0.361153,
+          7.05775,
+          3.396579
+        ],
+        "R_LabiaMinora_3_SRT": [
+          -0.387524,
+          7.018971,
+          2.770528
+        ],
+        "R_LabiaMinora_4_SRT": [
+          -0.349319,
+          6.787076,
+          2.18082
+        ],
+        "R_LabiaMinora_5_SRT": [
+          -0.314859,
+          6.448448,
+          1.437119
+        ],
+        "R_LabiaMinora_6_SRT": [
+          -0.279976,
+          6.151961,
+          0.704659
+        ],
+        "R_LabiaMinora_7_SRT": [
+          -0.229849,
+          5.817257,
+          -0.040228
+        ],
+        "R_LabiaMinora_8_SRT": [
+          -0.151136,
+          5.592835,
+          -0.456269
+        ],
+        "L_LabiaMinora_1_SRT": [
+          0.124145,
+          5.590341,
+          -0.475823
+        ],
+        "L_LabiaMinora_2_SRT": [
+          0.223991,
+          5.827586,
+          -0.008084
+        ],
+        "L_LabiaMinora_3_SRT": [
+          0.278961,
+          6.133807,
+          0.724063
+        ],
+        "L_LabiaMinora_4_SRT": [
+          0.316965,
+          6.433613,
+          1.462022
+        ],
+        "L_LabiaMinora_5_SRT": [
+          0.364868,
+          6.779474,
+          2.205043
+        ],
+        "L_LabiaMinora_6_SRT": [
+          0.413569,
+          7.026463,
+          2.817862
+        ],
+        "L_LabiaMinora_7_SRT": [
+          0.385159,
+          7.065897,
+          3.488802
+        ],
+        "L_LabiaMinora_8_SRT": [
+          0.290881,
+          6.975247,
+          3.940592
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "juzi-humanoid",
+      "source": "Paralogue/Content/Characters/Juzhi/Body/Meshes/Mesh_Juzi.uasset",
+      "referenceBoneCount": 573,
+      "sourceBoneSubset": [
+        "Jaw_master",
+        "L_Breast_nipple",
+        "L_Breast_pvt_start",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_LabiaMinora_4_SRT",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "L_eye_ball",
+        "L_lip_corner",
+        "Lower_lip",
+        "M_Anus_Inside",
+        "M_Gen",
+        "M_Head",
+        "M_Hips",
+        "M_Spine1",
+        "R_Breast_nipple",
+        "R_Breast_pvt_start",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_LabiaMinora_4_SRT",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01",
+        "R_eye_ball",
+        "R_lip_corner"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "M_Hips",
+          "directionBone": "M_Gen",
+          "tipBone": "M_Gen",
+          "directionLengthCm": 1.8027756,
+          "spanCm": 1.8027756,
+          "directionTipDot": 1.0
+        }
+      ],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_LabiaMinora_8_SRT": [
+          -0.340635,
+          3.427459,
+          1.631212
+        ],
+        "R_LabiaMinora_7_SRT": [
+          -0.423068,
+          3.415207,
+          1.23176
+        ],
+        "R_LabiaMinora_6_SRT": [
+          -0.480752,
+          3.320245,
+          0.701999
+        ],
+        "R_LabiaMinora_5_SRT": [
+          -0.482893,
+          3.123383,
+          0.118905
+        ],
+        "R_LabiaMinora_4_SRT": [
+          -0.44322,
+          2.892723,
+          -0.468861
+        ],
+        "R_LabiaMinora_3_SRT": [
+          -0.381161,
+          2.698693,
+          -1.081313
+        ],
+        "R_LabiaMinora_2_SRT": [
+          -0.280337,
+          2.522915,
+          -1.693282
+        ],
+        "R_LabiaMinora_1_SRT": [
+          -0.138801,
+          2.370235,
+          -2.136662
+        ],
+        "L_LabiaMinora_1_SRT": [
+          0.13884,
+          2.370205,
+          -2.136743
+        ],
+        "L_LabiaMinora_2_SRT": [
+          0.280374,
+          2.522813,
+          -1.693275
+        ],
+        "L_LabiaMinora_3_SRT": [
+          0.381202,
+          2.698531,
+          -1.081315
+        ],
+        "L_LabiaMinora_4_SRT": [
+          0.44325,
+          2.892505,
+          -0.468883
+        ],
+        "L_LabiaMinora_5_SRT": [
+          0.482149,
+          3.122797,
+          0.119172
+        ],
+        "L_LabiaMinora_6_SRT": [
+          0.48218,
+          3.322355,
+          0.701816
+        ],
+        "L_LabiaMinora_7_SRT": [
+          0.42645,
+          3.418921,
+          1.231765
+        ],
+        "L_LabiaMinora_8_SRT": [
+          0.341756,
+          3.42736,
+          1.631537
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "elizabeth-humanoid",
+      "source": "Paralogue/Content/Characters/elizabeth/Body/Meshes/Mesh_Elizabeth.uasset",
+      "referenceBoneCount": 519,
+      "sourceBoneSubset": [
+        "Jaw_master",
+        "L_Breast_nipple",
+        "L_Breast_pvt_start",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_LabiaMinora_4_SRT",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "L_lip_corner",
+        "Lower_lip",
+        "M_Anus_Inside",
+        "M_Gen",
+        "M_Spine1",
+        "R_Breast_nipple",
+        "R_Breast_pvt_start",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_LabiaMinora_4_SRT",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01",
+        "R_lip_corner"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_LabiaMinora_8_SRT": [
+          -0.330494,
+          4.184028,
+          3.713338
+        ],
+        "R_LabiaMinora_7_SRT": [
+          -0.398659,
+          4.219692,
+          3.285813
+        ],
+        "R_LabiaMinora_6_SRT": [
+          -0.422422,
+          4.149348,
+          2.724812
+        ],
+        "R_LabiaMinora_5_SRT": [
+          -0.402874,
+          3.916565,
+          2.104278
+        ],
+        "R_LabiaMinora_4_SRT": [
+          -0.377469,
+          3.627455,
+          1.50767
+        ],
+        "R_LabiaMinora_3_SRT": [
+          -0.340013,
+          3.362003,
+          0.889261
+        ],
+        "R_LabiaMinora_2_SRT": [
+          -0.275071,
+          3.07351,
+          0.23809
+        ],
+        "R_LabiaMinora_1_SRT": [
+          -0.146201,
+          2.813262,
+          -0.222779
+        ],
+        "L_LabiaMinora_1_SRT": [
+          0.15548,
+          2.83544,
+          -0.208705
+        ],
+        "L_LabiaMinora_2_SRT": [
+          0.276182,
+          3.082168,
+          0.24754
+        ],
+        "L_LabiaMinora_3_SRT": [
+          0.337069,
+          3.355663,
+          0.901061
+        ],
+        "L_LabiaMinora_4_SRT": [
+          0.369098,
+          3.614822,
+          1.519781
+        ],
+        "L_LabiaMinora_5_SRT": [
+          0.402745,
+          3.921462,
+          2.116833
+        ],
+        "L_LabiaMinora_6_SRT": [
+          0.436241,
+          4.180198,
+          2.743796
+        ],
+        "L_LabiaMinora_7_SRT": [
+          0.411368,
+          4.252441,
+          3.325567
+        ],
+        "L_LabiaMinora_8_SRT": [
+          0.327383,
+          4.200958,
+          3.743846
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "ada-humanoid",
+      "source": "Paralogue/Content/Characters/ADA/Body/MESH_ADA_Body.uasset",
+      "referenceBoneCount": 1608,
+      "sourceBoneSubset": [
+        "FACIAL_C_Jaw",
+        "FACIAL_C_LipLower",
+        "FACIAL_L_LipCorner",
+        "FACIAL_R_LipCorner",
+        "L_LabiaMinora_8",
+        "R_LabiaMinora_8",
+        "ball_l",
+        "ball_r",
+        "bigtoe_01_l",
+        "bigtoe_01_r",
+        "breast_root_l",
+        "breast_root_r",
+        "foot_l",
+        "foot_r",
+        "gen",
+        "hand_l",
+        "hand_r",
+        "index_01_l",
+        "index_01_r",
+        "littletoe_01_l",
+        "littletoe_01_r",
+        "middle_01_l",
+        "middle_01_r",
+        "nipple_l",
+        "nipple_r",
+        "pinky_01_l",
+        "pinky_01_r",
+        "rectum",
+        "spine_01",
+        "thigh_l",
+        "thigh_r"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "gen",
+      "nativeGenLocalRimCm": {
+        "L_LabiaMinora_1": [
+          -0.194179,
+          5.86373,
+          -4.488124
+        ],
+        "L_LabiaMinora_2": [
+          -0.457373,
+          5.893797,
+          -4.32816
+        ],
+        "L_LabiaMinora_3": [
+          -0.621675,
+          5.94708,
+          -4.070548
+        ],
+        "L_LabiaMinora_4": [
+          -0.726564,
+          5.988416,
+          -3.706553
+        ],
+        "L_LabiaMinora_5": [
+          -0.752399,
+          6.049447,
+          -3.373582
+        ],
+        "L_LabiaMinora_6": [
+          -0.720176,
+          6.130235,
+          -2.961915
+        ],
+        "L_LabiaMinora_7": [
+          -0.665463,
+          6.22026,
+          -2.503927
+        ],
+        "L_LabiaMinora_8": [
+          -0.590593,
+          6.330254,
+          -1.94816
+        ],
+        "L_LabiaMinora_9": [
+          -0.506851,
+          6.419359,
+          -1.387945
+        ],
+        "L_LabiaMinora_10": [
+          -0.427332,
+          6.47765,
+          -0.918106
+        ],
+        "L_LabiaMinora_11": [
+          -0.34671,
+          6.485031,
+          -0.53017
+        ],
+        "L_LabiaMinora_12": [
+          -0.253347,
+          6.478571,
+          -0.118445
+        ],
+        "L_LabiaMinora_13": [
+          -0.167201,
+          6.435016,
+          0.20341
+        ],
+        "L_LabiaMinora_14": [
+          -0.089833,
+          6.368347,
+          0.44392
+        ],
+        "R_LabiaMinora_1": [
+          0.200983,
+          5.863783,
+          -4.487864
+        ],
+        "R_LabiaMinora_2": [
+          0.463518,
+          5.893797,
+          -4.32816
+        ],
+        "R_LabiaMinora_3": [
+          0.627827,
+          5.947084,
+          -4.070525
+        ],
+        "R_LabiaMinora_4": [
+          0.732708,
+          5.988416,
+          -3.706555
+        ],
+        "R_LabiaMinora_5": [
+          0.758543,
+          6.049448,
+          -3.373581
+        ],
+        "R_LabiaMinora_6": [
+          0.72632,
+          6.130235,
+          -2.961915
+        ],
+        "R_LabiaMinora_7": [
+          0.671607,
+          6.220261,
+          -2.503927
+        ],
+        "R_LabiaMinora_8": [
+          0.596737,
+          6.330254,
+          -1.94816
+        ],
+        "R_LabiaMinora_9": [
+          0.512995,
+          6.419359,
+          -1.387944
+        ],
+        "R_LabiaMinora_10": [
+          0.433476,
+          6.47765,
+          -0.918106
+        ],
+        "R_LabiaMinora_11": [
+          0.352866,
+          6.484715,
+          -0.530165
+        ],
+        "R_LabiaMinora_12": [
+          0.259183,
+          6.477378,
+          -0.118725
+        ],
+        "R_LabiaMinora_13": [
+          0.172699,
+          6.433094,
+          0.20294
+        ],
+        "R_LabiaMinora_14": [
+          0.095977,
+          6.368347,
+          0.44392
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "erika-humanoid",
+      "source": "Paralogue/Content/Characters/Eirka/Body/Meshes/Mesh_Erika.uasset",
+      "referenceBoneCount": 461,
+      "sourceBoneSubset": [
+        "L_Breast",
+        "L_Breast_Nipple",
+        "L_Eye1",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_Labia_Minora3",
+        "L_LipCorner",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "M_AnusInside",
+        "M_Gen",
+        "M_Head",
+        "M_Jaw",
+        "M_LowerLip_Base",
+        "M_Spine1",
+        "R_Breast",
+        "R_Breast_Nipple",
+        "R_Eye1",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_Labia_Minora3",
+        "R_LipCorner",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_Labia_Minora5": [
+          -0.182889,
+          5.849451,
+          -1.446134
+        ],
+        "R_Labia_Minora4": [
+          -0.26652,
+          6.052555,
+          -0.411694
+        ],
+        "R_Labia_Minora3": [
+          -0.323539,
+          6.08329,
+          0.606082
+        ],
+        "R_Labia_Minora2": [
+          -0.420067,
+          6.189169,
+          1.421482
+        ],
+        "R_Labia_Minora1": [
+          -0.194955,
+          6.128118,
+          2.855665
+        ],
+        "L_Labia_Minora5": [
+          0.183248,
+          5.847568,
+          -1.452191
+        ],
+        "L_Labia_Minora4": [
+          0.254693,
+          6.051794,
+          -0.416169
+        ],
+        "L_Labia_Minora3": [
+          0.324946,
+          6.08329,
+          0.606085
+        ],
+        "L_Labia_Minora2": [
+          0.421477,
+          6.189169,
+          1.421478
+        ],
+        "L_Labia_Minora1": [
+          0.1948,
+          6.12549,
+          2.855836
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "celia-humanoid",
+      "source": "Paralogue/Content/Characters/Celia/Body/MeshCelia.uasset",
+      "referenceBoneCount": 517,
+      "sourceBoneSubset": [
+        "Jaw_master",
+        "L_Breast_nipple",
+        "L_Breast_pvt_start",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_LabiaMinora_4_SRT",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "L_lip_corner",
+        "Lower_lip",
+        "M_Anus_Inside",
+        "M_Gen",
+        "M_Spine1",
+        "R_Breast_nipple",
+        "R_Breast_pvt_start",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_LabiaMinora_4_SRT",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01",
+        "R_lip_corner"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_LabiaMinora_8_SRT": [
+          -0.297809,
+          6.975055,
+          5.013119
+        ],
+        "R_LabiaMinora_7_SRT": [
+          -0.3571,
+          7.014709,
+          4.616991
+        ],
+        "R_LabiaMinora_6_SRT": [
+          -0.375023,
+          6.962,
+          4.097187
+        ],
+        "R_LabiaMinora_5_SRT": [
+          -0.358783,
+          6.771785,
+          3.530366
+        ],
+        "R_LabiaMinora_4_SRT": [
+          -0.340148,
+          6.527706,
+          2.977198
+        ],
+        "R_LabiaMinora_3_SRT": [
+          -0.311412,
+          6.322721,
+          2.423625
+        ],
+        "R_LabiaMinora_2_SRT": [
+          -0.255491,
+          6.091591,
+          1.780958
+        ],
+        "R_LabiaMinora_1_SRT": [
+          -0.135857,
+          5.867841,
+          1.365222
+        ],
+        "L_LabiaMinora_1_SRT": [
+          0.144456,
+          5.888883,
+          1.378748
+        ],
+        "L_LabiaMinora_2_SRT": [
+          0.25531,
+          6.097422,
+          1.789161
+        ],
+        "L_LabiaMinora_3_SRT": [
+          0.308403,
+          6.315678,
+          2.433363
+        ],
+        "L_LabiaMinora_4_SRT": [
+          0.330436,
+          6.514078,
+          2.987191
+        ],
+        "L_LabiaMinora_5_SRT": [
+          0.35749,
+          6.774989,
+          3.540863
+        ],
+        "L_LabiaMinora_6_SRT": [
+          0.383638,
+          6.987942,
+          4.111714
+        ],
+        "L_LabiaMinora_7_SRT": [
+          0.365852,
+          7.043569,
+          4.650642
+        ],
+        "L_LabiaMinora_8_SRT": [
+          0.292941,
+          6.990298,
+          5.038686
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "anya-humanoid",
+      "source": "Paralogue/Content/Characters/Anya/Body/MeshAnya.uasset",
+      "referenceBoneCount": 852,
+      "sourceBoneSubset": [
+        "L_Breast",
+        "L_Breast_Nipple",
+        "L_Eye1",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_Labia_Minora3",
+        "L_LipCorner",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "M_AnusInside",
+        "M_Gen",
+        "M_Head",
+        "M_Hips",
+        "M_Jaw",
+        "M_LowerLip_Base",
+        "M_Spine1",
+        "R_Breast",
+        "R_Breast_Nipple",
+        "R_Eye1",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_Labia_Minora3",
+        "R_LipCorner",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "M_Hips",
+          "directionBone": "M_Gen",
+          "tipBone": "M_Gen",
+          "directionLengthCm": 4.2778256,
+          "spanCm": 4.2778256,
+          "directionTipDot": 1.0
+        }
+      ],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_Labia_Minora5": [
+          -0.14783,
+          0.740109,
+          -2.007628
+        ],
+        "R_Labia_Minora4": [
+          -0.248212,
+          1.189475,
+          -0.690941
+        ],
+        "R_Labia_Minora3": [
+          -0.399331,
+          1.728688,
+          0.047831
+        ],
+        "R_Labia_Minora2": [
+          -0.488555,
+          2.026218,
+          0.798371
+        ],
+        "R_Labia_Minora1": [
+          -0.476404,
+          2.114713,
+          1.765688
+        ],
+        "L_Labia_Minora5": [
+          0.164663,
+          0.81104,
+          -1.975074
+        ],
+        "L_Labia_Minora4": [
+          0.249551,
+          1.190344,
+          -0.692615
+        ],
+        "L_Labia_Minora3": [
+          0.400226,
+          1.728253,
+          0.050275
+        ],
+        "L_Labia_Minora2": [
+          0.487778,
+          2.013411,
+          0.799498
+        ],
+        "L_Labia_Minora1": [
+          0.482728,
+          2.10766,
+          1.76688
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "galatea-humanoid",
+      "source": "Paralogue/Content/Characters/Galatea/Body/Mesh_Galatea.uasset",
+      "referenceBoneCount": 511,
+      "sourceBoneSubset": [
+        "Head_master",
+        "L_Breast_nipple",
+        "L_Breast_pvt_start",
+        "L_Foot",
+        "L_Hand",
+        "L_Index_F01",
+        "L_LabiaMinora_5_SRT",
+        "L_Middle_F01",
+        "L_Pinky_F01",
+        "L_Thigh",
+        "L_Toe",
+        "L_ToeA_01",
+        "L_ToeE_01",
+        "L_eye_ball",
+        "L_lip_corner",
+        "Lower_lip",
+        "M_Anus_Inside1",
+        "M_Gen",
+        "M_Jaw_master",
+        "M_Spine1",
+        "R_Breast_nipple",
+        "R_Breast_pvt_start",
+        "R_Foot",
+        "R_Hand",
+        "R_Index_F01",
+        "R_LabiaMinora_5_SRT",
+        "R_Middle_F01",
+        "R_Pinky_F01",
+        "R_Thigh",
+        "R_Toe",
+        "R_ToeA_01",
+        "R_ToeE_01",
+        "R_eye_ball",
+        "R_lip_corner"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [],
+      "genBone": "M_Gen",
+      "nativeGenLocalRimCm": {
+        "R_LabiaMinora_8_SRT": [
+          -0.238376,
+          5.418613,
+          2.150945
+        ],
+        "R_LabiaMinora_7_SRT": [
+          -0.330929,
+          5.534689,
+          1.613491
+        ],
+        "R_LabiaMinora_6_SRT": [
+          -0.356998,
+          5.552275,
+          0.916674
+        ],
+        "R_LabiaMinora_5_SRT": [
+          -0.308634,
+          5.362703,
+          0.182043
+        ],
+        "R_LabiaMinora_4_SRT": [
+          -0.194024,
+          5.007421,
+          -0.608017
+        ],
+        "R_LabiaMinora_3_SRT": [
+          -0.142028,
+          4.713191,
+          -1.22503
+        ],
+        "R_LabiaMinora_2_SRT": [
+          -0.096612,
+          4.514674,
+          -1.721877
+        ],
+        "R_LabiaMinora_1_SRT": [
+          -0.045584,
+          4.436254,
+          -1.901321
+        ],
+        "L_LabiaMinora_1_SRT": [
+          0.048472,
+          4.435943,
+          -1.898494
+        ],
+        "L_LabiaMinora_2_SRT": [
+          0.099181,
+          4.514541,
+          -1.718289
+        ],
+        "L_LabiaMinora_3_SRT": [
+          0.143946,
+          4.71418,
+          -1.220219
+        ],
+        "L_LabiaMinora_4_SRT": [
+          0.197519,
+          5.007746,
+          -0.601997
+        ],
+        "L_LabiaMinora_5_SRT": [
+          0.310031,
+          5.358156,
+          0.187436
+        ],
+        "L_LabiaMinora_6_SRT": [
+          0.364356,
+          5.55558,
+          0.919926
+        ],
+        "L_LabiaMinora_7_SRT": [
+          0.344548,
+          5.539064,
+          1.616352
+        ],
+        "L_LabiaMinora_8_SRT": [
+          0.248765,
+          5.419468,
+          2.150136
+        ]
+      }
+    },
+    {
+      "edition": "playtest-ue5",
+      "variant": "desktop",
+      "catalogId": "male-b-humanoid",
+      "source": "Paralogue/Content/Characters/MaleB/MeshMaleB.uasset",
+      "referenceBoneCount": 353,
+      "sourceBoneSubset": [
+        "L_Foot",
+        "L_Hand",
+        "L_Thigh",
+        "M_Hips",
+        "M_Jaw",
+        "M_Spine1",
+        "Penis01",
+        "Penis09",
+        "R_Foot",
+        "R_Hand",
+        "R_Thigh"
+      ],
+      "sourceConvention": "native UE reference skeleton",
+      "scope": "curated used-bone subset; static geometry, not runtime verification",
+      "referenceAxes": [
+        {
+          "originBone": "Penis01",
+          "directionBone": "Penis09",
+          "tipBone": "Penis09",
+          "directionLengthCm": 19.569073,
+          "spanCm": 19.569073,
+          "directionTipDot": 1.0
+        }
+      ]
+    }
+  ],
+  "playtestNativeActors": {
+    "DeepOne": {
+      "ownerClass": "A_CharacterDeepOne",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_DeepOne",
+        "StaticMesh_DickCap",
+        "DickCap",
+        "Mesh_DeepOne_opacity",
+        "AudioHipE_0",
+        "AC_DeepOneVoiceManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Opacity_2",
+        "MAT_Skin_0",
+        "MAT_Skin_1",
+        "MAT_Skin_2"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/DeepOne/Anim/AMBP_DeepOne.uasset"
+      ]
+    },
+    "ElderThing": {
+      "ownerClass": "A_CharacterElderThing",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_ElderThing",
+        "Mesh_ElderThing_DickCap",
+        "DickCap",
+        "Mesh_ElderThing_opacity",
+        "AudioHipE_0",
+        "AC_ElderThingVoiceManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Skin_0"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/ElderThing/AMBP_ElderThing.uasset"
+      ]
+    },
+    "FlyCreature": {
+      "ownerClass": "A_CharacterByakhee",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Byakhee",
+        "DickCap",
+        "Mesh_Byakhee_DickCap",
+        "Mesh_Byakhee_opacity",
+        "AudioHipE_0",
+        "AC_ByakheeVoiceManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Skin_0",
+        "MAT_Skin_1"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/FlyCreature/Anim/AMBP_Byakhee.uasset"
+      ]
+    },
+    "Ghast": {
+      "ownerClass": "A_CharacterGhast",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Ghast",
+        "Mesh_Ghast_opacity",
+        "AudioHipE_0",
+        "AC_GhastManager",
+        "Mat_GenitalOnlyMode",
+        "Mat_Ghast_Opacity_0",
+        "Mat_Ghast_Opacity_1",
+        "MAT_Skin_0",
+        "MAT_Skin_1"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Ghast/AMBP_Ghast.uasset"
+      ]
+    },
+    "Ghoul": {
+      "ownerClass": "A_CharacterGhoul",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Ghoul",
+        "Mesh_Ghoul_DickCap",
+        "DickCap",
+        "Mesh_Ghoul_opacity",
+        "AC_GhoulManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Ghoul/AMBP_Ghoul.uasset"
+      ]
+    },
+    "GreatRaceofYith": {
+      "ownerClass": "A_CharacterTentacle",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Tentacle",
+        "Mesh_Tentacle_DickCap",
+        "Mesh_Tentacle_DickCap1",
+        "Mesh_Tentacle_DickCap2",
+        "DickCap",
+        "Mesh_Tentacle_Opacity",
+        "AC_TentacleVoiceManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Skin_0",
+        "MAT_Skin_1"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/GreatRaceofYith/Anim/AMBP_Tentacle.uasset"
+      ]
+    },
+    "guge": {
+      "ownerClass": "A_CharacterGuge",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Guge",
+        "gug_DickCap",
+        "DickCap",
+        "Mesh_Gug_opacity",
+        "AudioHipE_0",
+        "AC_GugeManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Opacity_2",
+        "MAT_Skin_0",
+        "MAT_Skin_1",
+        "MAT_Skin_2"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/guge/AMBP_Gug.uasset"
+      ]
+    },
+    "Hippocamp_1": {
+      "ownerClass": "A_CharacterHippocamp",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Hippocamp",
+        "Mesh_Hippocamp_DickCap",
+        "DickCap",
+        "Mesh_Hippocamp_opacity",
+        "AC_HippocampManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Skin_0",
+        "MAT_Skin_1"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Hippocamp_1/AMBP_Hippocamp.uasset"
+      ]
+    },
+    "Hound": {
+      "ownerClass": "A_CharacterHound",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Hound",
+        "Mesh_HoundRemake_DickCap",
+        "DickCap",
+        "AC_HoundVoiceManager",
+        "Mesh_Hound_opacity",
+        "AudioHipE_0",
+        "MAT_Index0",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Skin1_0",
+        "MAT_Skin1_1"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Hound/Anim/AMBP_Hound_HAnim.uasset"
+      ]
+    },
+    "Lloigor": {
+      "ownerClass": "A_CharacterLloigor",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Lloigor",
+        "Mesh_Lloigor_DickCap",
+        "Mesh_Lloigor_DickCap_B",
+        "DickCapA",
+        "DickCapB",
+        "Mesh_Lloigor_opacity",
+        "AudioHipE_0",
+        "AC_LloigorVoiceManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Skin_0"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Lloigor/Anim/AMBP_Lloigor.uasset"
+      ]
+    },
+    "Migo_2": {
+      "ownerClass": "A_CharacterMigowarrior",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Migowarrior",
+        "migo_warrior_DickCap",
+        "DickCap",
+        "Mesh_Migowarrior_opacity",
+        "AC_MigowarriorManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Skin_0",
+        "MAT_Skin_1"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Migo_2/AMBP_Migo_warrior.uasset"
+      ]
+    },
+    "RevenantOfSaaitii_1": {
+      "ownerClass": "A_CharacterSaaitii",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Saaitii",
+        "Niagara",
+        "Saaitii_DickCap",
+        "DickCap",
+        "AC_SaaitiiManager",
+        "Mesh_Saaitii_opacity",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Opacity_2",
+        "MAT_Opacity_3",
+        "MAT_Skin_0",
+        "MAT_Skin_1",
+        "MAT_Skin_2",
+        "MAT_Skin_3"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/RevenantOfSaaitii_1/Anim/AMBP_Saaitii.uasset"
+      ]
+    },
+    "Shaggai": {
+      "ownerClass": "A_CharacterDrone",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Drone",
+        "Mesh_Shaggai_DickCap",
+        "DickCap",
+        "Mesh_Drone_opacity",
+        "AC_DroneVoiceManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Skin_0",
+        "MAT_Skin_1"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Shaggai/Anim/AMBP_Drone.uasset"
+      ]
+    },
+    "Shantak": {
+      "ownerClass": "A_CharacterShantak",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Shantak",
+        "Shantak_DickCap",
+        "DickCap",
+        "AC_ShantakManager",
+        "Mesh_Shantak_opacity",
+        "MAT_Gen_Inst",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Skin_0"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Shantak/AMBP_Shantak.uasset"
+      ]
+    },
+    "Skorpios": {
+      "ownerClass": "A_CharacterSkorpion",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Skorpios_Crawler",
+        "Mesh_Skorpios_Crawler_DickCap",
+        "DickCap",
+        "AC_SkorpionVoiceManager",
+        "Mesh_Skorpios_Crawler_Opacity",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Skorpios/HAnim/AMBP_Skorpios.uasset"
+      ]
+    },
+    "Sylph": {
+      "ownerClass": "A_CharacterSylph",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Sylph",
+        "AC_SylphVoiceManager",
+        "Mesh_Sylph_Opacity",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Opacity_2",
+        "MAT_Opacity_3",
+        "MAT_Opacity_4"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/Sylph/AMBP_Sylph.uasset"
+      ]
+    },
+    "TchoTcho": {
+      "ownerClass": "A_CharacterTchoTcho",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Parent",
+        "Mesh_TchoTcho",
+        "tchotcho_DickCap",
+        "DickCap",
+        "Mesh_TchoTcho_opacity",
+        "AC_TchoTchoManager",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Opacity_2",
+        "MAT_Opacity_3",
+        "MAT_Opacity_4",
+        "MAT_Skin_0",
+        "MAT_Skin_1",
+        "MAT_Skin_2",
+        "MAT_Skin_3",
+        "MAT_Skin_4",
+        "ambp"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/TchoTcho/AMBP_TchoTcho.uasset"
+      ]
+    },
+    "yeyan": {
+      "ownerClass": "A_CharacterNightgaunt",
+      "source": "Paralogue-5.7.4-0+UE5-5ef0ad9.usmap",
+      "objectPropertyNames": [
+        "Mesh_Nightgaunt",
+        "nightgaunt_DickCap",
+        "DickCap",
+        "Mesh_Nightgaunt_opacity",
+        "AC_nightgaunt",
+        "Mat_GenitalOnlyMode",
+        "MAT_Opacity_0",
+        "MAT_Opacity_1",
+        "MAT_Skin_0",
+        "MAT_Skin_1"
+      ],
+      "animBlueprintAssets": [
+        "Paralogue/Content/Characters/Monster/yeyan/AMBP_nightgaunt.uasset"
+      ]
+    }
+  },
+  "demoSceneItems": {
+    "baseClass": "/Game/BP/Character/BaseAnimCharacter.BaseAnimCharacter_C",
+    "property": "ItemCharacter",
+    "type": "BoolProperty",
+    "blueprintDefaults": [
+      {
+        "className": "CharacterHandcuff_C",
+        "source": "/Game/BP/Character/CharacterHandcuff",
+        "ItemCharacter": true
+      },
+      {
+        "className": "CharacterChair_C",
+        "source": "/Game/BP/Character/CharacterChair",
+        "ItemCharacter": true
+      },
+      {
+        "className": "CharacterDoubleDildo_C",
+        "source": "/Game/BP/Character/CharacterDoubleDildo",
+        "ItemCharacter": true
+      },
+      {
+        "className": "CharacterWorkshopArm_C",
+        "source": "/Game/BP/Character/CharacterWorkshopArm",
+        "ItemCharacter": true
+      },
+      {
+        "className": "CharacterWorkshopArm2_C",
+        "source": "/Game/BP/Character/CharacterWorkshopArm2",
+        "ItemCharacter": true
+      }
+    ]
+  }
+}

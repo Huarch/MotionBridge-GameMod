@@ -102,6 +102,7 @@ s=scene(1);s.components[1].primary=false;check(acquire(s)==nil,"Helper component
 local function with_handcuff()
     local result=scene(1,3)
     result.actors[3].class="CharacterHandcuff_C"
+    result.actors[3].ItemCharacter=true
     result.components[3].name="actor-3.Mesh_DoubleDildo";result.components[3].entry=nil
     result.components[3].GetNumBones=function() return 1 end
     return result
@@ -110,14 +111,20 @@ s=with_handcuff();identity=acquire(s)
 check(identity and #identity.participant_bindings==2 and #identity.scene_actor_bindings==3,"A verified handcuff attachment stays scoped without becoming a contact actor")
 check(Binding.validate(identity),"A valid attachment and complete contact group must validate")
 s.components[3].GetNumBones=function() return 2 end
-check(not Binding.validate(identity),"A changed prop skeleton invalidates the scene")
-check(acquire(s)==nil,"Changed auxiliary rigs cannot be silently skipped")
-s=with_handcuff();s.actors[3].class="UnknownActor_C"
-check(acquire(s)==nil,"An unknown non-contact actor must not inherit the attachment exemption")
-s=with_handcuff();s.components[3].entry={id="contact-rig",role="female"};s.components[3].primary=false
-check(acquire(s)==nil,"A catalogue contact rig cannot be exempted as an attachment")
-s=with_handcuff();s.components[3].name="actor-3.OtherMesh"
-check(acquire(s)==nil,"The attachment exemption requires the exact component identity")
+check(Binding.validate(identity),"An unused prop skeleton must not block character sampling")
+s.actors[3].ItemCharacter=false
+check(not Binding.validate(identity),"A changed prop classification invalidates the scene")
+check(acquire(s)==nil,"An unmapped contact actor cannot use the item exclusion")
+s=with_handcuff();s.actors[3].class="UnknownActor_C";s.actors[3].ItemCharacter=nil
+check(acquire(s)==nil,"An unmarked unknown actor cannot be silently skipped")
+for _,class in ipairs({"CharacterChair_C","CharacterDoubleDildo_C","CharacterWorkshopArm_C","CharacterWorkshopArm2_C"}) do
+    s=with_handcuff();s.actors[3].class=class;s.actors[3].BodyParts=nil
+    check(acquire(s)~=nil,"An explicitly marked scene item needs no body or bone mapping: "..class)
+end
+s=with_handcuff();s.actors[1].ItemCharacter=true
+check(acquire(s)==nil,"The primary experiment slot must remain a contact actor")
+s=with_handcuff();identity=acquire(s);s.actors[3].world=object("foreign world","World")
+check(not Binding.validate(identity),"Items retain the current experiment's world and slot checks")
 s=with_handcuff();identity=acquire(s);table.remove(identity.participant_bindings)
 check(not Binding.validate(identity),"An attachment must not conceal a missing contact participant")
 s=scene(1);s.actors[1].BodyParts=array({});check(acquire(s)==nil,"The chosen body must be in the actor's current BodyParts")
@@ -183,10 +190,9 @@ local probe=require("fd_tcode.core.generic_hanime_probe")
 local sample=probe.sample(active)
 check(sample and #sample.participants==2,"The actual sampler must read both contact actors while retaining the verified attachment in scene scope")
 check(#active.identity.scene_actor_bindings==3,"The sampler must not discard attachment scope validation")
-local attachment_bones=s.components[3].GetNumBones
-s.components[3].GetNumBones=function() return 2 end
-check(probe.sample(active)==nil,"A changed attachment must invalidate the whole sample")
-s.components[3].GetNumBones=attachment_bones
+s.actors[3].ItemCharacter=false
+check(probe.sample(active)==nil,"A changed item classification must invalidate the whole sample")
+s.actors[3].ItemCharacter=true
 check(sample.participants[1].stable_key:find(active.identity.participant_bindings[1].instance_key,1,true)~=nil,"Wire identity must preserve the concrete scene instance")
 change="body"
 check(probe.sample(active)==nil,"Body replacement during a read must discard the complete sample")

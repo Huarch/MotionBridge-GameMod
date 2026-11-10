@@ -42,6 +42,7 @@ return {
         },
         ["nonhuman-demo-ue4.25-lloigor"] = {
             {["originBone"] = "j01_joint1", ["directionBone"] = "j01_joint2", ["tipBone"] = "j01_joint21", ["supportBone"] = "Spine4_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "j02_joint1", ["directionBone"] = "j02_joint2", ["tipBone"] = "j02_joint21", ["supportBone"] = "Spine4_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-demo-ue4.25-shaggaisupplemental"] = {
             {["originBone"] = "Tail1Part1_M", ["directionBone"] = "Tail1Part2_M", ["tipBone"] = "joint4", ["supportBone"] = "Tail1_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},

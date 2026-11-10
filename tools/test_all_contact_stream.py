@@ -79,16 +79,18 @@ def run(output):
                 appendages += len(result.reference_frames)
                 assert len(result.reference_frames) >= 1
                 if entry.monster_directory == 'Hound':
-                    origins = {'Tail0_M', 'Tongue1'}
-                    if edition == 'demo-ue4.25':
-                        origins.add('KnotBnA')
-                        shaft = next(f for _, f in result.reference_frames.items()
-                                     if f.referenceOriginBone == 'KnotBnA')
-                        assert shaft.referenceDirectionBone == shaft.referenceTipBone == 'knotBn10'
-                        assert {'KnotBnA', 'knotBn10'} <= set(result.bone_names.values())
+                    origins = {'Tail0_M', 'Tongue1', 'KnotBnA'}
+                    shaft = next(f for _, f in result.reference_frames.items()
+                                 if f.referenceOriginBone == 'KnotBnA')
+                    assert shaft.referenceDirectionBone == shaft.referenceTipBone == 'knotBn10'
+                    assert {'KnotBnA', 'knotBn10'} <= set(result.bone_names.values())
                     assert {f.referenceOriginBone for _, f in result.reference_frames.items()} == origins
-                if entry.monster_directory == 'Lloigor' and edition == 'playtest-ue5':
+                if entry.monster_directory == 'Lloigor':
                     assert {f.referenceOriginBone for _, f in result.reference_frames.items()} == {'j01_joint1', 'j02_joint1'}
+                if edition == 'playtest-ue5' and entry.monster_directory == 'Skorpios':
+                    assert result.reference_frames[1].referenceDirectionBone == 'Tail002_M'
+                if edition == 'playtest-ue5' and entry.monster_directory == 'Shantak':
+                    assert result.reference_frames[1].referenceDirectionBone == 'JJ2splineIkBn1'
                 if entry.monster_directory == 'Sylph':
                     assert list(result.reference_frames[1].outputAxes.values()) == ['L0']
                     assert result.reference_frames[1].axisFallback.lengthCm == 8.005407333
@@ -96,7 +98,7 @@ def run(output):
                 female_rigs += 1
                 assert len(result.target_frames) == 9, (edition, entry.id, "missing target surface")
         assert female_rigs > 0
-        assert (nonhuman_rigs, appendages) == ((10, 12) if edition == 'demo-ue4.25' else (18, 20))
+        assert (nonhuman_rigs, appendages) == ((10, 13) if edition == 'demo-ue4.25' else (18, 21))
         lua.execute("""
             assert(legacy_load_attempts==0, 'legacy action table load attempted')
             for _,name in ipairs({'nonhuman_direct_output_profile_data',
@@ -214,9 +216,9 @@ def run(output):
         for record in targets:
             trailer=record['trailer']
             interior=next(s for s in trailer['targetFrames'] if s['contactSemantic']=='vaginal_origin')['contactInteriorBone']
-            assert interior == ('M_Gen' if edition=='demo-ue4.25' or trailer['catalogId']=='alet-humanoid' else '')
+            assert interior == ('gen' if trailer['catalogId']=='ada-humanoid' else 'M_Gen')
         if edition=='playtest-ue5':
-            assert not catalog.catalogs['ada-humanoid'][1].contactInteriorBone
+            assert catalog.catalogs['ada-humanoid'][1].contactInteriorBone=='gen'
             assert catalog.catalogs['alet-humanoid'][1].contactInteriorBone=='M_Gen'
         if edition == 'demo-ue4.25':
             assert all(r["trailer"]["experimentRequestedState"] == 1 and r["trailer"]["experimentPlayingState"] == 2 for r in participants)

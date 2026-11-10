@@ -16,7 +16,7 @@ SCRIPTS = Path("fd_tcode_probe/Scripts/fd_tcode")
 def run(output: Path):
     output.mkdir(parents=True, exist_ok=True)
     for edition, wire_edition, catalog_id, expected_count, filename in (
-        ("fallen-doll-demo", "demo-ue4.25", "alet-humanoid", 2, "demo.ndjson"),
+        ("fallen-doll-demo", "demo-ue4.25", "alet-humanoid", 3, "demo.ndjson"),
         ("fallen-doll-playtest", "playtest-ue5", "ada-humanoid", 10, "playtest-ada.ndjson"),
         ("fallen-doll-playtest", "playtest-ue5", "alet-humanoid", 10, "playtest-alet.ndjson"),
     ):
@@ -27,14 +27,14 @@ def run(output: Path):
         for character, surfaces in catalog.catalogs.items():
             selected = [f for _, f in surfaces.items() if f.contactSemantic == "vaginal_origin"]
             assert len(selected) == 1, (edition, character)
-            if edition == "fallen-doll-demo" or character == "alet-humanoid":
-                assert selected[0].originMode == "lateral_midpoint", "Internal M_Gen pivot must not replace the physical entrance"
+            assert selected[0].originMode == "lateral_midpoint", "Internal pivot must not replace the physical entrance"
+            if edition == "fallen-doll-demo" or character in ("alet-humanoid", "anya-humanoid", "erika-humanoid"):
                 assert selected[0].leftBone == "L_Labia_Minora3" and selected[0].rightBone == "R_Labia_Minora3"
-                assert selected[0].orientationBone == "M_Gen", "Verified rigid entrance direction was lost"
-                assert selected[0].orientationUpAxis == "+local_y"
-                assert selected[0].orientationRightAxis == "-local_x"
-            else:
-                assert selected[0].orientationBone is None, "Unverified Playtest axes must not inherit Alet calibration"
+            gen = "gen" if character == "ada-humanoid" else "M_Gen"
+            assert selected[0].orientationBone == gen, "Verified rigid entrance direction was lost"
+            assert selected[0].contactInteriorBone == gen
+            assert selected[0].orientationUpAxis == "+local_y"
+            assert selected[0].orientationRightAxis == ("+local_x" if character == "ada-humanoid" else "-local_x")
             assert selected[0].mode == "plane_intersection"
             assert selected[0].translationMode == "plane_intersection"
             assert selected[0].sourceBone == selected[0].originBone

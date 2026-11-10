@@ -96,5 +96,32 @@
       "fix": "Plane alignment remains a ranking/rotation input, not a hard positional-contact veto."
     },
     "offlineBindingAssertions": 71
+  },
+  "sourceAudit20261111": {
+    "scope": "installed Demo Desktop and VR native meshes; item Blueprint defaults; no new live acceptance",
+    "nativeMeshWitnessesPerVariant": 14,
+    "nonhumanRigs": 10,
+    "declaredReferenceChains": 13,
+    "currentFemaleRigs": [
+      "alet-humanoid",
+      "anya-humanoid",
+      "erika-humanoid"
+    ],
+    "unverifiedCompatibilityFallbacks": [
+      "galatea-humanoid",
+      "juzi-humanoid",
+      "yanshi-humanoid"
+    ],
+    "itemFlag": "BaseAnimCharacter.ItemCharacter == true",
+    "itemBlueprints": [
+      "CharacterHandcuff",
+      "CharacterChair",
+      "CharacterDoubleDildo",
+      "CharacterWorkshopArm",
+      "CharacterWorkshopArm2"
+    ],
+    "itemHandling": "Keep current four-slot/array/world/classification validation; read no prop bones or character body components. Contact actor primary bodies remain required.",
+    "offlineBindingAssertions": 78,
+    "fixture": "tools/tests/fixtures/rig_reference_evidence.json"
   }
 }

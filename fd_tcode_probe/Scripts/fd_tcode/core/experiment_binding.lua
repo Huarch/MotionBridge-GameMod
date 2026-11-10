@@ -162,29 +162,11 @@ local function current_body(actor, component)
     return ok and result == true
 end
 
-local function auxiliary_body(actor, scene_world)
-    -- SetupTargets includes scene attachments as well as contact actors.
-    -- This exact Blueprint/component pair is declared by the installed Demo
-    -- CharacterGroupManager and verified live as a one-bone handcuff prop.
-    -- Unknown actors, contact rigs and changed prop bodies must still wait.
-    local ok, result = pcall(function()
-        if actor:GetClass():GetFullName() ~= "BlueprintGeneratedClass /Game/BP/Character/CharacterHandcuff.CharacterHandcuff_C" then return nil end
-        local parts = actor.BodyParts
-        if parts:GetArrayNum() ~= 1 then return nil end
-        local found
-        parts:ForEach(function(_, parameter)
-            local component = parameter:get()
-            local name = Safe.object_name(component) or ""
-            local _, entry = Catalog.match_component(component)
-            if found or entry ~= nil or string.match(name, "%.([^%.]+)$") ~= "Mesh_DoubleDildo"
-                or not same(Safe.outer(component), actor) or not same(world(component), scene_world)
-                or not component_live(component) or component:GetNumBones() ~= 1 then error("auxiliary body changed") end
-            found = component
-        end)
-        if parts:GetArrayNum() ~= 1 then return nil end
-        return found
-    end)
-    return ok and result or nil
+local function scene_item(actor)
+    -- Demo BaseAnimCharacter declares ItemCharacter; the five scene prop
+    -- Blueprints set it true. This classification does not open the gate.
+    local ok, value = Safe.read(actor, "ItemCharacter")
+    return ok and value == true
 end
 
 function Binding.clear()
@@ -208,17 +190,18 @@ function Binding.validate(identity)
     for index, item in ipairs(scope.actors) do
         local binding = identity.scene_actor_bindings[index]
         if binding == nil or binding.source_slot ~= item.slot or not same(binding.actor, item.actor)
-            or not same(Safe.outer(binding.component), item.actor) then return false, "scene_actor_list_changed" end
-        if not component_live(binding.component) or not current_body(item.actor, binding.component) or not same(world(binding.component), scope.world)
-            or Safe.object_name(binding.component) ~= binding.component_name then return false, "scene_component_changed" end
-        local mesh = mesh_identity(binding.component)
-        if (binding.mesh_identity == nil) ~= (mesh == nil) or (mesh and
-            (binding.mesh_identity.property ~= mesh.property or not same(binding.mesh_identity.object, mesh.object))) then
-            return false, "scene_mesh_changed"
-        end
-        if binding.auxiliary == true then
-            if not same(auxiliary_body(item.actor, scope.world), binding.component) then return false, "scene_auxiliary_changed" end
+            or (binding.auxiliary == true) ~= scene_item(item.actor) then return false, "scene_actor_list_changed" end
+        if binding.auxiliary then
+            if item.slot == 1 then return false, "scene_primary_actor_is_item" end
         else
+            if not same(Safe.outer(binding.component), item.actor) then return false, "scene_component_changed" end
+            if not component_live(binding.component) or not current_body(item.actor, binding.component) or not same(world(binding.component), scope.world)
+                or Safe.object_name(binding.component) ~= binding.component_name then return false, "scene_component_changed" end
+            local mesh = mesh_identity(binding.component)
+            if (binding.mesh_identity == nil) ~= (mesh == nil) or (mesh and
+                (binding.mesh_identity.property ~= mesh.property or not same(binding.mesh_identity.object, mesh.object))) then
+                return false, "scene_mesh_changed"
+            end
             contact_count = contact_count + 1
             if identity.participant_bindings[contact_count] ~= binding then return false, "scene_contact_list_changed" end
         end
@@ -271,32 +254,30 @@ function Binding.sample(registry)
         recognition_source="demo_local_experiment_instances", scene_actor_bindings={}, participant_bindings={}, participant_components={}}
     for index, item in ipairs(scope.actors) do
         local chosen
-        for _, component in ipairs(components) do
-            if same(Safe.outer(component), item.actor) and component_live(component) and same(world(component), scope.world)
-                and current_body(item.actor, component) then
-                local role, entry, evidence = Catalog.match_component(component)
-                if entry and Catalog.is_primary_component(component, entry) then
-                    if chosen then return nil, "scene_primary_component_ambiguous", "waiting" end
-                    chosen = {actor=item.actor, component=component, component_name=Safe.object_name(component), catalog_entry=entry,
-                        catalog_role=role, component_evidence=evidence, participant_tag=entry.id, source_slot=item.slot,
-                        participant_slot="actor:"..tostring(item.slot), participant_priority=index-1, mesh_identity=mesh_identity(component)}
+        if scene_item(item.actor) then
+            if item.slot == 1 then return nil, "scene_primary_actor_is_item", "waiting" end
+            chosen = {actor=item.actor, source_slot=item.slot, auxiliary=true}
+        else
+            for _, component in ipairs(components) do
+                if same(Safe.outer(component), item.actor) and component_live(component) and same(world(component), scope.world)
+                    and current_body(item.actor, component) then
+                    local role, entry, evidence = Catalog.match_component(component)
+                    if entry and Catalog.is_primary_component(component, entry) then
+                        if chosen then return nil, "scene_primary_component_ambiguous", "waiting" end
+                        chosen = {actor=item.actor, component=component, component_name=Safe.object_name(component), catalog_entry=entry,
+                            catalog_role=role, component_evidence=evidence, participant_tag=entry.id, source_slot=item.slot,
+                            participant_slot="actor:"..tostring(item.slot), participant_priority=index-1, mesh_identity=mesh_identity(component)}
+                    end
                 end
             end
-        end
-        if chosen == nil then
-            local component = item.slot ~= 1 and auxiliary_body(item.actor, scope.world) or nil
-            if component == nil then return nil, "scene_primary_component_unavailable", "waiting" end
-            chosen = {actor=item.actor, component=component, component_name=Safe.object_name(component),
-                source_slot=item.slot, auxiliary=true, mesh_identity=mesh_identity(component)}
-        end
-        chosen.instance_key = table.concat({tostring(raw_address(scope.controller)), tostring(raw_address(scope.animation)), tostring(scope.group_id),
-            tostring(raw_address(item.actor)), tostring(raw_address(chosen.component)),
-            chosen.mesh_identity and tostring(raw_address(chosen.mesh_identity.object)) or "blueprint-primary"}, ":")
-        identity.scene_actor_bindings[index] = chosen
-        if not chosen.auxiliary then
+            if chosen == nil then return nil, "scene_primary_component_unavailable", "waiting" end
+            chosen.instance_key = table.concat({tostring(raw_address(scope.controller)), tostring(raw_address(scope.animation)), tostring(scope.group_id),
+                tostring(raw_address(item.actor)), tostring(raw_address(chosen.component)),
+                chosen.mesh_identity and tostring(raw_address(chosen.mesh_identity.object)) or "blueprint-primary"}, ":")
             identity.participant_bindings[#identity.participant_bindings+1] = chosen
             identity.participant_components[#identity.participant_components+1] = chosen.component
         end
+        identity.scene_actor_bindings[index] = chosen
     end
     local valid, error = Binding.validate(identity)
     if not valid then return nil, error, "waiting" end

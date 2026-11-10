@@ -247,7 +247,7 @@ Catalog.entries = {
         asset_path = "/Paralogue/Content/Characters/Anya/Body/MeshAnya",
         asset_names = { "MeshAnya" },
         skeleton_name = "MeshAnya_Skeleton",
-        reference_bone_count = 852,
+        reference_bone_count = 433,
         component_markers = {
             { "CharacterAnya", ".Mesh" },
         },
