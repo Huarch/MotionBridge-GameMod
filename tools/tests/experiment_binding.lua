@@ -35,10 +35,10 @@ local function scene(local_controller,count)
     local w=object("world","World");w.world=w
     local room=object("room","A_RoomManager",w)
     function room:IsLocalPlayerController() return local_controller end
-    local client=object("client","A_ClientHManager",w);client.Room=room;room.ClientHManager=client
+    local client=object("client","A_ClientHManager",w);room.ClientHManager=client
     local controller=object("controller","A_ClientHController",w);client.hManager=controller;controller.RoomxManager=room
     local performer=object("performer","A_HPerformer",w);performer.Owner=room;performer.IsMyHPerformer=true
-    room.HPerformer=performer;controller.MyHPerformer=performer
+    controller.MyHPerformer=performer
     local actors,components={},{}
     for index=1,count or 2 do
         local actor=object("actor-"..index,"A_CharacterGala",w);actor.Owner=performer
@@ -66,6 +66,23 @@ check(s.call_count()==0,"Closed gate must not inspect discovery candidates")
 local identity=acquire(s)
 check(identity~=nil and #identity.participant_bindings==3,"All same-rig instances must be admitted independently")
 check(identity.binding_source=="local_experiment_instances" and identity.category=="all_contacts","Identity is instance based")
+local with_prop=scene(true,3)
+with_prop.actors[3].ItemCharacter=true;with_prop.actors[3].choices={}
+local prop_identity=acquire(with_prop)
+check(prop_identity and #prop_identity.participant_bindings==2 and #prop_identity.scene_actor_bindings==3,
+    "Native item actors remain in scene membership without requiring a character rig")
+check(Binding.validate(prop_identity),"Healthy prop membership must not block character sampling")
+with_prop.actors[3].ItemCharacter=false
+check(not Binding.validate(prop_identity),"A changed item classification invalidates the old group")
+check(Binding.sample(with_prop.registry)==nil,"An unmapped contact actor cannot borrow the item exemption")
+with_prop.actors[3].ItemCharacter=true
+prop_identity=Binding.sample(with_prop.registry)
+with_prop.actors[3].Owner=object("foreign performer","A_HPerformer",with_prop.world)
+check(not Binding.validate(prop_identity),"A prop must still belong to the same experiment")
+with_prop=scene(true,2)
+for _,actor in ipairs(with_prop.actors) do actor.ItemCharacter=true;actor.choices={} end
+check(acquire(with_prop)==nil,"An item-only group must not emit a contact frame")
+identity=acquire(s)
 check(Binding.validate(identity),"Fresh local scene must validate")
 s.performer.AnimID="unlisted-special";s.performer.CardId=-1
 check(Binding.validate(identity),"Card and animation names are not eligibility gates")
@@ -79,8 +96,12 @@ s=scene(false);check(acquire(s)==nil,"Remote room cannot become local from IsMyH
 s=scene(true);s.performer.IsMyHPerformer=false;check(acquire(s)==nil,"Remote performer must be rejected")
 s=scene(true);s.controller.MyHPerformer=object("old","A_HPerformer",s.world)
 check(acquire(s)==nil,"Stale room/performer relationships must be rejected")
-s=scene(true);s.client.Room=object("other room","A_RoomManager",s.world)
-check(acquire(s)==nil,"Client manager must point back to the same room")
+s=scene(true);s.controller.RoomxManager=object("other room","A_RoomManager",s.world)
+check(acquire(s)==nil,"Current local controller must point back to the same room")
+s=scene(true)
+s.room.HPerformer=object("unrelated legacy room performer","A_HPerformer",s.world)
+s.client.Room=object("unrelated legacy room field","A_RoomManager",s.world)
+check(acquire(s)~=nil,"Unpopulated or unrelated legacy fields cannot veto the current Playtest controller graph")
 s=scene(true);s.controller.RoomxManager=nil
 check(acquire(s)==nil,"Unreadable required relationship must fail closed")
 s=scene(true);s.performer.IsMyHPerformer=nil
@@ -176,7 +197,7 @@ local replacement=object("new performer","A_HPerformer",s.world)
 replacement.Owner=s.room;replacement.IsMyHPerformer=true
 replacement.AnimInstanceList=s.performer.AnimInstanceList
 for _,actor in ipairs(s.actors) do actor.Owner=replacement end
-s.room.HPerformer=replacement;s.controller.MyHPerformer=replacement
+s.controller.MyHPerformer=replacement
 check(not Binding.validate(identity),"A room's new current performer invalidates the old identity")
 -- Discovery may no longer contain old components during a scene replacement.
 s.registry.items=function() return {} end

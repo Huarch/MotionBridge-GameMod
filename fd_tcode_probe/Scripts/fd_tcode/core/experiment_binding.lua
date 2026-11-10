@@ -28,6 +28,12 @@ local function object_property(object, name)
     return ok and Safe.is_object(value) and value or nil
 end
 
+local function current_performer(room)
+    local client = object_property(room, "ClientHManager")
+    local controller = object_property(client, "hManager")
+    return object_property(controller, "MyHPerformer")
+end
+
 local function world(object)
     local ok, value = pcall(function() return object:GetWorld() end)
     return ok and Safe.is_object(value) and value or nil
@@ -74,9 +80,11 @@ local function local_scope(performer)
     if room == nil then return nil, "local_room_unavailable" end
     local local_ok, is_local = pcall(function() return room:IsLocalPlayerController() end)
     if not local_ok or is_local ~= true then return nil, "room_not_local_controller" end
-    if not same(object_property(room, "HPerformer"), performer) then return nil, "performer_not_current" end
+    -- Playtest's local action event is the lifecycle gate. Its current scene
+    -- is controller.MyHPerformer (also used by GetMyHPerformerCharacters).
+    -- Room.HPerformer and client.Room are not populated in a live single room.
     local client = object_property(room, "ClientHManager")
-    if client == nil or not same(object_property(client, "Room"), room) then return nil, "client_room_mismatch" end
+    if client == nil then return nil, "client_manager_unavailable" end
     local controller = object_property(client, "hManager")
     if controller == nil or not same(object_property(controller, "RoomxManager"), room)
         or not same(object_property(controller, "MyHPerformer"), performer) then
@@ -145,6 +153,13 @@ local function mesh_identity(component)
     return nil
 end
 
+local function scene_item(actor)
+    -- The game's experiment list includes animated props. Its native item
+    -- flag separates those from contact actors without names or proximity.
+    local ok, value = Safe.read(actor, "ItemCharacter")
+    return ok and value == true
+end
+
 function Binding.set_active(active)
     local next_active = active == true
     if next_active ~= local_active then revision = revision + 1 end
@@ -168,26 +183,35 @@ function Binding.validate(identity)
     local scope, reason = local_scope(identity.scene_scope and identity.scene_scope.performer)
     if scope == nil then return false, reason end
     local old = identity.scene_scope
-    if #identity.participant_bindings ~= #scope.actors then return false, "scene_participant_count_mismatch" end
+    if #(identity.scene_actor_bindings or {}) ~= #scope.actors then return false, "scene_participant_count_mismatch" end
     if not same(old.room, scope.room) or not same(old.client, scope.client) or not same(old.controller, scope.controller)
         or not same(old.world, scope.world) or #old.actors ~= #scope.actors then return false, "scene_generation_changed" end
+    local contact_count = 0
     for index, actor in ipairs(scope.actors) do
         if not same(actor, old.actors[index]) then return false, "scene_actor_list_changed" end
-        local binding = identity.participant_bindings[index]
-        if binding == nil or not same(binding.actor, actor) or not same(Safe.outer(binding.component), actor) then return false, "scene_component_changed" end
-        if not component_live(binding.component) then return false, "scene_component_unregistered_or_destroyed" end
-        if not same(world(binding.component), scope.world) then return false, "scene_component_world_mismatch" end
-        if Safe.object_name(binding.component) ~= binding.component_name then return false, "scene_component_renamed" end
-        if binding.primary_property_readable and not same(object_property(actor,binding.primary_property),binding.component) then
-            return false, "scene_primary_property_changed"
+        local binding = identity.scene_actor_bindings[index]
+        if binding == nil or not same(binding.actor, actor) or (binding.auxiliary == true) ~= scene_item(actor) then
+            return false, "scene_actor_kind_changed"
         end
-        local current_mesh = mesh_identity(binding.component)
-        if (binding.mesh_identity == nil) ~= (current_mesh == nil)
-            or (binding.mesh_identity and (binding.mesh_identity.property ~= current_mesh.property
-                or not same(current_mesh.object, binding.mesh_identity.object))) then
-            return false, "scene_mesh_changed"
+        if not binding.auxiliary then
+            contact_count = contact_count + 1
+            if identity.participant_bindings[contact_count] ~= binding then return false, "scene_contact_list_changed" end
+            if not same(Safe.outer(binding.component), actor) then return false, "scene_component_changed" end
+            if not component_live(binding.component) then return false, "scene_component_unregistered_or_destroyed" end
+            if not same(world(binding.component), scope.world) then return false, "scene_component_world_mismatch" end
+            if Safe.object_name(binding.component) ~= binding.component_name then return false, "scene_component_renamed" end
+            if binding.primary_property_readable and not same(object_property(actor,binding.primary_property),binding.component) then
+                return false, "scene_primary_property_changed"
+            end
+            local current_mesh = mesh_identity(binding.component)
+            if (binding.mesh_identity == nil) ~= (current_mesh == nil)
+                or (binding.mesh_identity and (binding.mesh_identity.property ~= current_mesh.property
+                    or not same(current_mesh.object, binding.mesh_identity.object))) then
+                return false, "scene_mesh_changed"
+            end
         end
     end
+    if contact_count == 0 or contact_count ~= #identity.participant_bindings then return false, "scene_contact_list_changed" end
     return true
 end
 
@@ -208,7 +232,7 @@ function Binding.sample(registry, refresh)
         local scope, reason = local_scope(performer)
         if scope ~= nil then scopes[#scopes + 1] = scope else last_reason = reason end
     end
-    if known_room ~= nil then admit(object_property(known_room,"HPerformer")) end
+    if known_room ~= nil then admit(current_performer(known_room)) end
     local items = registry.items()
     if #items > 256 then return nil, "scene_discovery_budget_exceeded" end
     for _, component in ipairs(items) do
@@ -219,7 +243,7 @@ function Binding.sample(registry, refresh)
             local room = object_property(performer,"Owner")
             -- A stale seed may locate the room, but only the room's current,
             -- fully validated relationship may supply a replacement group.
-            admit(object_property(room,"HPerformer"))
+            admit(current_performer(room))
         end
     end
     if #scopes == 0 then return nil, last_reason == "local_player_not_in_h" and "local_scene_unavailable" or last_reason end
@@ -228,23 +252,28 @@ function Binding.sample(registry, refresh)
     local identity = {binding_source="local_experiment_instances", binding_revision=revision, scene_scope=scope,
         -- Diagnostic label only. No action ID, role count or phase whitelist.
         hanime_id="local-experiment", category="all_contacts", phase="experiment",
-        recognition_source="local_experiment_instances", participant_bindings={}, participant_components={}}
+        recognition_source="local_experiment_instances", scene_actor_bindings={}, participant_bindings={}, participant_components={}}
     for index, actor in ipairs(scope.actors) do
-        local chosen = main_component(actor)
-        if chosen == nil then return nil, "scene_primary_component_ambiguous_or_missing" end
-        local binding = {actor=actor, component=chosen.component, component_name=Safe.object_name(chosen.component),
-            catalog_entry=chosen.entry, catalog_role=chosen.role,
-            component_evidence={method="local-scene-primary-component"}, participant_tag=chosen.entry.id,
-            participant_slot="actor:" .. tostring(index), participant_priority=index-1,
-            mesh_identity=mesh_identity(chosen.component)}
-        binding.primary_property=chosen.property_name
-        binding.primary_property_readable=chosen.property_name ~= nil and same(object_property(actor,chosen.property_name),chosen.component)
-        -- Session-scoped concrete instance identity. A new performer or mesh
-        -- must not inherit a previous group's contact history at the receiver.
-        binding.instance_key = table.concat({tostring(address(scope.performer)), tostring(address(chosen.component)),
-            binding.mesh_identity and tostring(address(binding.mesh_identity.object)) or "blueprint-primary"}, ":")
-        identity.participant_bindings[index] = binding
-        identity.participant_components[index] = chosen.component
+        if scene_item(actor) then
+            identity.scene_actor_bindings[index] = {actor=actor, auxiliary=true}
+        else
+            local chosen = main_component(actor)
+            if chosen == nil then return nil, "scene_primary_component_ambiguous_or_missing" end
+            local binding = {actor=actor, component=chosen.component, component_name=Safe.object_name(chosen.component),
+                catalog_entry=chosen.entry, catalog_role=chosen.role,
+                component_evidence={method="local-scene-primary-component"}, participant_tag=chosen.entry.id,
+                participant_slot="actor:" .. tostring(index), participant_priority=index-1,
+                mesh_identity=mesh_identity(chosen.component)}
+            binding.primary_property=chosen.property_name
+            binding.primary_property_readable=chosen.property_name ~= nil and same(object_property(actor,chosen.property_name),chosen.component)
+            -- Session-scoped concrete instance identity. A new performer or mesh
+            -- must not inherit a previous group's contact history at the receiver.
+            binding.instance_key = table.concat({tostring(address(scope.performer)), tostring(address(chosen.component)),
+                binding.mesh_identity and tostring(address(binding.mesh_identity.object)) or "blueprint-primary"}, ":")
+            identity.scene_actor_bindings[index] = binding
+            identity.participant_bindings[#identity.participant_bindings+1] = binding
+            identity.participant_components[#identity.participant_components+1] = chosen.component
+        end
     end
     local valid, reason = Binding.validate(identity)
     if not valid then return nil, reason end
