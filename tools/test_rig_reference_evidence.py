@@ -48,6 +48,9 @@ for folder, edition in [('fallen-doll-demo', 'demo-ue4.25'), ('fallen-doll-playt
         contract = contract[0] if isinstance(contract, tuple) else contract
         required = set(contract.bone_names.values())
         assert required <= set(case['sourceBoneSubset']), (case['catalogId'], required - set(case['sourceBoneSubset']))
+        for _, surface in contract.target_frames.items():
+            if surface.contactSemantic in ('right_foot','left_foot') and surface.mode != 'point':
+                assert surface.mode == 'foot_surface', (case['catalogId'], surface.contactSemantic)
         region = evidence.get('appendageRegionEvidence', {}).get(case['catalogId'], {})
         if region.get('appendages'):
             expected = {(r['originBone'], r['terminalBone']) for r in region['appendages']}

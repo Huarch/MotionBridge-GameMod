@@ -57,6 +57,7 @@ end
 
 local function declared(frame, semantic)
     frame.contactSemantic = semantic
+    if semantic == "right_foot" or semantic == "left_foot" then frame.mode = "foot_surface" end
     return frame
 end
 
