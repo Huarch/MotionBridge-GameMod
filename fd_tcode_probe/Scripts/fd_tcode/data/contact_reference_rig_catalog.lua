@@ -1,0 +1,98 @@
+-- Edition-scoped rig/appendage declarations. Maintain this file directly.
+-- Migrated from the previously declared reference chains; this is not new
+-- runtime calibration evidence. No action IDs, categories, phases, targets or
+-- world-space contact coordinates are stored or consulted here.
+-- Bone positions/rotations are sampled live. Sylph's fixed fallback length
+-- describes its drill geometry and is transformed by its current bone pose.
+-- Body planes and primary-component/AnimBP binding gates remain separate.
+return {
+    edition = "playtest-ue5",
+    evidenceStatus = "declared_chains_pending_runtime_calibration",
+    catalogEntries = {
+        {["id"] = "nonhuman-playtest-ue5-deepone", ["participantTags"] = {"DeepOne", "DeepOne_01", "DeepOne_A_01", "DeepOne_B_01"}, ["monsterDirectory"] = "DeepOne", ["roleKey"] = "nonhuman_deepone", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_DeepOne"}},
+        {["id"] = "nonhuman-playtest-ue5-elderthing", ["participantTags"] = {"ElderThing", "ElderThing_01"}, ["monsterDirectory"] = "ElderThing", ["roleKey"] = "nonhuman_elderthing", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_ElderThing"}},
+        {["id"] = "nonhuman-playtest-ue5-flycreature", ["participantTags"] = {"Byakhee_01", "Byakhee"}, ["monsterDirectory"] = "FlyCreature", ["roleKey"] = "nonhuman_flycreature", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Byakhee"}},
+        {["id"] = "nonhuman-playtest-ue5-ghast", ["participantTags"] = {"Ghast_01", "Ghast"}, ["monsterDirectory"] = "Ghast", ["roleKey"] = "nonhuman_ghast", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Ghast"}},
+        {["id"] = "nonhuman-playtest-ue5-ghoul", ["participantTags"] = {"Ghoul_A_01", "Ghoul_B_01"}, ["monsterDirectory"] = "Ghoul", ["roleKey"] = "nonhuman_ghoul", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Ghoul"}},
+        {["id"] = "nonhuman-playtest-ue5-greatraceofyith", ["participantTags"] = {"Tentacle", "Yith", "Yith_01"}, ["monsterDirectory"] = "GreatRaceofYith", ["roleKey"] = "nonhuman_greatraceofyith", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Tentacle"}},
+        {["id"] = "nonhuman-playtest-ue5-guge", ["participantTags"] = {"Gug_01"}, ["monsterDirectory"] = "guge", ["roleKey"] = "nonhuman_guge", ["edition"] = "playtest-ue5", ["assetNames"] = {"SM_gug"}},
+        {["id"] = "nonhuman-playtest-ue5-hippocamp_1", ["participantTags"] = {"Hippocamp_01"}, ["monsterDirectory"] = "Hippocamp_1", ["roleKey"] = "nonhuman_hippocamp_1", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Hippocamp"}},
+        {["id"] = "nonhuman-playtest-ue5-hound", ["participantTags"] = {"Hound", "HoundOfTindalos_01", "HoundOfTindalos", "Hound_A_01", "Hound_01"}, ["monsterDirectory"] = "Hound", ["roleKey"] = "nonhuman_hound", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Hound", "Mesh_HoundRemake"}},
+        {["id"] = "nonhuman-playtest-ue5-lloigor", ["participantTags"] = {"lloigor", "Lloigor", "Lloigor_01"}, ["monsterDirectory"] = "Lloigor", ["roleKey"] = "nonhuman_lloigor", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Lloigor"}},
+        {["id"] = "nonhuman-playtest-ue5-migo_2", ["participantTags"] = {"MiGo_warrior_01", "MigoWarrior_01", "Migowarrior_01", "migo_warrior_01", "Shaggai_A_01"}, ["monsterDirectory"] = "Migo_2", ["roleKey"] = "nonhuman_migo_2", ["edition"] = "playtest-ue5", ["assetNames"] = {"migo_warrior"}},
+        {["id"] = "nonhuman-playtest-ue5-revenantofsaaitii_1", ["participantTags"] = {"Saaitii_01"}, ["monsterDirectory"] = "RevenantOfSaaitii_1", ["roleKey"] = "nonhuman_revenantofsaaitii_1", ["edition"] = "playtest-ue5", ["assetNames"] = {"Saaitii"}},
+        {["id"] = "nonhuman-playtest-ue5-shaggai", ["participantTags"] = {"Drone_A", "Drone_B", "DroneA", "DroneB", "Drone", "MiGoNymph_01", "MiGoNymph_A", "MiGoNymph_A_01", "MiGoNymph_B_01", "MiGoNymph_B", "Shaggai_A_01"}, ["monsterDirectory"] = "Shaggai", ["roleKey"] = "nonhuman_shaggai", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Shaggai"}},
+        {["id"] = "nonhuman-playtest-ue5-shantak", ["participantTags"] = {"Shantak_01"}, ["monsterDirectory"] = "Shantak", ["roleKey"] = "nonhuman_shantak", ["edition"] = "playtest-ue5", ["assetNames"] = {"Shantak_New"}},
+        {["id"] = "nonhuman-playtest-ue5-skorpios", ["participantTags"] = {"scorpion", "SpawnOfBasatan_01", "Scorpion", "SpawnOfBasatan", "Scorpio", "Scorpio_01", "Scorpio_A_01", "Scorpio_B_01"}, ["monsterDirectory"] = "Skorpios", ["roleKey"] = "nonhuman_skorpios", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Skorpios_Crawler"}},
+        {["id"] = "nonhuman-playtest-ue5-sylph", ["participantTags"] = {"Montage", "Montage_MAX", "Montage_MIN", "Sylph_Rig_01"}, ["monsterDirectory"] = "Sylph", ["roleKey"] = "nonhuman_sylph", ["edition"] = "playtest-ue5", ["assetNames"] = {"Mesh_Sylph"}},
+        {["id"] = "nonhuman-playtest-ue5-tchotcho", ["participantTags"] = {"TchoTcho_01", "tchotcho_01", "tchotchoA_01", "tchotchoB_01"}, ["monsterDirectory"] = "TchoTcho", ["roleKey"] = "nonhuman_tchotcho", ["edition"] = "playtest-ue5", ["assetNames"] = {"tchotcho"}},
+        {["id"] = "nonhuman-playtest-ue5-yeyan", ["participantTags"] = {"Nightgaunt_01"}, ["monsterDirectory"] = "yeyan", ["roleKey"] = "nonhuman_yeyan", ["edition"] = "playtest-ue5", ["assetNames"] = {"nightgaunt"}},
+    },
+    references = {
+        ["alet-humanoid"] = {
+            {["supportBone"] = "M_Hips", ["tipBone"] = "M_Gen", ["directionBone"] = "M_Gen", ["originBone"] = "M_Hips", ["outputAxes"] = {"L0"}, ["normalization"] = "reference_length"},
+        },
+        ["anya-humanoid"] = {
+            {["supportBone"] = "M_Hips", ["tipBone"] = "M_Gen", ["directionBone"] = "M_Gen", ["originBone"] = "M_Hips", ["outputAxes"] = {"L0"}, ["normalization"] = "reference_length"},
+        },
+        ["juzi-humanoid"] = {
+            {["supportBone"] = "M_Hips", ["tipBone"] = "M_Gen", ["directionBone"] = "M_Gen", ["originBone"] = "M_Hips", ["outputAxes"] = {"L0"}, ["normalization"] = "reference_length"},
+        },
+        ["nonhuman-playtest-ue5-deepone"] = {
+            {["originBone"] = "JJ02_joint1", ["directionBone"] = "JJ02_joint2", ["tipBone"] = "JJ02_joint15", ["supportBone"] = "M_Hips", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-elderthing"] = {
+            {["originBone"] = "Petals1_1_R", ["directionBone"] = "Petals1_2_R", ["tipBone"] = "Petals1_8_R", ["supportBone"] = "Root_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-flycreature"] = {
+            {["originBone"] = "jj1_M", ["directionBone"] = "jj_joint02", ["tipBone"] = "jj_joint07", ["supportBone"] = "jj1_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-ghast"] = {
+            {["originBone"] = "Ghast_jj_joint1", ["directionBone"] = "Ghast_jj_joint2", ["tipBone"] = "Ghast_jj_joint16", ["supportBone"] = "M_Hips", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-ghoul"] = {
+            {["originBone"] = "JJ_joint", ["directionBone"] = "JJ_join_Skin2", ["tipBone"] = "JJ_join_Skin14", ["supportBone"] = "JJ_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-greatraceofyith"] = {
+            {["originBone"] = "waist_jiointBnA", ["directionBone"] = "waist_jiointBn1", ["tipBone"] = "waist_jiointBn5", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-guge"] = {
+            {["originBone"] = "JJ_skin1", ["directionBone"] = "JJ_skin2", ["tipBone"] = "JJ_skin21", ["supportBone"] = "JJ_skin1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-hippocamp_1"] = {
+            {["originBone"] = "JJ_skin1", ["directionBone"] = "JJ_skin2", ["tipBone"] = "JJ_skin28", ["supportBone"] = "JJ_skin1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-hound"] = {
+            {["originBone"] = "Tail0_M", ["directionBone"] = "Tail1_M", ["tipBone"] = "Tail8_M", ["supportBone"] = "Root_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "Tongue1", ["directionBone"] = "Tongue2", ["tipBone"] = "Tongue71", ["supportBone"] = "RootPart1_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-lloigor"] = {
+            {["originBone"] = "j01_joint1", ["directionBone"] = "j01_joint2", ["tipBone"] = "j01_joint21", ["supportBone"] = "j01_joint1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "j02_joint1", ["directionBone"] = "j02_joint2", ["tipBone"] = "j02_joint21", ["supportBone"] = "j02_joint1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-migo_2"] = {
+            {["originBone"] = "tail_C0_0_jnt", ["directionBone"] = "tail_C0_1_jnt", ["tipBone"] = "tail_C0_44_jnt", ["supportBone"] = "spine_C0_4_jnt", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-revenantofsaaitii_1"] = {
+            {["originBone"] = "penis_root", ["directionBone"] = "penis_joint1", ["tipBone"] = "penis_joint36", ["supportBone"] = "penis_root", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-shaggai"] = {
+            {["originBone"] = "Tail1_M", ["directionBone"] = "Tail1Part1_M", ["tipBone"] = "joint4", ["supportBone"] = "Reoot_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-shantak"] = {
+            {["originBone"] = "JJ2splineIkBnA", ["directionBone"] = "JJ2splineIkBnB", ["tipBone"] = "JJ2splineIkBn20", ["supportBone"] = "JJ2splineIkBnA", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-skorpios"] = {
+            {["originBone"] = "Tail001_M", ["directionBone"] = "tail02", ["tipBone"] = "tail14", ["supportBone"] = "Tail001_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-sylph"] = {
+            {["originBone"] = "Drill3", ["directionBone"] = "Drill3_0", ["tipBone"] = "Drill3_0", ["supportBone"] = "Drill3", ["outputAxes"] = {"L0"}, ["normalization"] = "activity_window", ["axisFallback"] = {["evidence"] = "REFSKELT Drill3->Drill3_0 is +local_x; PSA child transform is coincident", ["lengthCm"] = 8.005407333, ["mode"] = "origin_local_x_reference_length"}},
+        },
+        ["nonhuman-playtest-ue5-tchotcho"] = {
+            {["originBone"] = "JJ_skin1splineIkBnA", ["directionBone"] = "JJ_skin1splineIkBn1", ["tipBone"] = "JJ_skin1splineIkBn20", ["supportBone"] = "JJ_skin1splineIkBnA", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+        ["nonhuman-playtest-ue5-yeyan"] = {
+            {["originBone"] = "wing_R1_0_Jnt", ["directionBone"] = "wing_R1_1_Jnt", ["tipBone"] = "wing04_R1_10_Jnt", ["supportBone"] = "spine_C0_spine_05_Jnt", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+        },
+    },
+}
