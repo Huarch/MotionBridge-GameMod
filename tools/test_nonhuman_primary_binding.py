@@ -102,6 +102,14 @@ for _,rig in ipairs(Rigs.catalogEntries) do
         local grouped=assert(Binding.sample(registry))
         assert(grouped.participant_bindings[1].component==components[active],rig.id..' ignored native animation order')
         assert(Binding.validate(grouped),rig.id)
+        local foreign_body=object('foreign-body','SkeletalMeshComponent',world);foreign_body.outer=performer
+        local foreign=object('foreign-anim',facts.animBlueprintClasses[1],world);foreign.outer=foreign_body
+        function foreign_body:GetAnimInstance() return foreign end
+        instances[3]=foreign
+        assert(not Binding.validate(grouped),rig.id..' accepted foreign animation registration')
+        Binding.invalidate();assert(Binding.sample(registry)==nil,rig.id)
+        instances[3]=nil
+        grouped=assert(Binding.sample(registry))
         other.SkeletalMesh=object('foreign-asset','SkeletalMesh',world)
         assert(not Binding.validate(grouped),rig.id..' accepted unrelated second mesh')
         Binding.invalidate();assert(Binding.sample(registry)==nil,rig.id)
@@ -116,6 +124,7 @@ for _,rig in ipairs(Rigs.catalogEntries) do
         local reordered=assert(Binding.sample(registry))
         assert(reordered.participant_bindings[1].component==other,rig.id..' ignored reordered native group')
         display.MainMesh=helper
+        assert(not Binding.validate(reordered),rig.id..' ignored newly assigned display MainMesh')
         Binding.invalidate();assert(Binding.sample(registry)==nil,rig.id..' ignored contradictory display MainMesh')
     end
     count=count+1

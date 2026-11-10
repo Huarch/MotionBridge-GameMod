@@ -169,6 +169,11 @@ local function registered_animation_primary(actor, choices)
             local instance = parameter:get()
             local key = address(instance)
             if key == nil or seen[key] then error("invalid animation group") end
+            local body = Safe.outer(instance)
+            if not same(Safe.outer(body),actor) or not same(world(body),world(actor))
+                or not same(world(instance),world(actor)) or not same(body:GetAnimInstance(),instance) then
+                error("foreign or stale animation registration")
+            end
             seen[key] = true; values[index] = instance
         end)
         if #values ~= size or list:GetArrayNum() ~= size then return nil end
@@ -276,6 +281,7 @@ function Binding.validate(identity)
             if binding.primary_source ~= nil then
                 local source = binding.primary_source
                 if source.kind == "native-animation-group" then
+                    if display_primary(actor) ~= nil then return false, "scene_display_primary_changed" end
                     local item, current = registered_animation_primary(actor, source.choices)
                     if item == nil or not same(item.component,binding.component) or #current.instances ~= #source.instances then
                         return false, "scene_animation_group_changed"
