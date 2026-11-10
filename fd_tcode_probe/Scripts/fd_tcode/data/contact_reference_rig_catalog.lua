@@ -42,7 +42,9 @@ return {
             {["originBone"] = "JJ02_joint1", ["directionBone"] = "JJ02_joint2", ["tipBone"] = "JJ02_joint15", ["supportBone"] = "M_Hips", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-elderthing"] = {
-            {["originBone"] = "Petals1_1_R", ["directionBone"] = "Petals1_2_R", ["tipBone"] = "Petals1_8_R", ["supportBone"] = "Root_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            -- Native skin weights place this shaft above Head_M. Petals1
+            -- belongs to the lower body and is not the contact appendage.
+            {["originBone"] = "Tentacle1", ["directionBone"] = "TentacleB37", ["tipBone"] = "TentacleB37", ["supportBone"] = "Head_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-flycreature"] = {
             {["originBone"] = "jj1_M", ["directionBone"] = "jj_joint02", ["tipBone"] = "jj_joint07", ["supportBone"] = "jj1_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
@@ -54,7 +56,11 @@ return {
             {["originBone"] = "JJ_joint", ["directionBone"] = "JJ_join_Skin2", ["tipBone"] = "JJ_join_Skin14", ["supportBone"] = "JJ_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-greatraceofyith"] = {
-            {["originBone"] = "waist_jiointBnA", ["directionBone"] = "waist_jiointBn1", ["tipBone"] = "waist_jiointBn5", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            -- Four independently skinned appendages; the waist is body support.
+            {["originBone"] = "A_cirrus1", ["directionBone"] = "A_cirrus68", ["tipBone"] = "A_cirrus68", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "B_cirrus1", ["directionBone"] = "B_cirrus70", ["tipBone"] = "B_cirrus70", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "C_cirrus1", ["directionBone"] = "C_cirrus70", ["tipBone"] = "C_cirrus70", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "D_cirrus1", ["directionBone"] = "D_cirrus69", ["tipBone"] = "D_cirrus69", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-guge"] = {
             {["originBone"] = "JJ_skin1", ["directionBone"] = "JJ_skin2", ["tipBone"] = "JJ_skin21", ["supportBone"] = "JJ_skin1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
@@ -95,7 +101,10 @@ return {
             {["originBone"] = "JJ_skin1splineIkBnA", ["directionBone"] = "JJ_skin1splineIkBn1", ["tipBone"] = "JJ_skin1splineIkBn20", ["supportBone"] = "JJ_skin1splineIkBnA", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-yeyan"] = {
-            {["originBone"] = "wing_R1_0_Jnt", ["directionBone"] = "wing_R1_1_Jnt", ["tipBone"] = "wing04_R1_10_Jnt", ["supportBone"] = "spine_C0_spine_05_Jnt", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            -- The genital cap is skinned to tail_C0_0..5; the primary mesh
+            -- skins its terminal shaft to JJ_size1..6. Wing motion is not
+            -- this appendage. Use matching whole-axis direction and span.
+            {["originBone"] = "tail_C0_0_Jnt", ["directionBone"] = "JJ_size6", ["tipBone"] = "JJ_size6", ["supportBone"] = "spine_C0_pelvis_Jnt", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
     },
 }
