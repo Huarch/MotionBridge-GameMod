@@ -79,7 +79,14 @@ def run(output):
                 appendages += len(result.reference_frames)
                 assert len(result.reference_frames) >= 1
                 if entry.monster_directory == 'Hound':
-                    assert {f.referenceOriginBone for _, f in result.reference_frames.items()} == {'Tail0_M', 'Tongue1'}
+                    origins = {'Tail0_M', 'Tongue1'}
+                    if edition == 'demo-ue4.25':
+                        origins.add('KnotBnA')
+                        shaft = next(f for _, f in result.reference_frames.items()
+                                     if f.referenceOriginBone == 'KnotBnA')
+                        assert shaft.referenceDirectionBone == shaft.referenceTipBone == 'knotBn10'
+                        assert {'KnotBnA', 'knotBn10'} <= set(result.bone_names.values())
+                    assert {f.referenceOriginBone for _, f in result.reference_frames.items()} == origins
                 if entry.monster_directory == 'Lloigor' and edition == 'playtest-ue5':
                     assert {f.referenceOriginBone for _, f in result.reference_frames.items()} == {'j01_joint1', 'j02_joint1'}
                 if entry.monster_directory == 'Sylph':
@@ -89,7 +96,7 @@ def run(output):
                 female_rigs += 1
                 assert len(result.target_frames) == 9, (edition, entry.id, "missing target surface")
         assert female_rigs > 0
-        assert (nonhuman_rigs, appendages) == ((10, 11) if edition == 'demo-ue4.25' else (18, 20))
+        assert (nonhuman_rigs, appendages) == ((10, 12) if edition == 'demo-ue4.25' else (18, 20))
         lua.execute("""
             assert(legacy_load_attempts==0, 'legacy action table load attempted')
             for _,name in ipairs({'nonhuman_direct_output_profile_data',

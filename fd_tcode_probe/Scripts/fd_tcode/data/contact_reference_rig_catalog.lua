@@ -34,6 +34,9 @@ return {
             {["originBone"] = "Ghast_jj_joint1", ["directionBone"] = "Ghast_jj_joint2", ["tipBone"] = "Ghast_jj_joint16", ["supportBone"] = "M_Hips", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-demo-ue4.25-hound"] = {
+            -- Demo mesh hierarchy and live oral sampling identify this shaft.
+            -- Use its whole axis; the short proximal helper bends separately.
+            {["originBone"] = "KnotBnA", ["directionBone"] = "knotBn10", ["tipBone"] = "knotBn10", ["supportBone"] = "Root_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
             {["originBone"] = "Tail0_M", ["directionBone"] = "Tail1_M", ["tipBone"] = "Tail8_M", ["supportBone"] = "Root_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
             {["originBone"] = "Tongue1", ["directionBone"] = "Tongue2", ["tipBone"] = "Tongue71", ["supportBone"] = "RootPart1_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
