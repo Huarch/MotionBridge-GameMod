@@ -28,6 +28,8 @@ def run(output: Path):
             selected = [f for _, f in surfaces.items() if f.contactSemantic == "vaginal_origin"]
             assert len(selected) == 1, (edition, character)
             if edition == "fallen-doll-demo" or character == "alet-humanoid":
+                assert selected[0].originMode == "lateral_midpoint", "Internal M_Gen pivot must not replace the physical entrance"
+                assert selected[0].leftBone == "L_Labia_Minora3" and selected[0].rightBone == "R_Labia_Minora3"
                 assert selected[0].orientationBone == "M_Gen", "Verified rigid entrance direction was lost"
                 assert selected[0].orientationUpAxis == "+local_y"
                 assert selected[0].orientationRightAxis == "-local_x"
@@ -110,7 +112,7 @@ def run(output: Path):
         assert records[1]["trailer"]["targetFrames"][0]["sourceBone"] == spec["sourceBone"]
         if spec.get("orientationBone"):
             encoded = records[1]["trailer"]["targetFrames"][0]
-            for field in ("orientationBone", "orientationUpAxis", "orientationRightAxis"):
+            for field in ("originMode", "leftBone", "rightBone", "orientationBone", "orientationUpAxis", "orientationRightAxis"):
                 assert encoded[field] == spec[field], "Rigid entrance axes must survive the real serializer"
         assert len(records[0]["bones"]) == 4 and len(records[1]["bones"]) == 4
         (output / filename).write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in records) + "\n", encoding="utf-8")

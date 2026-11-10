@@ -70,6 +70,9 @@ check(s.ensure_count()==0,"Idle must not discover or sample body components")
 s=scene(1,4);identity=acquire(s)
 check(identity and #identity.participant_bindings==4,"Preparation must admit all four concrete instances")
 check(Binding.validate(identity),"Fresh preparation scope must validate")
+check(identity.experiment_requested_state==1 and identity.experiment_playing_state==1,"Preparation diagnostics reflect actual manager states")
+s.animation.AnimState=2;s.animation.PrevAnimState=3
+check(Binding.validate(identity) and identity.experiment_requested_state==2 and identity.experiment_playing_state==3 and identity.phase=="experiment:3","Cached bindings refresh both diagnostic states without changing identity")
 for phase=2,15 do s.animation.AnimState=phase;check(Binding.validate(identity),"Generic active phases must not require action annotations") end
 s.animation.AnimID="unlisted-special";check(Binding.validate(identity),"Animation names and IDs are diagnostic only")
 s.components[1].visible=false;check(Binding.validate(identity),"Hidden primary bodies must remain eligible")

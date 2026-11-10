@@ -37,6 +37,12 @@ end
 local function vaginal_entrance()
     local frame = entrance("M_Gen", "M_Gen")
     frame.contactSemantic = "vaginal_origin"
+    -- M_Gen is the internal rigid pivot. Measure the entrance at the centre
+    -- of its paired middle labial landmarks, using live positions rather
+    -- than a fixed rest-pose offset or the internal pivot's depth.
+    frame.originMode = "lateral_midpoint"
+    frame.leftBone = "L_Labia_Minora3"
+    frame.rightBone = "R_Labia_Minora3"
     -- REFSKELT: the labia extend mainly along M_Gen -Y, with left/right
     -- separation along X. Use the rigid axis, not a deforming labial ring.
     frame.orientationBone = "M_Gen"

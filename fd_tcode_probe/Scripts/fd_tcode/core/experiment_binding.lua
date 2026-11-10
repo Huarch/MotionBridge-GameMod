@@ -124,6 +124,7 @@ local function local_scope(controller)
     local actors, slots = actors_from_slots(animation, scene_world)
     if actors == nil then return nil, "scene_actor_slots_unavailable" end
     scope.actors, scope.slots, scope.group_id = actors, slots, current_group
+    scope.requested_state, scope.playing_state = state, playing_state
     return scope
 end
 
@@ -223,6 +224,13 @@ function Binding.validate(identity)
         end
     end
     if contact_count == 0 or contact_count ~= #identity.participant_bindings then return false, "scene_contact_list_changed" end
+    -- Diagnostic state follows the cached identity at sampling frequency.
+    -- It does not change stable keys, phase admission or participant scope.
+    identity.experiment_requested_state = scope.requested_state
+    identity.experiment_playing_state = scope.playing_state
+    -- A stage boundary is output-transition metadata, never a discovery gate
+    -- or a new geometry/participant binding.
+    identity.phase = "experiment:" .. tostring(scope.playing_state)
     return true
 end
 

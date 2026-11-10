@@ -87,6 +87,10 @@ def run(output):
             assert len(result.target_frames)==2 and all(f.mode=='point' for _,f in result.target_frames.items())
         reference_entry = {"id": "male-b-humanoid", "role": "male", "motion_role": "male", "functional": {
             "primary_origin": "Penis01", "primary_tip": "Penis02", "extended_tip": "Penis09", "support": "M_Hips"}}
+        male_contract = contract.resolve(lua.table_from(reference_entry, recursive=True), lua.table_from({"hanime_id":"unlisted"}))
+        male_contract = male_contract[0] if isinstance(male_contract, tuple) else male_contract
+        assert male_contract.reference_frames[1].referenceDirectionBone == "Penis09"
+        assert male_contract.reference_frames[1].referenceTipBone == "Penis09"
         lua.globals().target_entry = lua.table_from(target_entry, recursive=True)
         lua.globals().reference_entry = lua.table_from(reference_entry, recursive=True)
         lua.execute(r'''
@@ -106,7 +110,7 @@ def run(output):
                 M_Hips=bone(0,0,0),M_Spine1=bone(0,0,20),L_Thigh=bone(-10,0,0),R_Thigh=bone(10,0,0)}
             reference_component=component('reference-actor',reference_values)
             target_component=component('target-actor',target_values)
-            identity={hanime_id='unlisted-preparation',category='hand',phase='preparation',participant_bindings={
+            identity={hanime_id='unlisted-preparation',category='hand',phase='preparation',experiment_requested_state=1,experiment_playing_state=2,participant_bindings={
                 {component=reference_component,catalog_entry=reference_entry,component_name='reference-actor'},
                 {component=target_component,catalog_entry=target_entry,component_name='target-actor'}}}
             package.preload['fd_tcode.core.hanime_detector']=function() return {
@@ -142,6 +146,8 @@ def run(output):
         assert all("referenceFrames" in r["trailer"] for r in participants)
         targets = [r for r in participants if len(r["trailer"]["targetFrames"]) == 9]
         assert targets and all(len(r["trailer"]["contactBones"]) == 9 for r in targets)
+        if edition == 'demo-ue4.25':
+            assert all(r["trailer"]["experimentRequestedState"] == 1 and r["trailer"]["experimentPlayingState"] == 2 for r in participants)
         assert all(any(r["trailer"]["hanimePhase"] == phase for r in targets) for phase in phases)
         lua.execute('stream.stop()')
         stopped=json.loads(lua.globals().lines[len(lua.globals().lines)])

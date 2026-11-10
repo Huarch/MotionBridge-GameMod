@@ -168,6 +168,11 @@ local function trailer_json(participant, sample)
         trailer = string.sub(trailer, 1, -2) .. ',"contactSelection":"all","referenceFrames":['
             .. table.concat(frames, ",") .. ']}'
     end
+    if type(identity.experiment_requested_state) == "number" and type(identity.experiment_playing_state) == "number" then
+        trailer = string.sub(trailer, 1, -2) .. string.format(
+            ',"experimentRequestedState":%d,"experimentPlayingState":%d}',
+            identity.experiment_requested_state, identity.experiment_playing_state)
+    end
     return trailer
 end
 
