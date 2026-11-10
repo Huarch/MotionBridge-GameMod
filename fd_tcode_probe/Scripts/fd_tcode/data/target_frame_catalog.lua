@@ -1,8 +1,8 @@
 -- Playtest target contact surfaces, version-isolated from Demo.
 -- Legacy women use their static M_* rigs. ADA alone uses her UE5.7 generated
 -- pelvis/gen/rectum and lowercase limb hierarchy. Penetration entrances opt
--- into plane_intersection and use stable torso/thigh landmarks; deforming
--- labia/anal-ring bones are unsuitable for a per-frame intersection normal.
+-- into plane_intersection. Vaginal positions use the paired external rim;
+-- their normals use the rig's rigid native gen axes, not deforming rim bones.
 -- Surface contacts retain single-point translations.
 
 local function plane(source, origin, forward, left, right, translation_mode)
@@ -89,34 +89,42 @@ local ada_frames = {
     mouth_frame(entrance("FACIAL_C_Jaw", "FACIAL_C_Jaw", "FACIAL_C_LipLower", "FACIAL_L_LipCorner", "FACIAL_R_LipCorner")),
 }
 
--- The exported Playtest Alet REFSKELT has the same M_Gen/labia axes as
--- Demo Alet (quaternion sign differs only). Do not infer other rigs' local
--- axes from their bone names; they retain their landmark estimates.
-local alet_frames = old_static_frames()
--- Only this exported rig declares the external rim/inner-pivot pair.
--- Other Playtest rigs, especially ADA's generated hierarchy, stay unchanged.
-alet_frames[1].contactInteriorBone = "M_Gen"
-alet_frames[1].originMode = "lateral_midpoint"
-alet_frames[1].leftBone = "L_Labia_Minora3"
-alet_frames[1].rightBone = "R_Labia_Minora3"
-alet_frames[1].orientationBone = "M_Gen"
-alet_frames[1].orientationUpAxis = "+local_y"
-alet_frames[1].orientationRightAxis = "-local_x"
+local function rim_frames(frames, gen, left, right, right_axis)
+    -- Per-rig reference-pose facts, never an action/phase or world offset.
+    -- Native gen +Y points toward the external rim. ADA's lateral axis is
+    -- opposite to the M_Gen rigs; Talon's right-side numbering is reversed.
+    local frame = frames[1]
+    frame.contactInteriorBone = gen
+    frame.originMode = "lateral_midpoint"
+    frame.leftBone, frame.rightBone = left, right
+    frame.orientationBone = gen
+    frame.orientationUpAxis = "+local_y"
+    frame.orientationRightAxis = right_axis or "-local_x"
+    return frames
+end
+
+local function old_rim_frames()
+    return rim_frames(old_static_frames(), "M_Gen", "L_Labia_Minora3", "R_Labia_Minora3")
+end
+
+local function new_rim_frames(options)
+    return rim_frames(new_static_frames(options), "M_Gen", options.rimLeft, options.rimRight)
+end
 
 return {
     schema_version = 2,
     edition = "playtest-ue5",
-    evidence = "latest extracted main-body UAsset name maps; ADA remains a separate generated rig",
+    evidence = "current UE5.7 native main-body reference skeletons: rim positions and gen-local axes; ADA uses its own generated rig",
     catalogs = {
-        ["alet-humanoid"] = alet_frames,
-        ["anya-humanoid"] = old_static_frames(),
-        ["erika-humanoid"] = old_static_frames(),
-        ["ada-humanoid"] = ada_frames,
-        ["galatea-humanoid"] = new_static_frames({ head = "Head_master", analOrigin = "M_Anus_Inside1", mouth = "M_Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
-        ["talon-humanoid"] = new_static_frames({ analOrigin = "M_Anus_1_SRT", analForward = "M_Anus_2_SRT", mouth = "Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
-        ["celia-humanoid"] = new_static_frames({ analOrigin = "M_Anus_Inside", mouth = "Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
-        ["elizabeth-humanoid"] = new_static_frames({ analOrigin = "M_Anus_Inside", mouth = "Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
-        ["juzi-humanoid"] = new_static_frames({ head = "M_Head", analOrigin = "M_Anus_Inside", mouth = "Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
-        ["yanshi-humanoid"] = new_static_frames({ head = "Head_master", analOrigin = "M_Anus_Inside1", mouth = "M_Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
+        ["alet-humanoid"] = old_rim_frames(),
+        ["anya-humanoid"] = old_rim_frames(),
+        ["erika-humanoid"] = old_rim_frames(),
+        ["ada-humanoid"] = rim_frames(ada_frames, "gen", "L_LabiaMinora_8", "R_LabiaMinora_8", "+local_x"),
+        ["galatea-humanoid"] = new_rim_frames({ rimLeft = "L_LabiaMinora_5_SRT", rimRight = "R_LabiaMinora_5_SRT", head = "Head_master", analOrigin = "M_Anus_Inside1", mouth = "M_Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
+        ["talon-humanoid"] = new_rim_frames({ rimLeft = "L_LabiaMinora_4_SRT", rimRight = "R_LabiaMinora_5_SRT", analOrigin = "M_Anus_1_SRT", analForward = "M_Anus_2_SRT", mouth = "Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
+        ["celia-humanoid"] = new_rim_frames({ rimLeft = "L_LabiaMinora_4_SRT", rimRight = "R_LabiaMinora_4_SRT", analOrigin = "M_Anus_Inside", mouth = "Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
+        ["elizabeth-humanoid"] = new_rim_frames({ rimLeft = "L_LabiaMinora_4_SRT", rimRight = "R_LabiaMinora_4_SRT", analOrigin = "M_Anus_Inside", mouth = "Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
+        ["juzi-humanoid"] = new_rim_frames({ rimLeft = "L_LabiaMinora_4_SRT", rimRight = "R_LabiaMinora_4_SRT", head = "M_Head", analOrigin = "M_Anus_Inside", mouth = "Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
+        ["yanshi-humanoid"] = new_rim_frames({ rimLeft = "L_LabiaMinora_5_SRT", rimRight = "R_LabiaMinora_5_SRT", head = "Head_master", analOrigin = "M_Anus_Inside1", mouth = "M_Jaw_master", rightNipple = "R_Breast_nipple", leftNipple = "L_Breast_nipple" }),
     },
 }

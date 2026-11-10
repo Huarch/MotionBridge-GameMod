@@ -63,6 +63,9 @@ return {
             {["originBone"] = "JJ_skin1", ["directionBone"] = "JJ_skin2", ["tipBone"] = "JJ_skin28", ["supportBone"] = "JJ_skin1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-hound"] = {
+            -- Both Playtest Hound meshes contain these physical endpoints.
+            -- Read their live whole-shaft axis, independently of tail/tongue.
+            {["originBone"] = "KnotBnA", ["directionBone"] = "knotBn10", ["tipBone"] = "knotBn10", ["supportBone"] = "Root_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
             {["originBone"] = "Tail0_M", ["directionBone"] = "Tail1_M", ["tipBone"] = "Tail8_M", ["supportBone"] = "Root_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
             {["originBone"] = "Tongue1", ["directionBone"] = "Tongue2", ["tipBone"] = "Tongue71", ["supportBone"] = "RootPart1_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
@@ -80,10 +83,10 @@ return {
             {["originBone"] = "Tail1_M", ["directionBone"] = "Tail1Part1_M", ["tipBone"] = "joint4", ["supportBone"] = "Reoot_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-shantak"] = {
-            {["originBone"] = "JJ2splineIkBnA", ["directionBone"] = "JJ2splineIkBnB", ["tipBone"] = "JJ2splineIkBn20", ["supportBone"] = "JJ2splineIkBnA", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "JJ2splineIkBnA", ["directionBone"] = "JJ2splineIkBn1", ["tipBone"] = "JJ2splineIkBn20", ["supportBone"] = "JJ2splineIkBnA", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-skorpios"] = {
-            {["originBone"] = "Tail001_M", ["directionBone"] = "tail02", ["tipBone"] = "tail14", ["supportBone"] = "Tail001_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "Tail001_M", ["directionBone"] = "Tail002_M", ["tipBone"] = "tail14", ["supportBone"] = "Tail001_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-sylph"] = {
             {["originBone"] = "Drill3", ["directionBone"] = "Drill3_0", ["tipBone"] = "Drill3_0", ["supportBone"] = "Drill3", ["outputAxes"] = {"L0"}, ["normalization"] = "activity_window", ["axisFallback"] = {["evidence"] = "REFSKELT Drill3->Drill3_0 is +local_x; PSA child transform is coincident", ["lengthCm"] = 8.005407333, ["mode"] = "origin_local_x_reference_length"}},

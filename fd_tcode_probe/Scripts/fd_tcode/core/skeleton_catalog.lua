@@ -421,42 +421,22 @@ Catalog.entries = {
     },
 }
 
--- Nonhuman entries are generated solely from the unpacked REFSKELT mesh
--- inventory plus exact TableHAnim companion-Montage tags.  They deliberately
--- share the output motion role "male": this feeds the proven four-reference
--- bone SR6 path, while catalog IDs remain species-specific for binding and
--- diagnostics.  Unlike modular humanoids, these meshes are their actor's
--- only animated body component, so a verified asset match is primary.
-local nonhuman_primary_component_names = {
-    ["playtest-ue5"] = {
-        -- Runtime evidence from the UE 5.7 Ghoul actor shows DickCap and
-        -- Mesh_Ghoul_opacity sharing the body SkinnedAsset. Only Mesh_Ghoul
-        -- owns the stable reference skeleton used by the motion contract.
-        Ghoul = { "Mesh_Ghoul" },
-        -- TchoTcho switches body components with the game's character-display
-        -- mode. The ordinary model animates Mesh_TchoTcho; hide/opacity mode
-        -- regenerates the actor and animates Mesh_TchoTcho_opacity instead.
-        -- Both are legitimate body meshes. DickCap remains excluded.
-        TchoTcho = { "Mesh_TchoTcho", "Mesh_TchoTcho_opacity" },
-    },
-}
-local nonhuman_primary_anim_blueprint_classes = {
-    ["playtest-ue5"] = {
-        -- When both TchoTcho body components exist on an actor, the one which
-        -- currently owns this AnimBP is the live motion source. This is a
-        -- transition-time binding hint, not a visibility test or bone scan.
-        TchoTcho = { "AMBP_TchoTcho_C" },
-    },
-}
+-- Edition-scoped mesh rigs use exact native/Blueprint body fields. Normal
+-- and opacity bodies can share a rig; DickCap/POV helpers are never primary.
+-- An owned current animation instance resolves the active body at binding.
 for _, source in ipairs(NonhumanCatalog.catalogEntries or {}) do
     if tostring(source.edition or "") == tostring(Config.game_edition or "") then
         local role_key = tostring(source.roleKey or "")
         if role_key ~= "" and Catalog.entries[role_key] == nil then
-            local edition_primary_names = nonhuman_primary_component_names[tostring(source.edition or "")] or {}
-            local primary_names = edition_primary_names[tostring(source.monsterDirectory or "")] or {}
-            local edition_primary_anim_classes = nonhuman_primary_anim_blueprint_classes[
-                tostring(source.edition or "")
-            ] or {}
+            local directory = tostring(source.monsterDirectory or "")
+            local unpacked_binding = (NonhumanComponentBindings[tostring(source.edition or "")] or {})[directory]
+            local primary_names = unpacked_binding and unpacked_binding.componentNames or {}
+            local markers = {}
+            if unpacked_binding and unpacked_binding.ownerClass then
+                for _, name in ipairs(primary_names) do
+                    markers[#markers+1] = {unpacked_binding.ownerClass .. "_", "." .. name}
+                end
+            end
             Catalog.entries[role_key] = {
                 id = tostring(source.id or role_key),
                 role = role_key,
@@ -464,9 +444,9 @@ for _, source in ipairs(NonhumanCatalog.catalogEntries or {}) do
                 participant_tags = source.participantTags or {},
                 asset_names = source.assetNames or {},
                 primary_component_names = primary_names,
-                preferred_anim_blueprint_classes = edition_primary_anim_classes[
-                    tostring(source.monsterDirectory or "")
-                ] or {},
+                component_markers = markers,
+                preferred_anim_blueprint_classes = unpacked_binding and unpacked_binding.animBlueprintClasses
+                    or {},
                 allow_asset_primary = #primary_names == 0,
                 nonhuman_direct = true,
                 monster_directory = tostring(source.monsterDirectory or ""),
