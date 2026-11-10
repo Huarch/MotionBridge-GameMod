@@ -295,9 +295,14 @@
       "sourceBoneSubset": [
         "Skirt_old13",
         "Skirt_old37",
-        "a2Joint0splineIkBn1",
+        "a1Joint0splineIkBnA",
+        "a1Joint60Bn9",
         "a2Joint0splineIkBnA",
         "a2Joint60Bn9",
+        "a3Joint59Bn9",
+        "aa3_1splineIkBnA",
+        "bJoint0splineIkBnA",
+        "bJoint59Bn8",
         "pasted__body_joint",
         "waist_jiointBnA"
       ],
@@ -305,11 +310,35 @@
       "scope": "curated used-bone subset; static geometry, not runtime verification",
       "referenceAxes": [
         {
+          "originBone": "a1Joint0splineIkBnA",
+          "directionBone": "a1Joint60Bn9",
+          "tipBone": "a1Joint60Bn9",
+          "directionLengthCm": 84.6549241,
+          "spanCm": 84.6549241,
+          "directionTipDot": 1.0
+        },
+        {
           "originBone": "a2Joint0splineIkBnA",
-          "directionBone": "a2Joint0splineIkBn1",
+          "directionBone": "a2Joint60Bn9",
           "tipBone": "a2Joint60Bn9",
-          "directionLengthCm": 1.3832986,
+          "directionLengthCm": 95.44924,
           "spanCm": 95.44924,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "aa3_1splineIkBnA",
+          "directionBone": "a3Joint59Bn9",
+          "tipBone": "a3Joint59Bn9",
+          "directionLengthCm": 85.3468063,
+          "spanCm": 85.3468063,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "bJoint0splineIkBnA",
+          "directionBone": "bJoint59Bn8",
+          "tipBone": "bJoint59Bn8",
+          "directionLengthCm": 92.6810087,
+          "spanCm": 92.6810087,
           "directionTipDot": 1.0
         }
       ]
@@ -935,9 +964,14 @@
       "sourceBoneSubset": [
         "Skirt_old13",
         "Skirt_old37",
-        "a2Joint0splineIkBn1",
+        "a1Joint0splineIkBnA",
+        "a1Joint60Bn9",
         "a2Joint0splineIkBnA",
         "a2Joint60Bn9",
+        "a3Joint59Bn9",
+        "aa3_1splineIkBnA",
+        "bJoint0splineIkBnA",
+        "bJoint59Bn8",
         "pasted__body_joint",
         "waist_jiointBnA"
       ],
@@ -945,11 +979,35 @@
       "scope": "curated used-bone subset; static geometry, not runtime verification",
       "referenceAxes": [
         {
+          "originBone": "a1Joint0splineIkBnA",
+          "directionBone": "a1Joint60Bn9",
+          "tipBone": "a1Joint60Bn9",
+          "directionLengthCm": 84.6549241,
+          "spanCm": 84.6549241,
+          "directionTipDot": 1.0
+        },
+        {
           "originBone": "a2Joint0splineIkBnA",
-          "directionBone": "a2Joint0splineIkBn1",
+          "directionBone": "a2Joint60Bn9",
           "tipBone": "a2Joint60Bn9",
-          "directionLengthCm": 1.3832986,
+          "directionLengthCm": 95.44924,
           "spanCm": 95.44924,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "aa3_1splineIkBnA",
+          "directionBone": "a3Joint59Bn9",
+          "tipBone": "a3Joint59Bn9",
+          "directionLengthCm": 85.3468063,
+          "spanCm": 85.3468063,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "bJoint0splineIkBnA",
+          "directionBone": "bJoint59Bn8",
+          "tipBone": "bJoint59Bn8",
+          "directionLengthCm": 92.6810087,
+          "spanCm": 92.6810087,
           "directionTipDot": 1.0
         }
       ]
@@ -1290,24 +1348,23 @@
       "source": "Paralogue/Content/Characters/Monster/yeyan/nightgaunt.uasset",
       "referenceBoneCount": 249,
       "sourceBoneSubset": [
+        "JJ_size6",
         "legBack_L0_0_Jnt",
         "legBack_R0_0_Jnt",
         "spine_C0_pelvis_Jnt",
         "spine_C0_spine_01_Jnt",
-        "wing04_R1_10_Jnt",
-        "wing_R1_0_Jnt",
-        "wing_R1_1_Jnt"
+        "tail_C0_0_Jnt"
       ],
       "sourceConvention": "native UE reference skeleton",
       "scope": "curated used-bone subset; static geometry, not runtime verification",
       "referenceAxes": [
         {
-          "originBone": "wing_R1_0_Jnt",
-          "directionBone": "wing_R1_1_Jnt",
-          "tipBone": "wing04_R1_10_Jnt",
-          "directionLengthCm": 9.93685,
-          "spanCm": 160.5848665,
-          "directionTipDot": 0.6696
+          "originBone": "tail_C0_0_Jnt",
+          "directionBone": "JJ_size6",
+          "tipBone": "JJ_size6",
+          "directionLengthCm": 168.3905221,
+          "spanCm": 168.3905221,
+          "directionTipDot": 1.0
         }
       ]
     },
@@ -1541,22 +1598,52 @@
       "source": "Paralogue/Content/Characters/Monster/GreatRaceofYith/Mesh_Tentacle.uasset",
       "referenceBoneCount": 483,
       "sourceBoneSubset": [
+        "A_cirrus1",
+        "A_cirrus68",
+        "B_cirrus1",
+        "B_cirrus70",
+        "C_cirrus1",
+        "C_cirrus70",
+        "D_cirrus1",
+        "D_cirrus69",
         "Skirt_old13",
         "Skirt_old37",
         "pasted__body_joint",
-        "waist_jiointBn1",
-        "waist_jiointBn5",
         "waist_jiointBnA"
       ],
       "sourceConvention": "native UE reference skeleton",
       "scope": "curated used-bone subset; static geometry, not runtime verification",
       "referenceAxes": [
         {
-          "originBone": "waist_jiointBnA",
-          "directionBone": "waist_jiointBn1",
-          "tipBone": "waist_jiointBn5",
-          "directionLengthCm": 11.8524,
-          "spanCm": 59.262,
+          "originBone": "A_cirrus1",
+          "directionBone": "A_cirrus68",
+          "tipBone": "A_cirrus68",
+          "directionLengthCm": 92.6809821,
+          "spanCm": 92.6809821,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "B_cirrus1",
+          "directionBone": "B_cirrus70",
+          "tipBone": "B_cirrus70",
+          "directionLengthCm": 89.8991316,
+          "spanCm": 89.8991316,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "C_cirrus1",
+          "directionBone": "C_cirrus70",
+          "tipBone": "C_cirrus70",
+          "directionLengthCm": 95.4474472,
+          "spanCm": 95.4474472,
+          "directionTipDot": 1.0
+        },
+        {
+          "originBone": "D_cirrus1",
+          "directionBone": "D_cirrus69",
+          "tipBone": "D_cirrus69",
+          "directionLengthCm": 89.6140459,
+          "spanCm": 89.6140459,
           "directionTipDot": 1.0
         }
       ]
@@ -1847,22 +1934,21 @@
       "sourceBoneSubset": [
         "BackLeg1_L",
         "BackLeg1_R",
-        "Petals1_1_R",
-        "Petals1_2_R",
-        "Petals1_8_R",
         "Root_M",
-        "Spine1_M"
+        "Spine1_M",
+        "Tentacle1",
+        "TentacleB37"
       ],
       "sourceConvention": "native UE reference skeleton",
       "scope": "curated used-bone subset; static geometry, not runtime verification",
       "referenceAxes": [
         {
-          "originBone": "Petals1_1_R",
-          "directionBone": "Petals1_2_R",
-          "tipBone": "Petals1_8_R",
-          "directionLengthCm": 6.6,
-          "spanCm": 36.2858679,
-          "directionTipDot": 0.980504
+          "originBone": "Tentacle1",
+          "directionBone": "TentacleB37",
+          "tipBone": "TentacleB37",
+          "directionLengthCm": 230.3232862,
+          "spanCm": 230.3232862,
+          "directionTipDot": 1.0
         }
       ]
     },
@@ -3565,5 +3651,331 @@
         "ItemCharacter": true
       }
     ]
+  },
+  "appendageRegionEvidence": {
+    "nonhuman-playtest-ue5-yeyan": {
+      "scope": "native mesh skin weights and reference pose; live contact still pending",
+      "capAsset": "Paralogue/Content/Characters/Monster/yeyan/DickCap_SK/nightgaunt_DickCap_SK.uasset",
+      "capWeightedBones": [
+        "spine_C0_pelvis_Jnt",
+        "spine_C0_spine_01_Jnt",
+        "legBack_R0_0_Jnt",
+        "legBack_L0_0_Jnt",
+        "tail_C0_0_Jnt",
+        "tail_C0_4_Jnt",
+        "tail_C0_3_Jnt",
+        "tail_C0_2_Jnt",
+        "tail_C0_1_Jnt"
+      ],
+      "primaryAsset": "Paralogue/Content/Characters/Monster/yeyan/nightgaunt.uasset",
+      "terminalBone": "JJ_size6",
+      "terminalWeightedVertices": 1018,
+      "terminalStrongVertices": 67,
+      "terminalVertexBoundsCm": {
+        "min": [
+          -0.8225128650665283,
+          -94.88636779785156,
+          -37.60304260253906
+        ],
+        "max": [
+          0.9597057700157166,
+          -93.640869140625,
+          -36.657691955566406
+        ]
+      },
+      "rejectedPriorReference": "wing_R1_0_Jnt -> wing04_R1_10_Jnt"
+    },
+    "nonhuman-playtest-ue5-elderthing": {
+      "scope": "native mesh skin weights and reference pose; live contact still pending",
+      "primaryAsset": "Paralogue/Content/Characters/Monster/ElderThing/Mesh_ElderThing.uasset",
+      "appendages": [
+        {
+          "originBone": "Tentacle1",
+          "terminalBone": "TentacleB37",
+          "terminalWeightedVertices": 624,
+          "terminalStrongVertices": 208,
+          "originIsAncestor": false,
+          "nativeOriginCm": [
+            0.01694582,
+            0.015970650362305605,
+            144.11315135547042
+          ],
+          "nativeTerminalCm": [
+            0.016946066,
+            0.01596630572765889,
+            374.43643753607415
+          ],
+          "terminalVertexBoundsCm": {
+            "min": [
+              -1.0417276620864868,
+              -1.006761074066162,
+              374.4644775390625
+            ],
+            "max": [
+              1.0841046571731567,
+              1.0681185722351074,
+              375.9615173339844
+            ]
+          }
+        }
+      ],
+      "rejectedPriorReference": "Petals1_1_R -> Petals1_8_R",
+      "capAsset": "Paralogue/Content/Characters/Monster/ElderThing/DickCap_SK/Mesh_ElderThing_DickCap_SK.uasset",
+      "capWeightedBones": [
+        "Head_M",
+        "HeadEnd_M",
+        "Petals7_1_R",
+        "Petals7_2_R",
+        "Petals6_1_R",
+        "Petals6_2_R",
+        "Petals10_1_R",
+        "Petals10_2_R",
+        "Petals9_1_R",
+        "Petals9_2_R",
+        "Petals8_1_R",
+        "Petals8_2_R",
+        "Tentacle2",
+        "Tentacle3",
+        "Tentacle4"
+      ]
+    },
+    "nonhuman-playtest-ue5-greatraceofyith": {
+      "scope": "native mesh skin weights and reference pose; live contact still pending",
+      "primaryAsset": "Paralogue/Content/Characters/Monster/GreatRaceofYith/Mesh_Tentacle.uasset",
+      "appendages": [
+        {
+          "originBone": "A_cirrus1",
+          "terminalBone": "A_cirrus68",
+          "terminalWeightedVertices": 426,
+          "terminalStrongVertices": 141,
+          "originIsAncestor": false,
+          "nativeOriginCm": [
+            -0.092035495,
+            0.02285186081363122,
+            103.83731377299361
+          ],
+          "nativeTerminalCm": [
+            0.011295541,
+            0.02143835583501641,
+            196.5182382119388
+          ],
+          "terminalVertexBoundsCm": {
+            "min": [
+              -1.048619031906128,
+              -0.9484749436378479,
+              195.9368896484375
+            ],
+            "max": [
+              1.041864037513733,
+              1.0244189500808716,
+              196.88844299316406
+            ]
+          }
+        },
+        {
+          "originBone": "B_cirrus1",
+          "terminalBone": "B_cirrus70",
+          "terminalWeightedVertices": 571,
+          "terminalStrongVertices": 229,
+          "originIsAncestor": false,
+          "nativeOriginCm": [
+            -11.222883,
+            7.282875329534292,
+            96.40334524575414
+          ],
+          "nativeTerminalCm": [
+            -11.121637,
+            7.28286421588453,
+            186.30241985180865
+          ],
+          "terminalVertexBoundsCm": {
+            "min": [
+              -11.730062484741211,
+              6.649129867553711,
+              185.60350036621094
+            ],
+            "max": [
+              -10.462806701660156,
+              7.916385173797607,
+              186.43023681640625
+            ]
+          }
+        },
+        {
+          "originBone": "C_cirrus1",
+          "terminalBone": "C_cirrus70",
+          "terminalWeightedVertices": 592,
+          "terminalStrongVertices": 262,
+          "originIsAncestor": false,
+          "nativeOriginCm": [
+            10.403871,
+            1.2542286372952276,
+            94.66356449756151
+          ],
+          "nativeTerminalCm": [
+            10.521854,
+            1.254212438997655,
+            190.11093877071738
+          ],
+          "terminalVertexBoundsCm": {
+            "min": [
+              9.878837585449219,
+              0.616670548915863,
+              189.6316375732422
+            ],
+            "max": [
+              11.151273727416992,
+              1.889128565788269,
+              190.77597045898438
+            ]
+          }
+        },
+        {
+          "originBone": "D_cirrus1",
+          "terminalBone": "D_cirrus69",
+          "terminalWeightedVertices": 559,
+          "terminalStrongVertices": 196,
+          "originIsAncestor": false,
+          "nativeOriginCm": [
+            -0.10571609,
+            -7.00781237914569,
+            99.69931902698706
+          ],
+          "nativeTerminalCm": [
+            -0.0044211634,
+            -7.00782505247804,
+            189.3133076501466
+          ],
+          "terminalVertexBoundsCm": {
+            "min": [
+              -0.6334908604621887,
+              -7.64156436920166,
+              188.79403686523438
+            ],
+            "max": [
+              0.6337636113166809,
+              -6.374309062957764,
+              189.31048583984375
+            ]
+          }
+        }
+      ],
+      "rejectedPriorReference": "waist_jiointBnA -> waist_jiointBn5",
+      "capAsset": "Paralogue/Content/Characters/Monster/GreatRaceofYith/DickCap_SK/Mesh_Tentacle_DickCap_SK.uasset",
+      "capWeightedBones": [
+        "waist_jiointBn4",
+        "waist_jiointBn5",
+        "B_cirrus2",
+        "B_cirrus1",
+        "B_cirrus3",
+        "C_cirrus1",
+        "C_cirrus2",
+        "C_cirrus3",
+        "C_cirrus4",
+        "D_cirrus3",
+        "D_cirrus2",
+        "D_cirrus1",
+        "B_cirrus4",
+        "B_cirrus5",
+        "C_cirrus5",
+        "C_cirrus9",
+        "C_cirrus6",
+        "C_cirrus7",
+        "C_cirrus8",
+        "D_cirrus5",
+        "D_cirrus4"
+      ]
+    },
+    "nonhuman-demo-ue4.25-tentacle": {
+      "scope": "native mesh skin weights and reference pose; live contact still pending",
+      "primaryAsset": "Game/Characters/Monster/GreatRaceofYith/Mesh_Tentacle.uasset",
+      "appendages": [
+        {
+          "originBone": "a1Joint0splineIkBnA",
+          "terminalBone": "a1Joint60Bn9",
+          "terminalWeightedVertices": 262,
+          "terminalStrongVertices": 0,
+          "originIsAncestor": true,
+          "nativeOriginCm": [
+            -11.222880054335954,
+            7.282886399996785,
+            96.40337329619317
+          ],
+          "nativeTerminalCm": [
+            -11.127561414662404,
+            7.282884320047986,
+            181.05824372548108
+          ],
+          "terminalVertexBoundsCm": {
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "originBone": "a2Joint0splineIkBnA",
+          "terminalBone": "a2Joint60Bn9",
+          "terminalWeightedVertices": 262,
+          "terminalStrongVertices": 0,
+          "originIsAncestor": true,
+          "nativeOriginCm": [
+            10.403877988949056,
+            1.2542386539533679,
+            94.66358768989136
+          ],
+          "nativeTerminalCm": [
+            10.521869959726015,
+            1.2542329815922977,
+            190.11275473119312
+          ],
+          "terminalVertexBoundsCm": {
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "originBone": "aa3_1splineIkBnA",
+          "terminalBone": "a3Joint59Bn9",
+          "terminalWeightedVertices": 228,
+          "terminalStrongVertices": 0,
+          "originIsAncestor": true,
+          "nativeOriginCm": [
+            -0.10571079929898611,
+            -7.00780282533176,
+            99.699346082743
+          ],
+          "nativeTerminalCm": [
+            -0.009239232724616492,
+            -7.00780530585381,
+            185.04609789837028
+          ],
+          "terminalVertexBoundsCm": {
+            "min": null,
+            "max": null
+          }
+        },
+        {
+          "originBone": "bJoint0splineIkBnA",
+          "terminalBone": "bJoint59Bn8",
+          "terminalWeightedVertices": 342,
+          "terminalStrongVertices": 0,
+          "originIsAncestor": true,
+          "nativeOriginCm": [
+            -0.09202990909519196,
+            0.02286270995898143,
+            103.83733670189842
+          ],
+          "nativeTerminalCm": [
+            0.011383220016519341,
+            0.021459039667079183,
+            196.5182876843545
+          ],
+          "terminalVertexBoundsCm": {
+            "min": null,
+            "max": null
+          }
+        }
+      ],
+      "note": "Demo B/D terminal pivots lie inside their weighted mesh ends; no world-space extension or Playtest control substitution."
+    }
   }
 }

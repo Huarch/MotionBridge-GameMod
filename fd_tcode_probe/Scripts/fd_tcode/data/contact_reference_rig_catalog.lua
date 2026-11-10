@@ -54,7 +54,12 @@ return {
             {["originBone"] = "Drill3", ["directionBone"] = "Drill3_0", ["tipBone"] = "Drill3_0", ["supportBone"] = "mouth_M", ["outputAxes"] = {"L0"}, ["normalization"] = "activity_window", ["axisFallback"] = {["evidence"] = "REFSKELT Drill3->Drill3_0 is +local_x; PSA child transform is coincident", ["lengthCm"] = 8.005407333, ["mode"] = "origin_local_x_reference_length"}},
         },
         ["nonhuman-demo-ue4.25-tentacle"] = {
-            {["originBone"] = "a2Joint0splineIkBnA", ["directionBone"] = "a2Joint0splineIkBn1", ["tipBone"] = "a2Joint60Bn9", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            -- Each native skin chain controls a separate appendage. These are
+            -- Demo endpoints; Playtest uses different controls and bind poses.
+            {["originBone"] = "a1Joint0splineIkBnA", ["directionBone"] = "a1Joint60Bn9", ["tipBone"] = "a1Joint60Bn9", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "a2Joint0splineIkBnA", ["directionBone"] = "a2Joint60Bn9", ["tipBone"] = "a2Joint60Bn9", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "aa3_1splineIkBnA", ["directionBone"] = "a3Joint59Bn9", ["tipBone"] = "a3Joint59Bn9", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["originBone"] = "bJoint0splineIkBnA", ["directionBone"] = "bJoint59Bn8", ["tipBone"] = "bJoint59Bn8", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
     },
 }

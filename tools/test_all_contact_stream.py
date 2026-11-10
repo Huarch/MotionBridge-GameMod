@@ -98,7 +98,7 @@ def run(output):
                 female_rigs += 1
                 assert len(result.target_frames) == 9, (edition, entry.id, "missing target surface")
         assert female_rigs > 0
-        assert (nonhuman_rigs, appendages) == ((10, 13) if edition == 'demo-ue4.25' else (18, 21))
+        assert (nonhuman_rigs, appendages) == ((10, 16) if edition == 'demo-ue4.25' else (18, 24))
         lua.execute("""
             assert(legacy_load_attempts==0, 'legacy action table load attempted')
             for _,name in ipairs({'nonhuman_direct_output_profile_data',

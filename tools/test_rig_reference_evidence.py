@@ -48,11 +48,24 @@ for folder, edition in [('fallen-doll-demo', 'demo-ue4.25'), ('fallen-doll-playt
         contract = contract[0] if isinstance(contract, tuple) else contract
         required = set(contract.bone_names.values())
         assert required <= set(case['sourceBoneSubset']), (case['catalogId'], required - set(case['sourceBoneSubset']))
+        region = evidence.get('appendageRegionEvidence', {}).get(case['catalogId'], {})
+        if region.get('appendages'):
+            expected = {(r['originBone'], r['terminalBone']) for r in region['appendages']}
+            actual = {(r.referenceOriginBone, r.referenceTipBone) for _, r in contract.reference_frames.items()}
+            assert actual == expected, (case['catalogId'], actual, expected)
+            assert all(r['terminalWeightedVertices'] > 0 for r in region['appendages'])
+            if edition == 'demo-ue4.25':
+                assert all(r['originIsAncestor'] for r in region['appendages'])
         for _, reference in contract.reference_frames.items():
             axis = next(a for a in case['referenceAxes'] if a['originBone'] == reference.referenceOriginBone
                         and a['directionBone'] == reference.referenceDirectionBone
                         and a['tipBone'] == reference.referenceTipBone)
             assert axis['directionLengthCm'] > 0 and axis['spanCm'] > 0, (case['catalogId'], axis)
+            if case['catalogId'] == 'nonhuman-playtest-ue5-yeyan':
+                region = evidence['appendageRegionEvidence'][case['catalogId']]
+                assert reference.referenceOriginBone in region['capWeightedBones']
+                assert reference.referenceDirectionBone == reference.referenceTipBone == region['terminalBone']
+                assert region['terminalStrongVertices'] > 0
         points = case.get('nativeGenLocalRimCm')
         if not points:
             continue
