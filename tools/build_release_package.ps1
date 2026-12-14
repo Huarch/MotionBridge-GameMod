@@ -1,7 +1,7 @@
 param(
     # Mod package version. The supported Playtest game version is documented
     # separately in README.md and README-ZH.md.
-    [string]$Version = "0.18.1",
+    [string]$Version = "0.18.2",
     [string]$UE4SSArchive = "",
     [string]$PatchedUE4SSDll = ""
 )
@@ -150,6 +150,7 @@ $probeRuntimeFiles = @(
     "Scripts/fd_tcode/core/hanime_manager_event_probe.lua",
     "Scripts/fd_tcode/core/hanime_motion_contract.lua",
     "Scripts/fd_tcode/core/hanime_runtime.lua",
+    "Scripts/fd_tcode/core/hot_reload.lua",
     "Scripts/fd_tcode/core/hscene.lua",
     "Scripts/fd_tcode/core/local_player_action_gate.lua",
     "Scripts/fd_tcode/core/log.lua",

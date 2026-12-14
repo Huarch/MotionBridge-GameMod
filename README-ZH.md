@@ -1,4 +1,4 @@
-# MotionBridge — Fallen Doll 社区版 0.9.0b Mod v0.18.1
+# MotionBridge — Fallen Doll 社区版 0.9.0b Mod v0.18.2
 
 [English](README.md)
 

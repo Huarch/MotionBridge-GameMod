@@ -35,11 +35,11 @@ try {
         $saved = Join-Path $backup $relative
         if (Test-Path -LiteralPath $saved) {
             if ($relative.EndsWith("config.lua")) {
-                $text = [IO.File]::ReadAllText($saved) -replace 'version\s*=\s*"[^"\r\n]+"', 'version = "0.18.1"'
+                $text = [IO.File]::ReadAllText($saved) -replace 'version\s*=\s*"[^"\r\n]+"', 'version = "0.18.2"'
                 [IO.File]::WriteAllText((Join-Path $target $relative), $text, (New-Object Text.UTF8Encoding($false)))
             } else { Copy-Item -LiteralPath $saved -Destination (Join-Path $target $relative) -Force }
         }
     }
-    Write-Output "Community 0.9.0b Mod 0.18.1 installed (Desktop / VR)."
+    Write-Output "Community 0.9.0b Mod 0.18.2 installed (Desktop / VR)."
     if ($existing.Count) { Write-Output "Previous files: $backup" }
 } catch { Write-Error $_; exit 1 }

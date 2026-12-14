@@ -15,6 +15,81 @@ local get_socket_transform_function = nil
 local get_socket_transform_lookup_error = nil
 local motion_contract_cache = {}
 
+local get_bone_index, does_socket_exist
+local bone_presence = {}
+
+local function optional_function(path)
+    local ok, fn = pcall(StaticFindObject, path)
+    if ok and (type(fn) == "function" or Safe.is_object(fn)) then return fn end
+    return false
+end
+
+local function get_address(object)
+    return object:GetAddress()
+end
+
+local function object_key(object)
+    local ok, address = pcall(get_address, object)
+    if ok and type(address) == "number" and address > 0 then return address end
+    return object
+end
+
+local function read_property(component, property)
+    return component[property]
+end
+
+local function mesh_key(component, property)
+    local ok, mesh = pcall(read_property, component, property)
+    if not ok then return nil end
+    if type(mesh) == "string" then return mesh end
+    if Safe.is_object(mesh) then return object_key(mesh) end
+end
+
+-- Read the active asset once per participant, not once per landmark. The same
+-- component can be reused with a different mesh without a binding change.
+local function presence_cache(component, binding_key)
+    if get_bone_index == nil then
+        get_bone_index = optional_function("/Script/Engine.SkinnedMeshComponent:GetBoneIndex")
+        does_socket_exist = optional_function("/Script/Engine.SceneComponent:DoesSocketExist")
+    end
+    if not get_bone_index and not does_socket_exist then return nil end
+    local key = object_key(component)
+    local mesh = mesh_key(component, "SkinnedAsset")
+        or mesh_key(component, "SkeletalMesh") or binding_key
+    local cached = bone_presence[key]
+    if not cached or cached.mesh ~= mesh then
+        cached = { mesh = mesh, names = {} }
+        bone_presence[key] = cached
+    end
+    return cached.names
+end
+
+-- GetSocketTransform can return a valid component transform for a missing
+-- bone. Only trust typed answers; unavailable APIs retain the legacy path.
+local function bone_exists(component, name, fname, cache)
+    if not cache then return true end
+    if cache[name] ~= nil then return cache[name] end
+    local known = true
+    if get_bone_index then
+        local ok, index = pcall(get_bone_index, component, fname)
+        known = ok and type(index) == "number"
+        if known and index < 0 then
+            cache[name] = false
+            return false
+        end
+    end
+    if does_socket_exist then
+        local ok, exists = pcall(does_socket_exist, component, fname)
+        if ok and exists == false then
+            cache[name] = false
+            return false
+        end
+        known = known and ok and exists == true
+    end
+    if known then cache[name] = true end
+    return true
+end
+
 local function quaternion_multiply(a, b)
     local ax, ay, az, aw = a[1], a[2], a[3], a[4]
     local bx, by, bz, bw = b[1], b[2], b[3], b[4]
@@ -120,14 +195,9 @@ local function relative_transform(component)
 end
 
 local function component_world_transform(component)
-    -- UE 5.7's reflected parent pointer is not safe through the current UE4SS
-    -- layout.  Keep the component-space validation path read-only until a
-    -- verified world transform source is available.
-    return {
-        position = { 0, 0, 0 },
-        rotation = { 0, 0, 0, 1 },
-        scale = { 1, 1, 1 },
-    }, nil
+    -- Never interpret component-space samples as world space without a
+    -- verified parent transform for this UE4SS layout.
+    return nil, "component world transform unavailable"
 end
 
 local function resolve_get_socket_transform_function()
@@ -163,6 +233,7 @@ end
 local function read_bone(
     component,
     bone_name,
+    presence,
     entry,
     component_space_transforms,
     component_space_transform_count,
@@ -208,6 +279,9 @@ local function read_bone(
         socket_name = value
         bone_fnames[bone_name] = socket_name
     end
+    if not bone_exists(component, bone_name, socket_name, presence) then
+        return nil, "bone/socket not found"
+    end
     -- Resolve the UFunction once. Calling component:GetSocketTransform by
     -- name makes the Lua bridge repeat reflected method lookup for every bone
     -- on every frame; the explicit UFunction path has already been validated
@@ -248,6 +322,9 @@ local function read_component(binding, identity)
     local component_space_transform_count = nil
     local component_world = nil
     if type(entry.bone_indices) == "table" then
+        local world_error = nil
+        component_world, world_error = component_world_transform(component)
+        if component_world == nil then return nil, world_error end
         local transforms_ok, transforms = pcall(function()
             return component.ComponentSpaceTransforms
         end)
@@ -262,11 +339,6 @@ local function read_component(binding, identity)
             return nil, "ComponentSpaceTransforms length failed: " .. tostring(transform_count)
         end
         component_space_transform_count = transform_count
-        local world_error = nil
-        component_world, world_error = component_world_transform(component)
-        if component_world == nil then
-            return nil, "component world transform unavailable: " .. tostring(world_error)
-        end
     end
 
     local contract_key = table.concat({
@@ -298,12 +370,14 @@ local function read_component(binding, identity)
     end
     local bones = {}
     local source_bones = contract.source_bones or {}
+    local presence = presence_cache(component, binding.instance_key or entry.id)
     local component_name = binding.component_name or Safe.object_name(component) or "<unknown>"
     for _, bone_name in ipairs(bone_names) do
         local source_bone_name = source_bones[bone_name] or bone_name
         local bone, read_error = read_bone(
             component,
             source_bone_name,
+            presence,
             entry,
             component_space_transforms,
             component_space_transform_count,
@@ -324,6 +398,7 @@ local function read_component(binding, identity)
                 local debug_bone = read_bone(
                     component,
                     debug_bone_name,
+                    presence,
                     entry,
                     component_space_transforms,
                     component_space_transform_count,
@@ -540,6 +615,8 @@ function GenericHAnimeProbe.sample(hanime)
 end
 
 function GenericHAnimeProbe.clear_cache()
+    bone_presence = {}
+    get_bone_index, does_socket_exist = nil, nil
     binding_signature = nil
     input_binding_signature = nil
     read_result_signature = nil
