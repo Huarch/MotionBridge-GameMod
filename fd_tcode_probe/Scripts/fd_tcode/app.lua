@@ -41,28 +41,110 @@ local function traceback(message)
     return tostring(message)
 end
 
-local function register_hanime_events()
-    local world_ok, world_error = pcall(function()
-        NotifyOnNewObject("/Script/Engine.World", function()
-            LocalPlayerActionGate.world_changed()
-            HAnimeRuntime.world_changed()
-        end)
-    end)
-    if not world_ok then
-        Log.warn("World transition notification unavailable: " .. tostring(world_error))
+local RELOAD_WATCH_INTERVAL_MS = 1500
+
+local function resolve_scripts_directory()
+    if debug == nil or type(debug.getinfo) ~= "function" then
+        return nil
     end
+    local info = debug.getinfo(1, "S")
+    local source = info and info.source or ""
+    if string.sub(source, 1, 1) ~= "@" then
+        return nil
+    end
+    local normalized = string.gsub(string.sub(source, 2), "\\", "/")
+    return string.match(normalized, "^(.+/)fd_tcode/app%.lua$")
 end
 
-local function stable_reload_callback()
-    local handler = _G.FD_TCODE_RELOAD_HANDLER
+local function read_reload_trigger(path)
+    if type(path) ~= "string" or path == "" then
+        return ""
+    end
+    local handle = io.open(path, "rb")
+    if not handle then
+        return ""
+    end
+    local content = handle:read(128) or ""
+    handle:close()
+    return string.match(content, "^%s*(.-)%s*$") or ""
+end
+
+local function stable_world_changed_callback()
+    local handler = _G.FD_TCODE_WORLD_CHANGED_HANDLER
     if type(handler) ~= "function" then
-        Log.error("F10 hot reload has no active handler")
         return
     end
     local ok, message = xpcall(handler, traceback)
     if not ok then
-        Log.error("F10 hot reload failed: " .. tostring(message))
+        Log.warn("World transition handler failed: " .. tostring(message))
     end
+end
+
+local function register_hanime_events()
+    _G.FD_TCODE_WORLD_CHANGED_HANDLER = function()
+        LocalPlayerActionGate.world_changed()
+        HAnimeRuntime.world_changed()
+    end
+    if _G.FD_TCODE_WORLD_NOTIFY_REGISTERED then
+        return
+    end
+    local world_ok, world_error = pcall(function()
+        NotifyOnNewObject("/Script/Engine.World", stable_world_changed_callback)
+    end)
+    if world_ok then
+        _G.FD_TCODE_WORLD_NOTIFY_REGISTERED = true
+    else
+        Log.warn("World transition notification unavailable: " .. tostring(world_error))
+    end
+end
+
+local function stable_reload_callback(reason)
+    local handler = _G.FD_TCODE_RELOAD_HANDLER
+    if type(handler) ~= "function" then
+        Log.error("hot reload has no active handler")
+        return
+    end
+    local trigger_reason = type(reason) == "string" and reason ~= "" and reason or "F10"
+    local ok, message = xpcall(function()
+        return handler(trigger_reason)
+    end, traceback)
+    if not ok then
+        Log.error("hot reload failed (" .. trigger_reason .. "): " .. tostring(message))
+    end
+end
+
+local function register_reload_trigger_watcher()
+    local scripts_dir = resolve_scripts_directory()
+    if type(scripts_dir) ~= "string" or scripts_dir == "" then
+        return
+    end
+    local trigger_path = scripts_dir .. "reload-trigger.txt"
+    _G.FD_TCODE_RELOAD_TRIGGER_PATH = trigger_path
+    if _G.FD_TCODE_RELOAD_TRIGGER_TOKEN == nil then
+        _G.FD_TCODE_RELOAD_TRIGGER_TOKEN = read_reload_trigger(trigger_path)
+    end
+    if _G.FD_TCODE_RELOAD_WATCHER_STARTED then
+        return
+    end
+    if type(LoopAsync) ~= "function" then
+        return
+    end
+    _G.FD_TCODE_RELOAD_WATCHER_STARTED = true
+    LoopAsync(RELOAD_WATCH_INTERVAL_MS, function()
+        local path = _G.FD_TCODE_RELOAD_TRIGGER_PATH
+        local token = read_reload_trigger(path)
+        if token ~= "" and token ~= _G.FD_TCODE_RELOAD_TRIGGER_TOKEN then
+            _G.FD_TCODE_RELOAD_TRIGGER_TOKEN = token
+            if type(ExecuteInGameThread) == "function" then
+                ExecuteInGameThread(function()
+                    stable_reload_callback("reload-trigger")
+                end)
+            else
+                stable_reload_callback("reload-trigger")
+            end
+        end
+        return false
+    end)
 end
 
 local function register_keys()
@@ -94,9 +176,10 @@ local function restart_runtime(initial_action_active, discover_now)
     return ok
 end
 
-function App.reload_main()
+function App.reload_main(reason)
+    local trigger_reason = type(reason) == "string" and reason ~= "" and reason or "F10"
     if App.reloading then
-        Log.warn("F10 hot reload ignored: another reload is in progress")
+        Log.warn("hot reload ignored (" .. trigger_reason .. "): another reload is in progress")
         return false
     end
     App.reloading = true
@@ -109,7 +192,7 @@ function App.reload_main()
     if not reloaded then
         restart_runtime(initial_action_active, true)
         App.reloading = false
-        Log.error("main Lua hot reload failed; previous modules restored: " .. tostring(reload_error))
+        Log.error("main Lua hot reload failed (" .. trigger_reason .. "); previous modules restored: " .. tostring(reload_error))
         return false
     end
 
@@ -120,7 +203,8 @@ function App.reload_main()
     end
 
     Log.info(string.format(
-        "main Lua hot reload complete generation=%d modules=%d skipped=%d",
+        "main Lua hot reload complete reason=%s generation=%d modules=%d skipped=%d",
+        trigger_reason,
         tonumber(report.generation or 0),
         tonumber(report.reloaded or 0),
         tonumber(report.skipped or 0)
@@ -132,10 +216,11 @@ function App.start()
     _G.FD_TCODE_RELOAD_HANDLER = App.reload_main
     register_keys()
     register_hanime_events()
+    register_reload_trigger_watcher()
     restart_runtime(false, false)
     Log.info(string.format("version=%s loaded", Config.version))
     Log.info("SIMULATION ONLY / DEVICE DISABLED")
-    Log.info("F6 diagnostics | F7 reserved | F10 main runtime hot reload")
+    Log.info("F6 diagnostics | F7 reserved | F10 / reload-trigger.txt main runtime hot reload")
     Log.info(string.format(
         "HAnime identity watcher active at %.1f Hz; local-player action gate enabled",
         1000 / Config.hanime_poll_interval_ms
