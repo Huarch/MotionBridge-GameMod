@@ -5,7 +5,6 @@
 
 local Config = require("fd_tcode.config")
 local IdentitySources = {
-    ["demo-ue4.25"] = require("fd_tcode.data.demo_hanime_identity_data"),
     ["playtest-ue5"] = require("fd_tcode.data.hanime_identity_data"),
 }
 local Log = require("fd_tcode.core.log")

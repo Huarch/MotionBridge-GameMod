@@ -7,10 +7,7 @@ local Config = require("fd_tcode.config")
 local IdentityData = require("fd_tcode.core.hanime_identity_catalog")
 local SkeletonCatalog = require("fd_tcode.core.skeleton_catalog")
 
-local table_rows_ok, DemoTableRows = pcall(require, "fd_tcode.data.demo_hanime_table_row_data")
-if not table_rows_ok or type(DemoTableRows) ~= "table" then
-    DemoTableRows = {}
-end
+local DemoTableRows = {}
 
 local Resolver = {}
 

@@ -11,16 +11,10 @@ local function optional_table(module_name)
     return ok and type(value) == "table" and value or {}
 end
 
--- All-contact resolution must work without any legacy action sidecars.
--- Configuration changes take effect with the Mod's normal module reload.
-local function legacy_table(name)
-    if Config.all_contact_sampling_enabled == true then return {} end
-    return optional_table(name)
-end
-local DirectProfiles = legacy_table("fd_tcode.data.nonhuman_direct_output_profile_data")
-local DemoNonhumanCalibration = legacy_table("fd_tcode.data.demo_nonhuman_calibration_data")
-local SylphL0Profiles = legacy_table("fd_tcode.data.sylph_direct_l0_profile_data")
-local DirectFFProfiles = legacy_table("fd_tcode.data.female_female_direct_l0_profile_data")
+local DirectProfiles = {}
+local DemoNonhumanCalibration = {}
+local SylphL0Profiles = {}
+local DirectFFProfiles = {}
 local BodyPlanes = optional_table("fd_tcode.data.body_plane_catalog")
 local TargetFrames = optional_table("fd_tcode.data.target_frame_catalog")
 

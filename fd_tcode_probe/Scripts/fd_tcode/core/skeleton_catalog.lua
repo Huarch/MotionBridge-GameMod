@@ -6,11 +6,7 @@
 local Safe = require("fd_tcode.core.safe")
 local Config = require("fd_tcode.config")
 -- All-contact identities come from the rig inventory, never an action table.
--- The legacy path retains its existing edition/action profile identities.
-local nonhuman_source = Config.all_contact_sampling_enabled == true
-    and "fd_tcode.data.contact_reference_rig_catalog"
-    or "fd_tcode.data.nonhuman_direct_output_profile_data"
-local nonhuman_catalog_ok, NonhumanCatalog = pcall(require, nonhuman_source)
+local nonhuman_catalog_ok, NonhumanCatalog = pcall(require, "fd_tcode.data.contact_reference_rig_catalog")
 if not nonhuman_catalog_ok or type(NonhumanCatalog) ~= "table" then
     NonhumanCatalog = {}
 end
