@@ -90,7 +90,7 @@ foreach ($required in @("UE4SS.dll", "$coreRelative\hanime_detector.lua", "Mods\
     }
 }
 $config = [IO.File]::ReadAllText((Join-Path $ue4ss "Mods\fd_tcode_probe\Scripts\fd_tcode\config.lua"))
-if ($config -notmatch 'version\s*=\s*"0\.19\.0"') { throw "This community add-on requires Mod 0.19.0." }
+if ($config -notmatch 'version\s*=\s*"1\.0\.0"') { throw "This community add-on requires Mod 1.0.0." }
 
 function Normalize-Newlines([string]$Text) { return $Text.Replace("`r`n", "`n") }
 $detectorPath = Join-Path $ue4ss "$coreRelative\hanime_detector.lua"
@@ -105,7 +105,7 @@ $adapterReload = '-- Refresh this scoped adapter when the detector is explicitly
 $patched = $patched.Replace($adapterRequire, $adapterReload)
 $current = Normalize-Newlines ([IO.File]::ReadAllText($detectorPath))
 if ($current -cne $original -and $current -cne $previousPatched -and $current -cne $patched) {
-    throw "Installed detector differs from the tested 0.19.0 version. No files were changed."
+    throw "Installed detector differs from the tested 1.0.0 version. No files were changed."
 }
 if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot "compat7313_local_action.lua") -PathType Leaf)) {
     throw "Local state adapter payload is missing."
@@ -144,7 +144,7 @@ try {
     }
     throw
 }
-Write-Output "Installed Community 0.9.0b compatibility v0.19.0 (tested build 7313, desktop/VR single room)."
+Write-Output "Installed Community 0.9.0b compatibility v1.0.0 (tested build 7313, desktop/VR single room)."
 Write-Output "Your UE4SS DLL, settings and local configuration were preserved."
 Write-Output "Backup: $backup"
 Write-Output "Restore with this script's -GameRoot and -RestoreBackup parameters."

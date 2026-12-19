@@ -35,7 +35,7 @@ local anim_blueprint_class_data = require("fd_tcode.data.playtest_anim_blueprint
 
 return {
     name = "FD-TCode",
-    version = "0.19.0",
+    version = "1.0.0",
     skeleton_sample_interval_ms = 20,
     all_contact_sampling_enabled = true,
     skeleton_spool_flush_interval_frames = 2,
