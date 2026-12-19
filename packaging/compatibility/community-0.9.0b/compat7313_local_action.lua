@@ -1,4 +1,4 @@
--- Community 0.9.0b compatibility, validated with build 7313; PC/VR single-room maps only.
+-- Community 0.9.0b compatibility, validated with build 7313 (single & multiplayer rooms).
 -- Read the native local PlayerAction.Type; never infer action from animation.
 local Safe = require("fd_tcode.core.safe")
 local Log = require("fd_tcode.core.log")
@@ -24,8 +24,8 @@ local function local_single_room(room)
     local world_ok, world = pcall(function() return room:GetWorld() end)
     if not world_ok or not Safe.is_object(world) then return false end
     local name = Safe.object_name(world) or ""
-    return string.find(name, "/Game/Core/Map/Room_SinglePCMain.Room_SinglePCMain", 1, true) ~= nil
-        or string.find(name, "/Game/Core/Map/Room_SingleVRMain.Room_SingleVRMain", 1, true) ~= nil
+    if string.find(name, "/Map/Title.Title", 1, true) ~= nil then return false end
+    return string.find(name, "/Game/", 1, true) ~= nil
 end
 
 function M.observe_actor(actor)
