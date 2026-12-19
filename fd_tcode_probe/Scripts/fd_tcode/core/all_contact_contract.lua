@@ -82,11 +82,17 @@ function Contract.resolve(entry)
     end
     if entry.nonhuman_direct ~= true and entry.motion_role == "male" then
         local f = entry.functional or {}
-        -- The short proximal segment bends independently during setup/main
-        -- transitions. The measured reference spans the whole declared shaft;
-        -- its direction and length must describe the same finite segment.
-        reference({originBone=f.primary_origin, directionBone=f.extended_tip,
-            tipBone=f.extended_tip, supportBone=f.support}, {"L0","L1","L2","R0","R1","R2"})
+        -- Verified against unpacked Playtest MeshMaleB_Skeleton.uasset:
+        -- Penis01..Penis09 form a 9-joint chain. Sample 5 ordered nodes so
+        -- MotionBridge tracks curved shaft arc length and RMF local orientation
+        -- while keeping Penis01 -> Penis09 as the 2-point fallback.
+        local male_chain = nil
+        if f.primary_origin == "Penis01" and f.extended_tip == "Penis09" then
+            male_chain = {"Penis01", "Penis03", "Penis05", "Penis07", "Penis09"}
+        end
+        reference({referenceId="humanoid_male_main", originBone=f.primary_origin, directionBone=f.extended_tip,
+            tipBone=f.extended_tip, supportBone=f.support, chainBones=male_chain},
+            {"L0","L1","L2","R0","R1","R2"})
         local frame = references[1]
         if frame then
             frame.referencePlane = {mode="humanoid_pelvis",centerBone="M_Hips",forwardBone="M_Spine1",leftBone="L_Thigh",rightBone="R_Thigh"}
