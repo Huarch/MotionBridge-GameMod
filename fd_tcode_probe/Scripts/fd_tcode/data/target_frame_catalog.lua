@@ -3,8 +3,9 @@
 -- pelvis/gen/rectum and lowercase limb hierarchy. Penetration entrances opt
 -- into plane_intersection. Vaginal positions use the paired external rim;
 -- their normals use the rig's rigid native gen axes, not deforming rim bones.
--- Feet declare a finite ankle/forefoot surface; other surface contacts retain
--- their existing point translations.
+-- Hands declare a wrist/knuckle palm plus actual finite finger chains. F01 on
+-- M_* rigs lies near the wrist; F02 is the palm's distal landmark. ADA uses
+-- its own first phalanges. Mouths declare an entrance-to-tongue-root channel.
 
 local function plane(source, origin, forward, left, right, translation_mode)
     return { mode = "plane_normal", sourceBone = source, originBone = origin,
@@ -39,9 +40,34 @@ local function declared(frame, semantic)
     return frame
 end
 
-local function mouth_frame(frame, head, left_eye, right_eye)
+local function hand_frame(side, ada)
+    -- These names are native rig facts, verified for all ten Playtest bodies.
+    -- They never depend on an animation, camera, world offset or nearest actor.
+    local source = ada and ("hand_" .. side) or (side .. "_Hand")
+    local function joint(finger, index)
+        if ada then return string.lower(finger) .. "_0" .. index .. "_" .. side end
+        return side .. "_" .. finger .. "_F0" .. index
+    end
+    local right = side == "R" or side == "r"
+    local level = ada and 1 or 2
+    local frame = declared(plane(source, source, joint("Middle", level),
+        joint(right and "Pinky" or "Index", level), joint(right and "Index" or "Pinky", level)),
+        right and "right_hand" or "left_hand")
+    frame.mode = "hand_surface"
+    frame.contactSegments = {}
+    for _, finger in ipairs({"Thumb", "Index", "Middle", "Ring", "Pinky"}) do
+        local count = (ada or finger == "Thumb") and 3 or 4
+        for index = 1, count - 1 do
+            frame.contactSegments[#frame.contactSegments + 1] = {joint(finger, index), joint(finger, index + 1)}
+        end
+    end
+    return frame
+end
+
+local function mouth_frame(frame, head, left_eye, right_eye, interior)
     frame.contactSemantic = "mouth_origin"
     frame.originMode = "lateral_midpoint"
+    frame.contactInteriorBone = interior or "M_TongueRoot"
     if head ~= nil then
         frame.orientationOriginBone = head
         frame.orientationLeftBone = left_eye
@@ -54,8 +80,8 @@ local function old_static_frames()
     return {
         vaginal_entrance("M_Gen", "M_Gen", "M_Spine1", "L_Thigh", "R_Thigh"),
         declared(entrance("M_AnusInside", "M_AnusInside", "M_Spine1", "L_Thigh", "R_Thigh"), "anal_origin"),
-        declared(plane("R_Hand", "R_Hand", "R_Middle_F01", "R_Pinky_F01", "R_Index_F01"), "right_hand"),
-        declared(plane("L_Hand", "L_Hand", "L_Middle_F01", "L_Index_F01", "L_Pinky_F01"), "left_hand"),
+        hand_frame("R"),
+        hand_frame("L"),
         declared(plane("R_Foot", "R_Foot", "R_Toe", "R_ToeE_01", "R_ToeA_01"), "right_foot"),
         declared(plane("L_Foot", "L_Foot", "L_Toe", "L_ToeA_01", "L_ToeE_01"), "left_foot"),
         declared(axis("R_Breast_Nipple", "R_Breast_Nipple", "R_Breast", "L_Breast", "R_Breast"), "right_breast_contact"),
@@ -68,9 +94,9 @@ local function new_static_frames(options)
     local anal_origin = options.analOrigin
     return {
         vaginal_entrance("M_Gen", "M_Gen", "M_Spine1", "L_Thigh", "R_Thigh"),
-        declared(entrance(anal_origin, anal_origin, "M_Spine1", "L_Thigh", "R_Thigh"), "anal_origin"),
-        declared(plane("R_Hand", "R_Hand", "R_Middle_F01", "R_Pinky_F01", "R_Index_F01"), "right_hand"),
-        declared(plane("L_Hand", "L_Hand", "L_Middle_F01", "L_Index_F01", "L_Pinky_F01"), "left_hand"),
+        declared(entrance(anal_origin, anal_origin, options.analForward or "M_Spine1", "L_Thigh", "R_Thigh"), "anal_origin"),
+        hand_frame("R"),
+        hand_frame("L"),
         declared(plane("R_Foot", "R_Foot", "R_Toe", "R_ToeE_01", "R_ToeA_01"), "right_foot"),
         declared(plane("L_Foot", "L_Foot", "L_Toe", "L_ToeA_01", "L_ToeE_01"), "left_foot"),
         declared(axis(options.rightNipple, options.rightNipple, "R_Breast_pvt_start", "L_Breast_pvt_start", "R_Breast_pvt_start"), "right_breast_contact"),
@@ -82,13 +108,14 @@ end
 local ada_frames = {
     vaginal_entrance("gen", "gen", "spine_01", "thigh_l", "thigh_r"),
     declared(entrance("rectum", "rectum", "spine_01", "thigh_l", "thigh_r"), "anal_origin"),
-    declared(plane("hand_r", "hand_r", "middle_01_r", "pinky_01_r", "index_01_r"), "right_hand"),
-    declared(plane("hand_l", "hand_l", "middle_01_l", "index_01_l", "pinky_01_l"), "left_hand"),
+    hand_frame("r", true),
+    hand_frame("l", true),
     declared(plane("foot_r", "foot_r", "ball_r", "littletoe_01_r", "bigtoe_01_r"), "right_foot"),
     declared(plane("foot_l", "foot_l", "ball_l", "bigtoe_01_l", "littletoe_01_l"), "left_foot"),
     declared(axis("nipple_r", "nipple_r", "breast_root_r", "breast_root_l", "breast_root_r"), "right_breast_contact"),
     declared(axis("nipple_l", "nipple_l", "breast_root_l", "breast_root_l", "breast_root_r"), "left_breast_contact"),
-    mouth_frame(entrance("FACIAL_C_Jaw", "FACIAL_C_Jaw", "FACIAL_C_LipLower", "FACIAL_L_LipCorner", "FACIAL_R_LipCorner")),
+    mouth_frame(entrance("FACIAL_C_Jaw", "FACIAL_C_Jaw", "FACIAL_C_LipLower", "FACIAL_L_LipCorner", "FACIAL_R_LipCorner"),
+        nil, nil, nil, "FACIAL_C_Tongue1"),
 }
 
 local function rim_frames(frames, gen, left, right, right_axis)
