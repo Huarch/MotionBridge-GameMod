@@ -1,2 +1,0 @@
-# Preserve archived source bytes so provenance hashes survive checkout.
-* -text whitespace=trailing-space,space-before-tab,cr-at-eol
