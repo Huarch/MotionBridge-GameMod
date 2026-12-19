@@ -3,6 +3,8 @@
 -- use native offsets, PlayerId, visibility or distance to establish ownership.
 local Safe = require("fd_tcode.core.safe")
 local Catalog = require("fd_tcode.core.skeleton_catalog")
+local resolver_ok, IdentityResolver = pcall(require, "fd_tcode.core.hanime_identity_resolver")
+if not resolver_ok or type(IdentityResolver) ~= "table" then IdentityResolver = nil end
 
 local Binding = {}
 local local_active = false
@@ -16,6 +18,57 @@ local function address(object)
     local ok, value = pcall(function() return object:GetAddress() end)
     if not ok or type(value) ~= "number" or value <= 0 then return nil end
     return value
+end
+
+-- Diagnostic metadata only. Read on binding/review, never use it to admit
+-- participants, select contact bones, or gate an otherwise valid experiment.
+local function experiment_metadata(performer)
+    local result = {}
+    for _, property in ipairs({"AnimID", "AnimName"}) do
+        local ok, value = Safe.read(performer, property)
+        if ok and value ~= nil then
+            if type(value) ~= "string" and type(value) ~= "number" then
+                local converted, text = pcall(function() return value:ToString() end)
+                value = converted and type(text) == "string" and text or nil
+            end
+            if value ~= nil then result[property] = value end
+        end
+    end
+    return result
+end
+
+local function resolve_experiment_label(participant_bindings, metadata)
+    if type(metadata) == "table" and type(metadata.AnimName) == "string" and metadata.AnimName ~= "" then
+        return metadata.AnimName
+    end
+    local fallback_asset = nil
+    if IdentityResolver ~= nil then
+        for _, binding in ipairs(participant_bindings or {}) do
+            local ok, anim = pcall(function() return binding.component:GetAnimInstance() end)
+            if ok and Safe.is_object(anim) then
+                local m_ok, montage = pcall(function() return anim:GetCurrentActiveMontage() end)
+                if m_ok and Safe.is_object(montage) then
+                    local full_name = Safe.object_name(montage)
+                    if type(full_name) == "string" and full_name ~= "" then
+                        local asset = IdentityResolver.montage_asset_name(full_name)
+                        local matched = asset and IdentityResolver.montage_identity(asset) or nil
+                        if type(matched) == "table" and type(matched.hanime_id) == "string" and matched.hanime_id ~= "" then
+                            return matched.hanime_id
+                        end
+                        if fallback_asset == nil and type(asset) == "string" and asset ~= "" then
+                            fallback_asset = asset
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if fallback_asset ~= nil then return fallback_asset end
+    if type(metadata) == "table" and metadata.AnimID ~= nil then
+        local id_text = tostring(metadata.AnimID)
+        if id_text ~= "" then return "AnimID_" .. id_text end
+    end
+    return "local-experiment"
 end
 
 local function same(a, b)
@@ -345,6 +398,7 @@ function Binding.sample(registry, refresh)
         -- Diagnostic label only. No action ID, role count or phase whitelist.
         hanime_id="local-experiment", category="all_contacts", phase="experiment",
         recognition_source="local_experiment_instances", scene_actor_bindings={}, participant_bindings={}, participant_components={}}
+    identity.experiment = experiment_metadata(scope.performer)
     for index, actor in ipairs(scope.actors) do
         if scene_item(actor) then
             identity.scene_actor_bindings[index] = {actor=actor, auxiliary=true}
@@ -370,6 +424,7 @@ function Binding.sample(registry, refresh)
     end
     local valid, reason = Binding.validate(identity)
     if not valid then return nil, reason end
+    identity.hanime_id = resolve_experiment_label(identity.participant_bindings, identity.experiment)
     cached = identity
     known_room = scope.room
     return identity
