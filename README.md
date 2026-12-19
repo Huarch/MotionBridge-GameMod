@@ -12,12 +12,14 @@ In multiplayer, the outer action gate follows only the local player's HAnime sta
 
 | Game version | Support |
 | --- | --- |
-| Fallen Doll Playtest `0.9.0` | Existing desktop and VR support |
-| Fallen Doll **Community `0.9.0b`** | Tested build `7313`, desktop and VR single-player rooms; install the community compatibility add-on |
+| Fallen Doll Playtest `0.9.0` / `0.9.1` | Desktop and VR support (recommended: `v1.1.0`) |
+| Fallen Doll **Community `0.9.0b`** | Tested build `7313`, desktop and VR rooms (including multiplayer rooms); see the `fallen-doll-community` branch |
 
-`7313` is the tested game's build number. Community multiplayer, other executable layouts, and physical-device movement have not been validated.
+This is the supported game version. The Mod package version (`1.1.0`) identifies the Mod itself and is not a Fallen Doll game version.
 
-This is the supported game version. The separate `0.18.1` number identifies the Mod package itself and is not a Fallen Doll game version.
+## Transport (v1.1.0+)
+
+Starting with **v1.1.0** (paired with **MotionBridge v2.2.0+**), skeleton frames stream over a zero-disk, zero-port Windows Named Pipe (`\\.\pipe\MotionBridge.SkeletonStream.v1`), eliminating disk I/O and spool-rotation stutter. Set `FD_TCODE_SPOOL_FILE=1` only if you explicitly need legacy file-spool fallback (`%USERPROFILE%\.f8\studio\games\fallen-doll\runtime\fd-skeleton.ndjson`).
 
 ## Before you start
 
@@ -63,7 +65,7 @@ Paralogue\Binaries\Win64
 ```
 
 5. Start MotionBridge, then start Fallen Doll and enter an HAnime. The Mod intentionally has no in-game menu, overlay, or debug console. Its visible result is MotionBridge changing from **STREAM WAITING** to **STREAM ONLINE** after fresh motion frames arrive.
-6. If the stream stays waiting, open `Paralogue\Binaries\Win64\ue4ss\UE4SS.log` and check whether `%USERPROFILE%\.f8\studio\games\fallen-doll\runtime\fd-skeleton.ndjson` exists and continues updating during the HAnime.
+6. If the stream stays waiting, open `Paralogue\Binaries\Win64\ue4ss\UE4SS.log` and confirm `transport=pipe` connected to `\\.\pipe\MotionBridge.SkeletonStream.v1` (make sure MotionBridge **v2.2.0+** is running).
 
 The Mod package includes its matching UE4SS files. MotionBridge and the game Mod are separate downloads and can be updated independently.
 

@@ -12,12 +12,14 @@
 
 | 游戏版本 | 支持范围 |
 | --- | --- |
-| Fallen Doll Playtest `0.9.0` | 原有桌面模式与 VR 模式支持 |
-| Fallen Doll **社区版 `0.9.0b`** | 已实测构建 `7313`、桌面及 VR 单人房；需安装社区兼容补丁 |
+| Fallen Doll Playtest `0.9.0` / `0.9.1` | 桌面模式与 VR 模式支持（推荐 `v1.1.0`） |
+| Fallen Doll **社区版 `0.9.0b`** | 已实测构建 `7313`，支持桌面/VR 及多人地图；请见 `fallen-doll-community` 分支 |
 
-`7313` 是实测游戏的构建编号。社区版的多人、其他可执行文件布局和真实设备动作尚未验证。
+这里指的是受支持的游戏版本。Mod 自身的版本号（`1.1.0`）与 Fallen Doll 游戏版本号相互独立。
 
-这里指的是受支持的游戏版本。单独的 `0.18.1` 是 Mod 安装包自身版本，不是 Fallen Doll 的游戏版本。
+## 传输方式（v1.1.0+）
+
+从 **`v1.1.0`** 起（配合 **MotionBridge `v2.2.0+`**），骨骼帧默认通过**零磁盘、零端口**的 Windows 命名管道（`\\.\pipe\MotionBridge.SkeletonStream.v1`）实时传输，彻底消除磁盘写入与文件轮转引起的卡顿。仅在需要兼容旧版文件通道时，可设置环境变量 `FD_TCODE_SPOOL_FILE=1` 回退至 `%USERPROFILE%\.f8\studio\games\fallen-doll\runtime\fd-skeleton.ndjson`。
 
 ## 使用前准备
 
@@ -63,7 +65,7 @@ Paralogue\Binaries\Win64
 ```
 
 5. 先启动 MotionBridge，再启动 Fallen Doll 并进入 HAnime。此 Mod 不会显示游戏内菜单、浮层或调试控制台；收到新动作帧后，MotionBridge 从 **STREAM WAITING** 变为 **STREAM ONLINE**，才是可见的运行结果。
-6. 如果数据流一直处于等待状态，请打开 `Paralogue\Binaries\Win64\ue4ss\UE4SS.log`，并检查进入 HAnime 后 `%USERPROFILE%\.f8\studio\games\fallen-doll\runtime\fd-skeleton.ndjson` 是否存在且持续更新。
+6. 如果数据流一直处于等待状态，请打开 `Paralogue\Binaries\Win64\ue4ss\UE4SS.log`，确认日志已显示 `transport=pipe` 且连接到了 `\\.\pipe\MotionBridge.SkeletonStream.v1`（请确保运行的是 MotionBridge **v2.2.0+**）。
 
 Mod 包包含匹配的 UE4SS 文件；MotionBridge 与游戏 Mod 独立下载、独立更新。
 
