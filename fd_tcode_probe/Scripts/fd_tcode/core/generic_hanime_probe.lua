@@ -9,6 +9,85 @@ local GenericHAnimeProbe = {}
 local binding_generation = 0
 local binding_signature = nil
 local bone_fnames = {}
+local last_validated_identity = nil
+local last_validated_revision = nil
+local frames_since_scene_validate = 0
+local SCENE_VALIDATE_STRIDE_FRAMES = 12
+
+local get_bone_index, does_socket_exist
+local bone_presence = {}
+
+local function optional_function(path)
+    local ok, fn = pcall(StaticFindObject, path)
+    if ok and (type(fn) == "function" or Safe.is_object(fn)) then return fn end
+    return false
+end
+
+local function get_address(object)
+    return object:GetAddress()
+end
+
+local function object_key(object)
+    local ok, address = pcall(get_address, object)
+    if ok and type(address) == "number" and address > 0 then return address end
+    return object
+end
+
+local function read_property(component, property)
+    return component[property]
+end
+
+local function mesh_key(component, property)
+    local ok, mesh = pcall(read_property, component, property)
+    if not ok then return nil end
+    if type(mesh) == "string" then return mesh end
+    if Safe.is_object(mesh) then return object_key(mesh) end
+end
+
+-- Read the active asset once per participant, not once per landmark. The same
+-- component can be reused with a different mesh without a binding change.
+local function presence_cache(component, binding_key)
+    if get_bone_index == nil then
+        get_bone_index = optional_function("/Script/Engine.SkinnedMeshComponent:GetBoneIndex")
+        does_socket_exist = optional_function("/Script/Engine.SceneComponent:DoesSocketExist")
+    end
+    if not get_bone_index and not does_socket_exist then return nil end
+    local key = object_key(component)
+    local mesh = mesh_key(component, "SkeletalMesh")
+        or mesh_key(component, "SkinnedAsset") or binding_key
+    local cached = bone_presence[key]
+    if not cached or cached.mesh ~= mesh then
+        cached = { mesh = mesh, names = {} }
+        bone_presence[key] = cached
+    end
+    return cached.names
+end
+
+-- GetSocketTransform can return a valid component transform for a missing
+-- bone. Only trust typed answers; unavailable APIs retain the legacy path.
+local function bone_exists(component, name, fname, cache)
+    if not cache then return true end
+    if cache[name] ~= nil then return cache[name] end
+    local known = true
+    if get_bone_index then
+        local ok, index = pcall(get_bone_index, component, fname)
+        known = ok and type(index) == "number"
+        if known and index < 0 then
+            cache[name] = false
+            return false
+        end
+    end
+    if does_socket_exist then
+        local ok, exists = pcall(does_socket_exist, component, fname)
+        if ok and exists == false then
+            cache[name] = false
+            return false
+        end
+        known = known and ok and exists == true
+    end
+    if known then cache[name] = true end
+    return true
+end
 
 local function component_is_live(component)
     if not Safe.is_object(component) then
@@ -20,7 +99,7 @@ local function component_is_live(component)
     return not registered_ok or registered ~= false
 end
 
-local function read_bone(component, bone_name)
+local function read_bone(component, bone_name, presence)
     local socket_name = bone_fnames[bone_name]
     if socket_name == nil then
         local fname_ok, value = pcall(FName, bone_name)
@@ -29,6 +108,9 @@ local function read_bone(component, bone_name)
         end
         socket_name = value
         bone_fnames[bone_name] = socket_name
+    end
+    if not bone_exists(component, bone_name, socket_name, presence) then
+        return nil, "bone/socket not found"
     end
     local call_ok, transform = pcall(function()
         return component:GetSocketTransform(socket_name, 0)
@@ -78,9 +160,10 @@ local function read_component(binding, identity)
         or (contract.kind == "target" and #(contract.target_frames or {}) > 0)
     local first_read_error = nil
     local source_bones = contract.source_bones or {}
+    local presence = presence_cache(component, binding.instance_key or entry.id)
     for _, bone_name in ipairs(requested_bone_names) do
         local source_bone_name = source_bones[bone_name] or bone_name
-        local bone, read_error = read_bone(component, source_bone_name)
+        local bone, read_error = read_bone(component, source_bone_name, presence)
         if bone == nil then
             local detail = source_bone_name .. "=" .. tostring(read_error)
             if not partial_contact then return nil, detail end
@@ -117,7 +200,7 @@ local function read_component(binding, identity)
         end
         for _, debug_bone_name in ipairs(contract.debug_bone_names or {}) do
             if not emitted[debug_bone_name] then
-                local debug_bone = read_bone(component, debug_bone_name)
+                local debug_bone = read_bone(component, debug_bone_name, presence)
                 if debug_bone ~= nil then
                     emitted[debug_bone_name] = true
                     bones[debug_bone_name] = debug_bone
@@ -145,6 +228,7 @@ local function read_component(binding, identity)
         contact_bone_names = (contract.kind == "target" or contract.all_contacts) and (contract.preferred_bone_names or {}) or {},
         target_frames = contract.target_frames or {},
         reference_frames = contract.reference_frames or {},
+        driven_pose = contract.driven_pose,
         all_contacts = contract.all_contacts == true,
         participant_tag = binding.participant_tag,
         participant_slot = binding.participant_slot,
@@ -248,8 +332,21 @@ function GenericHAnimeProbe.sample(hanime)
     local scene_binding = identity.binding_source == "demo_local_experiment_instances"
         and require("fd_tcode.core.experiment_binding") or nil
     if scene_binding ~= nil then
-        local valid, reason = scene_binding.validate(identity)
-        if not valid then return nil, reason end
+        local identity_changed = (identity ~= last_validated_identity)
+            or (identity.binding_revision ~= last_validated_revision)
+        frames_since_scene_validate = frames_since_scene_validate + 1
+        if identity_changed or frames_since_scene_validate >= SCENE_VALIDATE_STRIDE_FRAMES then
+            local valid, reason = scene_binding.validate(identity)
+            if not valid then
+                last_validated_identity = nil
+                last_validated_revision = nil
+                frames_since_scene_validate = 0
+                return nil, reason
+            end
+            last_validated_identity = identity
+            last_validated_revision = identity.binding_revision
+            frames_since_scene_validate = 0
+        end
     end
     if type(identity.motion_reference_missing) == "table" and #identity.motion_reference_missing > 0 then
         return nil, "motion contract reference missing after restricted rescan: "
@@ -284,10 +381,6 @@ function GenericHAnimeProbe.sample(hanime)
     end
 
     assign_stable_indices(participants)
-    if scene_binding ~= nil then
-        local valid, reason = scene_binding.validate(identity)
-        if not valid then return nil, reason end
-    end
     update_binding(participants, identity.hanime_id)
     return {
         participants = participants,
@@ -300,7 +393,12 @@ function GenericHAnimeProbe.sample(hanime)
 end
 
 function GenericHAnimeProbe.clear_cache()
+    bone_presence = {}
+    get_bone_index, does_socket_exist = nil, nil
     binding_signature = nil
+    last_validated_identity = nil
+    last_validated_revision = nil
+    frames_since_scene_validate = 0
 end
 
 return GenericHAnimeProbe
