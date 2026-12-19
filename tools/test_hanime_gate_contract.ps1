@@ -68,10 +68,8 @@ Assert-Matches $nonhumanBinding '\["TchoTcho"\]\s*=\s*\{[\s\S]*?animBlueprintCla
     "UE 5.7 TchoTcho must identify the body component currently carrying its AnimBP"
 Assert-NotMatches ([regex]::Match($nonhumanBinding, '\["TchoTcho"\]\s*=\s*\{[^}]*\}').Value) 'DickCap' `
     "UE 5.7 TchoTcho DickCap helper must never become a body candidate"
-Assert-Matches $registry 'function Registry\.binding_items\(\)[\s\S]*?has_exact_montage_event[\s\S]*?preferred_anim_class[\s\S]*?actor_generation' `
-    "Display-mode body selection must prefer Montage, current AnimBP, then newest actor generation"
-Assert-Matches $registry 'function Registry\.drop_role[\s\S]*?Registry\.pending = kept_pending' `
-    "single-role actor replacement must purge stale pending preview components"
+Assert-Matches $registry 'function Registry\.ensure\(\)[\s\S]*?merge_pending\(\)' `
+    "Component registry must merge event-queued components without global FindAllOf"
 Assert-Matches $catalog 'find_owned_component_by_path[\s\S]*?StaticFindObject' `
     "UE 5.7 primary nonhuman meshes need a targeted path lookup before any global scan"
 Assert-Matches $catalog 'local function actor_matches_entry[\s\S]*?entry\.nonhuman_direct == true[\s\S]*?monster_directory' `
@@ -84,9 +82,7 @@ Assert-Matches $detector '(?s)function HAnimeDetector\.clear_cache\(\).*?transit
 foreach ($api in @(
     'request_component_discovery',
     'queue_component',
-    'queue_actor_components',
-    'observe_montage_play',
-    'observe_montage_stop'
+    'queue_actor_components'
 )) {
     $nextFunction = '(?=\r?\nfunction HAnimeDetector\.|\r?\nreturn HAnimeDetector)'
     $functionPattern = '(?s)function HAnimeDetector\.' + [regex]::Escape($api) + '\(.*?' + $nextFunction

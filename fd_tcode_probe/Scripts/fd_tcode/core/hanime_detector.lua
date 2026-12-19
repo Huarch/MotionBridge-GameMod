@@ -218,15 +218,4 @@ function HAnimeDetector.queue_actor_components(actor)
     return #items
 end
 
-function HAnimeDetector.observe_montage_play(anim_instance, montage)
-    local component, full_name = ComponentRegistry.observe_montage_play(anim_instance, montage)
-    HAnimeDetector.transition_review_requested = true
-    return component, full_name
-end
-
-function HAnimeDetector.observe_montage_stop(anim_instance, montage)
-    ComponentRegistry.observe_montage_stop(anim_instance, montage)
-    HAnimeDetector.transition_review_requested = true
-end
-
 return HAnimeDetector
