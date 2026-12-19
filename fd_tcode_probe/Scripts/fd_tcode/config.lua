@@ -35,7 +35,7 @@ local anim_blueprint_class_data = require("fd_tcode.data.playtest_anim_blueprint
 
 return {
     name = "FD-TCode",
-    version = "1.0.0",
+    version = "1.1.0",
     skeleton_sample_interval_ms = 20,
     all_contact_sampling_enabled = true,
     skeleton_transport_mode = os.getenv("FD_TCODE_SPOOL_FILE") == "1" and "file" or "pipe",

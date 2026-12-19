@@ -94,70 +94,6 @@ local function bone_exists(component, name, fname, cache)
     return true
 end
 
-local function quaternion_multiply(a, b)
-    local ax, ay, az, aw = a[1], a[2], a[3], a[4]
-    local bx, by, bz, bw = b[1], b[2], b[3], b[4]
-    local result = {
-        aw * bx + ax * bw + ay * bz - az * by,
-        aw * by - ax * bz + ay * bw + az * bx,
-        aw * bz + ax * by - ay * bx + az * bw,
-        aw * bw - ax * bx - ay * by - az * bz,
-    }
-    local length = math.sqrt(
-        result[1] * result[1] + result[2] * result[2]
-        + result[3] * result[3] + result[4] * result[4]
-    )
-    if length > 0.000001 then
-        for index = 1, 4 do
-            result[index] = result[index] / length
-        end
-    end
-    return result
-end
-
-local function quaternion_rotate(q, v)
-    local qx, qy, qz, qw = q[1], q[2], q[3], q[4]
-    local vx, vy, vz = v[1], v[2], v[3]
-    local tx = 2 * (qy * vz - qz * vy)
-    local ty = 2 * (qz * vx - qx * vz)
-    local tz = 2 * (qx * vy - qy * vx)
-    return {
-        vx + qw * tx + (qy * tz - qz * ty),
-        vy + qw * ty + (qz * tx - qx * tz),
-        vz + qw * tz + (qx * ty - qy * tx),
-    }
-end
-
-local function compose_transform(parent, child)
-    local parent_scale = parent.scale or { 1, 1, 1 }
-    local child_scale = child.scale or { 1, 1, 1 }
-    local scaled_position = {
-        child.position[1] * parent_scale[1],
-        child.position[2] * parent_scale[2],
-        child.position[3] * parent_scale[3],
-    }
-    local rotated = quaternion_rotate(parent.rotation, scaled_position)
-    return {
-        position = {
-            rotated[1] + parent.position[1],
-            rotated[2] + parent.position[2],
-            rotated[3] + parent.position[3],
-        },
-        rotation = quaternion_multiply(parent.rotation, child.rotation),
-        scale = {
-            parent_scale[1] * child_scale[1],
-            parent_scale[2] * child_scale[2],
-            parent_scale[3] * child_scale[3],
-        },
-    }
-end
-
-local function component_world_transform(component)
-    -- Never interpret component-space samples as world space without a
-    -- verified parent transform for this UE4SS layout.
-    return nil, "component world transform unavailable"
-end
-
 local function resolve_get_socket_transform_function()
     if get_socket_transform_function ~= nil then
         return get_socket_transform_function, nil
@@ -188,46 +124,7 @@ local function component_is_live(component)
     return Safe.is_object(component)
 end
 
-local function read_bone(
-    component,
-    bone_name,
-    presence,
-    entry,
-    component_space_transforms,
-    component_space_transform_count,
-    component_world
-)
-    local bone_index = ((entry or {}).bone_indices or {})[bone_name]
-    if bone_index ~= nil and component_space_transforms ~= nil and component_world ~= nil then
-        local transform_count = component_space_transform_count
-        if type(transform_count) ~= "number" then
-            return nil, "ComponentSpaceTransforms count unavailable"
-        end
-        if bone_index < 0 or bone_index >= transform_count then
-            return nil, string.format(
-                "bone index %d is outside ComponentSpaceTransforms count %d",
-                bone_index,
-                transform_count
-            )
-        end
-        local array_ok, local_transform = pcall(function()
-            return component_space_transforms[bone_index + 1]
-        end)
-        if not array_ok then
-            return nil, "ComponentSpaceTransforms[" .. tostring(bone_index) .. "] failed: " .. tostring(local_transform)
-        end
-        local component_values = Safe.transform_values(local_transform)
-        if component_values == nil then
-            return nil, "component-space transform fields unreadable"
-        end
-        local values = compose_transform(component_world, component_values)
-        local valid, reason = Safe.is_valid_transform(values)
-        if not valid then
-            return nil, reason
-        end
-        return values, nil
-    end
-
+local function read_bone(component, bone_name, presence)
     local socket_name = bone_fnames[bone_name]
     if socket_name == nil then
         local fname_ok, value = pcall(FName, bone_name)
@@ -276,29 +173,6 @@ local function read_component(binding, identity)
         return nil, "component is not in the unpacked skeleton catalog"
     end
 
-    local component_space_transforms = nil
-    local component_space_transform_count = nil
-    local component_world = nil
-    if type(entry.bone_indices) == "table" then
-        local world_error = nil
-        component_world, world_error = component_world_transform(component)
-        if component_world == nil then return nil, world_error end
-        local transforms_ok, transforms = pcall(function()
-            return component.ComponentSpaceTransforms
-        end)
-        if not transforms_ok then
-            return nil, "ComponentSpaceTransforms unavailable: " .. tostring(transforms)
-        end
-        component_space_transforms = transforms
-        local count_ok, transform_count = pcall(function()
-            return #component_space_transforms
-        end)
-        if not count_ok or type(transform_count) ~= "number" then
-            return nil, "ComponentSpaceTransforms length failed: " .. tostring(transform_count)
-        end
-        component_space_transform_count = transform_count
-    end
-
     local contract_key = table.concat({
         tostring(entry.id or binding.catalog_role or "<entry>"),
         tostring(Config.all_contact_sampling_enabled == true),
@@ -340,15 +214,7 @@ local function read_component(binding, identity)
     local component_name = binding.component_name or Safe.object_name(component) or "<unknown>"
     for _, bone_name in ipairs(requested_bone_names) do
         local source_bone_name = source_bones[bone_name] or bone_name
-        local bone, read_error = read_bone(
-            component,
-            source_bone_name,
-            presence,
-            entry,
-            component_space_transforms,
-            component_space_transform_count,
-            component_world
-        )
+        local bone, read_error = read_bone(component, source_bone_name, presence)
         if bone == nil then
             local detail = source_bone_name .. "=" .. tostring(read_error)
             if not partial_contact then return nil, detail end
