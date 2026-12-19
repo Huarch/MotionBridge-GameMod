@@ -408,6 +408,11 @@ local function frame_end_json(frame, state, reason)
 end
 
 local function write_empty_frame(state, reason)
+    local idle_limit = tonumber(Config.skeleton_spool_idle_rotate_bytes or 0) or 0
+    if state == "inactive" and idle_limit > 0 and SkeletonStream.spool_bytes_written >= idle_limit then
+        SkeletonStream.rotation_pending = true
+        rotate_pending_spool()
+    end
     local frame = next_frame(0)
     if not write_packet(frame_end_json(frame, state, reason)) or not flush_packets() then
         Log.warn("skeleton frame state write failed; reopening automatically")
