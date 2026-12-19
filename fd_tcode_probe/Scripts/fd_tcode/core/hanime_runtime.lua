@@ -1,10 +1,10 @@
 -- Stable runtime shell for hot-reloadable HAnime state detection.
 --
 -- A verified local-player action callback opens and closes the outer gate.
--- While open, exact TableHAnim identity remains authoritative for the action
--- and participant bindings. Once verified, the 50 Hz skeleton stream stays
--- locked to those live components without rescanning AnimBP/Montage/HManager
--- state. Lifecycle and F10 request only a bounded transition review.
+-- All-contact mode binds the current local performer's live actor list and
+-- validates that scope before/after sampling. The legacy mode retains exact
+-- TableHAnim acquisition. Neither route scans AnimBP/Montage/HManager state
+-- on every bone sample. Lifecycle and F10 request a bounded component review.
 
 local Log = require("fd_tcode.core.log")
 local SkeletonStream = require("fd_tcode.core.skeleton_stream")

@@ -133,9 +133,16 @@ function Safe.transform_values(value)
     if px == nil or py == nil or pz == nil or qx == nil or qy == nil or qz == nil or qw == nil then
         return nil
     end
+    local scale_ok, scale_value = pcall(function() return value.Scale3D end)
+    local sx = scale_ok and number_field(scale_value, "X") or nil
+    local sy = scale_ok and number_field(scale_value, "Y") or nil
+    local sz = scale_ok and number_field(scale_value, "Z") or nil
     return {
         position = { px, py, pz },
         rotation = { qx, qy, qz, qw },
+        scale = sx and sy and sz and { sx, sy, sz } or nil,
+        scale_error = not (sx and sy and sz)
+            and ("Scale3D read=" .. tostring(scale_ok) .. " value=" .. tostring(scale_value)) or nil,
     }
 end
 

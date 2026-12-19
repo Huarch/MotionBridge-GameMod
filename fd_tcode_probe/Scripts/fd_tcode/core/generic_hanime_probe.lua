@@ -148,52 +148,6 @@ local function compose_transform(parent, child)
     }
 end
 
-local function struct_number(value, name)
-    local ok, result = pcall(function()
-        return value[name]
-    end)
-    return ok and type(result) == "number" and result or nil
-end
-
-local function relative_transform(component)
-    local fields_ok, location, rotation, scale = pcall(function()
-        return component.RelativeLocation, component.RelativeRotation, component.RelativeScale3D
-    end)
-    if not fields_ok then
-        return nil, tostring(location)
-    end
-    local px = struct_number(location, "X")
-    local py = struct_number(location, "Y")
-    local pz = struct_number(location, "Z")
-    local pitch = struct_number(rotation, "Pitch")
-    local yaw = struct_number(rotation, "Yaw")
-    local roll = struct_number(rotation, "Roll")
-    local sx = struct_number(scale, "X")
-    local sy = struct_number(scale, "Y")
-    local sz = struct_number(scale, "Z")
-    if px == nil or py == nil or pz == nil
-        or pitch == nil or yaw == nil or roll == nil
-        or sx == nil or sy == nil or sz == nil
-    then
-        return nil, "relative transform fields unreadable"
-    end
-
-    local half_to_radians = math.pi / 360
-    local sp, cp = math.sin(pitch * half_to_radians), math.cos(pitch * half_to_radians)
-    local syaw, cyaw = math.sin(yaw * half_to_radians), math.cos(yaw * half_to_radians)
-    local sr, cr = math.sin(roll * half_to_radians), math.cos(roll * half_to_radians)
-    return {
-        position = { px, py, pz },
-        rotation = {
-            cr * sp * syaw - sr * cp * cyaw,
-            -cr * sp * cyaw - sr * cp * syaw,
-            cr * cp * syaw - sr * sp * cyaw,
-            cr * cp * cyaw + sr * sp * syaw,
-        },
-        scale = { sx, sy, sz },
-    }, nil
-end
-
 local function component_world_transform(component)
     -- Never interpret component-space samples as world space without a
     -- verified parent transform for this UE4SS layout.
@@ -343,11 +297,13 @@ local function read_component(binding, identity)
 
     local contract_key = table.concat({
         tostring(entry.id or binding.catalog_role or "<entry>"),
+        tostring(Config.all_contact_sampling_enabled == true),
         tostring(identity.hanime_id or "<hanime>"),
         tostring(identity.asset or "<asset>"),
         tostring(identity.category or "other"),
         tostring(identity.phase or "normal"),
     }, "|")
+    if Config.all_contact_sampling_enabled == true then contract_key = tostring(entry.id) .. "|all_contacts" end
     local contract = motion_contract_cache[contract_key]
     local contract_error = nil
     if contract == nil then
@@ -359,20 +315,26 @@ local function read_component(binding, identity)
     if contract == nil then
         return nil, contract_error or "HAnime motion contract unavailable"
     end
-    local contact_pairs = MotionContract.contact_pairs(identity)
-    local bone_names = contract.bone_names or {}
-    if #bone_names == 0 then
+    local contact_pairs = Config.all_contact_sampling_enabled == true and {} or MotionContract.contact_pairs(identity)
+    local requested_bone_names = contract.bone_names or {}
+    if #requested_bone_names == 0 then
         return nil, string.format(
             "catalog %s has no minimal motion bone for category %s",
             tostring(entry.id),
             tostring(identity.category or "other")
         )
     end
-    local bones = {}
+    local bone_names, bones = {}, {}
+    -- A target's direction landmarks and alternative contacts may be absent
+    -- while its primary position remains fresh. References and old contracts
+    -- without declared contact frames retain their complete-read requirement.
+    local partial_contact = contract.all_contacts == true
+        or (contract.kind == "target" and #(contract.target_frames or {}) > 0)
+    local first_read_error = nil
     local source_bones = contract.source_bones or {}
     local presence = presence_cache(component, binding.instance_key or entry.id)
     local component_name = binding.component_name or Safe.object_name(component) or "<unknown>"
-    for _, bone_name in ipairs(bone_names) do
+    for _, bone_name in ipairs(requested_bone_names) do
         local source_bone_name = source_bones[bone_name] or bone_name
         local bone, read_error = read_bone(
             component,
@@ -384,9 +346,33 @@ local function read_component(binding, identity)
             component_world
         )
         if bone == nil then
-            return nil, source_bone_name .. "=" .. tostring(read_error)
+            local detail = source_bone_name .. "=" .. tostring(read_error)
+            if not partial_contact then return nil, detail end
+            first_read_error = first_read_error or detail
+        else
+            bones[bone_name] = bone
+            table.insert(bone_names, bone_name)
         end
-        bones[bone_name] = bone
+    end
+    if partial_contact then
+        local has_contact_position = false
+        for _, frame in ipairs(contract.target_frames or {}) do
+            local center_available = frame.originMode ~= "lateral_midpoint"
+                or (bones[frame.leftBone] ~= nil and bones[frame.rightBone] ~= nil)
+            if center_available and bones[frame.sourceBone] ~= nil and bones[frame.originBone] ~= nil then
+                has_contact_position = true
+                break
+            end
+        end
+        for _, frame in ipairs(contract.reference_frames or {}) do
+            if bones[frame.referenceOriginBone] and bones[frame.referenceSupportBone]
+                and (frame.axisFallback or (bones[frame.referenceDirectionBone] and bones[frame.referenceTipBone])) then
+                has_contact_position = true
+            end
+        end
+        if not has_contact_position then
+            return nil, "contact position unavailable: " .. tostring(first_read_error)
+        end
     end
     if Config.motion_debug_enabled == true then
         local emitted = {}
@@ -415,10 +401,38 @@ local function read_component(binding, identity)
     if next(bones) == nil then
         return nil, "catalog has no stream bones"
     end
+    local reference_frames = {}
+    for _, frame in ipairs(contract.reference_frames or {}) do
+        local resolved = frame
+        if frame.referenceTipOffsetMeters then
+            local tip = bones[frame.referenceTipBone]
+            if tip == nil or tip.scale == nil then
+                return nil, "mesh tip requires sampled bone transform and scale: " .. tostring(frame.referenceTipBone)
+                    .. " (" .. tostring(tip and tip.scale_error or "bone missing") .. ")"
+            end
+            local offset = frame.referenceTipOffsetMeters
+            for index = 1, 3 do
+                if not Safe.is_finite_number(tip.scale[index]) then
+                    return nil, "mesh tip bone scale is not finite"
+                end
+            end
+            local local_cm = {offset[1]*100*tip.scale[1], offset[2]*100*tip.scale[2], offset[3]*100*tip.scale[3]}
+            local world_cm = quaternion_rotate(tip.rotation, local_cm)
+            resolved = {}
+            for field, value in pairs(frame) do resolved[field] = value end
+            resolved.referenceTipPositionMeters = {
+                (tip.position[1]+world_cm[1])*0.01,
+                (tip.position[2]+world_cm[2])*0.01,
+                (tip.position[3]+world_cm[3])*0.01,
+            }
+        end
+        reference_frames[#reference_frames + 1] = resolved
+    end
     return {
         component = component,
         component_name = component_name,
         component_match_method = (binding.component_evidence or {}).method,
+        instance_key = binding.instance_key,
         catalog = entry.id,
         catalog_role = entry.role,
         role = contract.role,
@@ -427,8 +441,11 @@ local function read_component(binding, identity)
         -- The target contract is built from the edition-specific unpacked
         -- skeleton catalog.  Export it explicitly so the bridge never has to
         -- infer a genital/anal/mouth socket from a generic bone-name list.
-        contact_bone_names = contract.kind == "target" and (contract.preferred_bone_names or {}) or {},
+        contact_bone_names = (contract.kind == "target" or contract.all_contacts) and (contract.preferred_bone_names or {}) or {},
         target_frames = contract.target_frames or {},
+        reference_frames = reference_frames,
+        driven_pose = contract.driven_pose,
+        all_contacts = contract.all_contacts == true,
         contact_pairs = contact_pairs,
         participant_tag = binding.participant_tag,
         participant_slot = binding.participant_slot,
@@ -506,6 +523,10 @@ local function assign_stable_indices(participants)
         participant.role_index = index
         participant.model_name = string.format("fd:%s:%d", participant.catalog, index)
         participant.stable_key = string.format("fallen-doll:%s:%d", participant.role, index)
+        if participant.all_contacts then
+            participant.stable_key = "fallen-doll:" .. participant.catalog .. ":" .. participant.component_name
+            if participant.instance_key then participant.stable_key = participant.stable_key .. ":" .. participant.instance_key end
+        end
     end
 end
 
@@ -543,11 +564,20 @@ function GenericHAnimeProbe.sample(hanime)
         return nil, "HAnime gate is not active"
     end
     local identity = hanime.identity or {}
+    local scene_binding = identity.binding_source == "local_experiment_instances"
+        and require("fd_tcode.core.experiment_binding") or nil
+    if scene_binding ~= nil then
+        local valid, reason = scene_binding.validate(identity)
+        if not valid then return nil, reason end
+    end
     if type(identity.motion_reference_missing) == "table" and #identity.motion_reference_missing > 0 then
         return nil, "motion contract reference missing after restricted rescan: "
             .. table.concat(identity.motion_reference_missing, ",")
     end
     local bindings = unique_live_bindings(identity)
+    if Config.all_contact_sampling_enabled == true and #bindings ~= #(identity.participant_bindings or {}) then
+        return nil, "all-contact participant binding incomplete"
+    end
     if #bindings == 0 then
         return nil, "exact HAnime has no live registered participant components"
     end
@@ -579,6 +609,11 @@ function GenericHAnimeProbe.sample(hanime)
     end
 
     if #errors > 0 then
+        if Config.all_contact_sampling_enabled == true then
+            -- A surviving pair cannot prove that a missing participant has
+            -- no contact. Preserve the complete admitted experiment group.
+            return nil, "all-contact participant read incomplete: " .. table.concat(errors, "; ")
+        end
         -- UE 5.7 can keep an old character actor registered and visible after
         -- a pose/character swap. Drop only participants whose complete
         -- functional contract failed, and emit the frame only if the
@@ -586,9 +621,10 @@ function GenericHAnimeProbe.sample(hanime)
         local references = 0
         local targets = 0
         for _, participant in ipairs(participants) do
-            if participant.motion_contract_kind == "reference" then
+            if participant.motion_contract_kind == "reference" or #participant.reference_frames > 0 then
                 references = references + 1
-            elseif participant.motion_contract_kind == "target" then
+            end
+            if participant.motion_contract_kind == "target" or #participant.target_frames > 0 then
                 targets = targets + 1
             end
         end
@@ -603,6 +639,10 @@ function GenericHAnimeProbe.sample(hanime)
     end
 
     assign_stable_indices(participants)
+    if scene_binding ~= nil then
+        local valid, reason = scene_binding.validate(identity)
+        if not valid then return nil, reason end
+    end
     update_binding(participants, identity.hanime_id)
     return {
         participants = participants,
