@@ -39,28 +39,49 @@ return {
             {["supportBone"] = "M_Hips", ["tipBone"] = "M_Gen", ["directionBone"] = "M_Gen", ["originBone"] = "M_Hips", ["outputAxes"] = {"L0"}, ["normalization"] = "reference_length"},
         },
         ["nonhuman-playtest-ue5-deepone"] = {
-            {["originBone"] = "JJ02_joint1", ["directionBone"] = "JJ02_joint15", ["tipBone"] = "JJ02_joint15", ["supportBone"] = "M_Hips", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "deepone_main", ["originBone"] = "JJ02_joint1", ["directionBone"] = "JJ02_joint15", ["tipBone"] = "JJ02_joint15", ["supportBone"] = "M_Hips",
+                ["chainBones"] = {"JJ02_joint1", "JJ02_joint4", "JJ02_joint8", "JJ02_joint12", "JJ02_joint15"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.12,
+                ["outputAxes"] = {"L0", "L1", "L2", "R1", "R2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-elderthing"] = {
             -- Native skin weights place this shaft above Head_M. Petals1
             -- belongs to the lower body and is not the contact appendage.
-            {["originBone"] = "Tentacle1", ["directionBone"] = "TentacleB37", ["tipBone"] = "TentacleB37", ["supportBone"] = "Head_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "elderthing_tentacle", ["originBone"] = "Tentacle1", ["directionBone"] = "TentacleB37", ["tipBone"] = "TentacleB37", ["supportBone"] = "Head_M",
+                ["chainBones"] = {"Tentacle1", "TentacleB9", "TentacleB18", "TentacleB28", "TentacleB37"},
+                ["radiusMeters"] = 0.06, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-flycreature"] = {
             {["originBone"] = "jj1_M", ["directionBone"] = "jj_joint07", ["tipBone"] = "jj_joint07", ["supportBone"] = "jj1_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-ghast"] = {
-            {["originBone"] = "Ghast_jj_joint1", ["directionBone"] = "Ghast_jj_joint16", ["tipBone"] = "Ghast_jj_joint16", ["supportBone"] = "M_Hips", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "ghast_main", ["originBone"] = "Ghast_jj_joint1", ["directionBone"] = "Ghast_jj_joint16", ["tipBone"] = "Ghast_jj_joint16", ["supportBone"] = "M_Hips",
+                ["chainBones"] = {"Ghast_jj_joint1", "Ghast_jj_joint5", "Ghast_jj_joint9", "Ghast_jj_joint13", "Ghast_jj_joint16"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.12,
+                ["outputAxes"] = {"L0", "L1", "L2", "R1", "R2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-ghoul"] = {
             {["originBone"] = "JJ_joint", ["directionBone"] = "JJ_join_Skin14", ["tipBone"] = "JJ_join_Skin14", ["supportBone"] = "JJ_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-greatraceofyith"] = {
             -- Four independently skinned appendages; the waist is body support.
-            {["originBone"] = "A_cirrus1", ["directionBone"] = "A_cirrus68", ["tipBone"] = "A_cirrus68", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
-            {["originBone"] = "B_cirrus1", ["directionBone"] = "B_cirrus70", ["tipBone"] = "B_cirrus70", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
-            {["originBone"] = "C_cirrus1", ["directionBone"] = "C_cirrus70", ["tipBone"] = "C_cirrus70", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
-            {["originBone"] = "D_cirrus1", ["directionBone"] = "D_cirrus69", ["tipBone"] = "D_cirrus69", ["supportBone"] = "body_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "yith_cirrus_a", ["originBone"] = "A_cirrus1", ["directionBone"] = "A_cirrus68", ["tipBone"] = "A_cirrus68", ["supportBone"] = "body_joint",
+                ["chainBones"] = {"A_cirrus1", "A_cirrus18", "A_cirrus35", "A_cirrus52", "A_cirrus68"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "yith_cirrus_b", ["originBone"] = "B_cirrus1", ["directionBone"] = "B_cirrus70", ["tipBone"] = "B_cirrus70", ["supportBone"] = "body_joint",
+                ["chainBones"] = {"B_cirrus1", "B_cirrus18", "B_cirrus35", "B_cirrus53", "B_cirrus70"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "yith_cirrus_c", ["originBone"] = "C_cirrus1", ["directionBone"] = "C_cirrus70", ["tipBone"] = "C_cirrus70", ["supportBone"] = "body_joint",
+                ["chainBones"] = {"C_cirrus1", "C_cirrus18", "C_cirrus35", "C_cirrus53", "C_cirrus70"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "yith_cirrus_d", ["originBone"] = "D_cirrus1", ["directionBone"] = "D_cirrus69", ["tipBone"] = "D_cirrus69", ["supportBone"] = "body_joint",
+                ["chainBones"] = {"D_cirrus1", "D_cirrus18", "D_cirrus35", "D_cirrus52", "D_cirrus69"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-guge"] = {
             {["originBone"] = "JJ_skin1", ["directionBone"] = "JJ_skin21", ["tipBone"] = "JJ_skin21", ["supportBone"] = "JJ_skin1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
@@ -101,7 +122,8 @@ return {
             -- Native Mesh_Sylph LOD0: the distal drill vertex is rigidly
             -- weighted to Drill3_0, 18.558635 cm beyond that joint. The old
             -- 8.005407 cm REFSKELT segment ends at the joint, not the mesh tip.
-            {originBone="Drill3", directionBone="Drill3_0", tipBone="Drill3_0", supportBone="Drill3",
+            {referenceId="sylph_drill", originBone="Drill3", directionBone="Drill3_0", tipBone="Drill3_0", supportBone="Drill3",
+                radiusMeters=0.05, lateralSpanMeters=0.10,
                 outputAxes={"L0"}, normalization="activity_window",
                 tipOffsetMeters={0.185586348, 0.000253948, 0.000000276}},
         },
