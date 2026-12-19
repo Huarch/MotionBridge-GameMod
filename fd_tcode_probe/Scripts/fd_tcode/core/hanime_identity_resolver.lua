@@ -7,8 +7,6 @@ local Config = require("fd_tcode.config")
 local IdentityData = require("fd_tcode.core.hanime_identity_catalog")
 local SkeletonCatalog = require("fd_tcode.core.skeleton_catalog")
 
-local DemoTableRows = {}
-
 local Resolver = {}
 
 local function normalized(value)
@@ -63,16 +61,6 @@ local function exact_family_id(value)
         end
     end
     return best
-end
-
-local function exact_demo_table_row_family(value)
-    if tostring(Config.game_edition or "") ~= "demo-ue4.25" then
-        return nil
-    end
-    local raw = tostring(value or "")
-    local anim_id = string.match(raw, "^%s*(%d+)%s*$")
-        or string.match(raw, "[Aa]nim[Ii][Dd][^%d]*(%d+)")
-    return anim_id and (DemoTableRows.by_anim_id or {})[anim_id] or nil
 end
 
 local function build_family_catalog_roles()
@@ -194,32 +182,7 @@ function Resolver.montage_asset_name(full_name)
 end
 
 function Resolver.montage_identity(asset)
-    local key = normalized(asset)
-    if tostring(Config.game_edition or "") ~= "demo-ue4.25" then
-        return IdentityData.by_montage[key]
-    end
-    if (DemoTableRows.ambiguous_montages or {})[key] == true then
-        return nil
-    end
-    local alias = (DemoTableRows.by_montage or {})[key]
-    if type(alias) ~= "table" then
-        return IdentityData.by_montage[key]
-    end
-    local family = (IdentityData.by_family or {})[tostring(alias.hanime_id or "")]
-    if type(family) ~= "table" then
-        return nil
-    end
-    local result = {}
-    for name, value in pairs(IdentityData.by_montage[key] or {}) do
-        result[name] = value
-    end
-    result.asset = result.asset or asset
-    result.hanime_id = alias.hanime_id
-    result.category = family.category or result.category or "other"
-    result.phase = alias.phase or result.phase or "normal"
-    result.participant_tag = alias.participant_tag or result.participant_tag or "generic"
-    result.evidence = "demo_table_hanim_same_row"
-    return result
+    return IdentityData.by_montage[normalized(asset)]
 end
 
 function Resolver.hsystem_identity(scene_state)
@@ -232,14 +195,6 @@ function Resolver.hsystem_identity(scene_state)
         hanime_id = exact_family_id(values[property_name])
         if hanime_id ~= nil then
             break
-        end
-    end
-    if hanime_id == nil then
-        for _, property_name in ipairs({ "AnimID", "CurrentAnimID", "AnimationID" }) do
-            hanime_id = exact_demo_table_row_family(values[property_name])
-            if hanime_id ~= nil then
-                break
-            end
         end
     end
     local family = hanime_id and (IdentityData.by_family or {})[hanime_id] or nil

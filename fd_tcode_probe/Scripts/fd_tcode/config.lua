@@ -48,16 +48,6 @@ local precision_capture_edition = local_edition ~= "" and local_edition
 return {
     name = "FD-TCode",
     version = "0.18.0",
-    simulation_only = true,
-    monitor_interval_ms = 500,
-    bone_probe_names = {
-        "R_Hand",
-        "Penis01",
-        "Penis02",
-        "Penis09",
-        "M_Hips",
-    },
-    bone_probe_max_matches = 24,
     -- The realtime path reads only the compact functional contact set per
     -- participant. The desktop bridge enables/disables candidates and chooses priority.
     -- Full-body debug skeletons are deliberately excluded from this loop.
@@ -113,10 +103,6 @@ return {
     -- Playtest assets. Several playable characters reuse their ordinary AMBP
     -- for HAnime, while Alet/Hound/Anya use HAnim-specific spellings.
     hanime_anim_blueprint_classes = anim_blueprint_class_data.by_class,
-    -- Legacy manual Hand/profile probes reject pairs farther than one metre.
-    -- The automatic functional contact stream does not perform proximity-based target
-    -- guessing.
-    hand_pair_max_distance_cm = 100,
     skeleton_spool_path = runtime_dir .. "/fd-skeleton.ndjson",
     -- Rotate only after a complete frame has been flushed; 0 disables rotation.
     skeleton_spool_max_bytes = 64 * 1024 * 1024,
