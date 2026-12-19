@@ -3,7 +3,9 @@ $ErrorActionPreference = "Stop"
 $workspace = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
 $moduleRoot = Join-Path $workspace "fd_tcode_probe\Scripts\fd_tcode"
 $configPath = Join-Path $moduleRoot "config.lua"
+$appPath = Join-Path $moduleRoot "app.lua"
 $detectorPath = Join-Path $moduleRoot "core\hanime_detector.lua"
+$hotReloadPath = Join-Path $moduleRoot "core\hot_reload.lua"
 $resolverPath = Join-Path $moduleRoot "core\hanime_identity_resolver.lua"
 $catalogPath = Join-Path $moduleRoot "core\skeleton_catalog.lua"
 $registryPath = Join-Path $moduleRoot "core\hanime_component_registry.lua"
@@ -11,9 +13,12 @@ $runtimePath = Join-Path $moduleRoot "core\hanime_runtime.lua"
 $localActionGatePath = Join-Path $moduleRoot "core\local_player_action_gate.lua"
 $streamPath = Join-Path $moduleRoot "core\skeleton_stream.lua"
 $targetFramePath = Join-Path $moduleRoot "data\target_frame_catalog.lua"
+$nonhumanBindingPath = Join-Path $moduleRoot "data\nonhuman_component_binding_data.lua"
 
 $config = Get-Content -Raw -LiteralPath $configPath
+$app = Get-Content -Raw -LiteralPath $appPath
 $detector = Get-Content -Raw -LiteralPath $detectorPath
+$hotReload = Get-Content -Raw -LiteralPath $hotReloadPath
 $resolver = Get-Content -Raw -LiteralPath $resolverPath
 $catalog = Get-Content -Raw -LiteralPath $catalogPath
 $registry = Get-Content -Raw -LiteralPath $registryPath
@@ -21,6 +26,7 @@ $runtime = Get-Content -Raw -LiteralPath $runtimePath
 $localActionGate = Get-Content -Raw -LiteralPath $localActionGatePath
 $stream = Get-Content -Raw -LiteralPath $streamPath
 $targetFrames = Get-Content -Raw -LiteralPath $targetFramePath
+$nonhumanBinding = Get-Content -Raw -LiteralPath $nonhumanBindingPath
 
 function Assert-Matches([string]$Text, [string]$Pattern, [string]$Message) {
     if ($Text -notmatch $Pattern) {
@@ -50,7 +56,7 @@ Assert-Matches $localActionGate 'new_action == ACTION_IN_H or new_action == ACTI
     "Local InH/InDummyH transitions must open the action gate"
 Assert-Matches $localActionGate 'new_action == ACTION_NONE[\s\S]*?set_active\(false' `
     "Local None transition must close the action gate"
-Assert-Matches $detector 'function HAnimeDetector\.sample\(\)[\s\S]*?local_action_active ~= true[\s\S]*?local_player_not_in_h[\s\S]*?ensure_hot_spool_batching' `
+Assert-Matches $detector 'function HAnimeDetector\.sample\(\)[\s\S]*?local_action_active ~= true[\s\S]*?local_player_not_in_h[\s\S]*?(if HAnimeDetector\.active|local observed, observation = observe)' `
     "Closed local-player gate must stop before any HAnime observation"
 Assert-Matches $detector 'function HAnimeDetector\.set_local_action_active\(active\)[\s\S]*?if active then[\s\S]*?transition_review_requested = true[\s\S]*?else[\s\S]*?HAnimeDetector\.clear_cache\(\)' `
     "Local action entry must review queued BeginPlay components and exit must clear old bindings"
@@ -74,13 +80,15 @@ Assert-Matches $detector 'finish_component_discovery_if_bound\(identity\)[\s\S]*
     "Fallback discovery must not finish on a one-sided binding"
 Assert-Matches $catalog 'A_CharacterGala_' `
     "UE 5.7 Galatea Actor marker is missing"
-Assert-Matches $catalog 'Ghoul\s*=\s*\{\s*"Mesh_Ghoul"\s*\}' `
-    "UE 5.7 Ghoul must reject DickCap and opacity helper components"
-Assert-Matches $catalog 'TchoTcho\s*=\s*\{\s*"Mesh_TchoTcho"\s*,\s*"Mesh_TchoTcho_opacity"\s*\}' `
+Assert-Matches $nonhumanBinding '\["Ghoul"\]\s*=\s*\{[^}]*componentName="Mesh_Ghoul"' `
+    "UE 5.7 Ghoul must bind Mesh_Ghoul and reject DickCap"
+Assert-NotMatches ([regex]::Match($nonhumanBinding, '\["Ghoul"\]\s*=\s*\{[^}]*\}').Value) 'DickCap' `
+    "UE 5.7 Ghoul DickCap helper must never become a body candidate"
+Assert-Matches $nonhumanBinding '\["TchoTcho"\]\s*=\s*\{[^}]*componentNames=\{"Mesh_TchoTcho",\s*"Mesh_TchoTcho_opacity"\}' `
     "UE 5.7 TchoTcho must support ordinary and hidden-model body components"
-Assert-Matches $catalog 'TchoTcho\s*=\s*\{\s*"AMBP_TchoTcho_C"\s*\}' `
+Assert-Matches $nonhumanBinding '\["TchoTcho"\]\s*=\s*\{[\s\S]*?animBlueprintClasses=\{"AMBP_TchoTcho_C"\}' `
     "UE 5.7 TchoTcho must identify the body component currently carrying its AnimBP"
-Assert-NotMatches ([regex]::Match($catalog, 'TchoTcho\s*=\s*\{\s*"Mesh_TchoTcho"\s*,\s*"Mesh_TchoTcho_opacity"\s*\}').Value) 'DickCap' `
+Assert-NotMatches ([regex]::Match($nonhumanBinding, '\["TchoTcho"\]\s*=\s*\{[^}]*\}').Value) 'DickCap' `
     "UE 5.7 TchoTcho DickCap helper must never become a body candidate"
 Assert-Matches $registry 'function Registry\.binding_items\(\)[\s\S]*?has_exact_montage_event[\s\S]*?preferred_anim_class[\s\S]*?actor_generation' `
     "Display-mode body selection must prefer Montage, current AnimBP, then newest actor generation"
@@ -155,8 +163,18 @@ Assert-Matches $runtime 'function Runtime\.local_action_changed\(active\)[\s\S]*
     "Local action transitions must update the detector and wake the next stream tick"
 Assert-NotMatches $runtime 'local_player_action_probe|observe_character' `
     "Runtime must not retain the removed ownership probe"
-Assert-Matches $detector '(?s)hot_swap_table_module\("fd_tcode\.data\.target_frame_catalog"\).*?hot_swap_table_module\("fd_tcode\.core\.hanime_motion_contract"\)' `
+Assert-Matches $app 'RegisterKeyBind\(Key\.F10, stable_reload_callback\)' `
+    "F10 must use the stable application-level reload dispatcher"
+Assert-Matches $app 'HotReload\.reload_modules\(MAIN_RELOAD_MODULES\)' `
+    "F10 must reload the ordered main runtime module list"
+Assert-Matches $app '(?s)"fd_tcode\.data\.target_frame_catalog",.*?"fd_tcode\.core\.hanime_motion_contract"' `
     "F10 must reload target contact frames before rebuilding the motion contract"
+Assert-Matches $hotReload '(?s)package\.loaded\[item\.name\] = nil.*?copy_table\(item\.identity, replacement\)' `
+    "Hot reload must preserve module table identity for existing closures"
+Assert-Matches $hotReload '(?s)if not ok or type\(replacement\) ~= "table" then.*?restore\(checkpoint\)' `
+    "Hot reload must restore the previous module state when a replacement fails"
+Assert-NotMatches ($app + "`n" + $hotReload + "`n" + $runtime + "`n" + $detector) 'RestartMod\(' `
+    "UE 5.7 main runtime hot reload must not restart the complete Mod"
 Assert-Matches $targetFrames 'schema_version\s*=\s*2' `
     "Target contact-frame protocol must identify the plane-intersection schema"
 Assert-Matches $targetFrames 'local function entrance[\s\S]*?plane\([^\r\n]*"plane_intersection"\)[\s\S]*?frame\.mode\s*=\s*"plane_intersection"' `

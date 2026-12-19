@@ -47,7 +47,7 @@ local precision_capture_edition = local_edition ~= "" and local_edition
 
 return {
     name = "FD-TCode",
-    version = "0.18.0",
+    version = "0.19.0",
     -- The realtime path reads only the compact functional contact set per
     -- participant. The desktop bridge enables/disables candidates and chooses priority.
     -- Full-body debug skeletons are deliberately excluded from this loop.
