@@ -306,12 +306,27 @@ local function new_session()
     SkeletonStream.frame_sequence = 0
 end
 
+local function is_pipe_transport()
+    return Config.skeleton_transport_mode ~= "file"
+end
+
+local function active_output_path()
+    return is_pipe_transport() and tostring(Config.skeleton_pipe_path or [[\\.\pipe\MotionBridge.SkeletonStream.v1]])
+        or tostring(Config.skeleton_spool_path or "")
+end
+
 local function open_spool(preserve_session)
-    local directory_ok, directory_error = ensure_parent_directory(Config.skeleton_spool_path)
-    if not directory_ok then
-        return false, directory_error
+    local target_path = active_output_path()
+    local spool, spool_error
+    if is_pipe_transport() then
+        spool, spool_error = io.open(target_path, "wb")
+    else
+        local directory_ok, directory_error = ensure_parent_directory(target_path)
+        if not directory_ok then
+            return false, directory_error
+        end
+        spool, spool_error = io.open(target_path, "w")
     end
-    local spool, spool_error = io.open(Config.skeleton_spool_path, "w")
     if spool == nil then
         return false, spool_error
     end
@@ -324,10 +339,11 @@ local function open_spool(preserve_session)
     SkeletonStream.spool_retry_count = 0
     SkeletonStream.samples_until_spool_retry = 0
     Log.info(string.format(
-        "skeleton sampling enabled interval=%dms limit=%s output=%s",
+        "skeleton sampling enabled transport=%s interval=%dms limit=%s output=%s",
+        is_pipe_transport() and "pipe" or "file",
         Config.skeleton_sample_interval_ms,
         Config.skeleton_sample_limit > 0 and tostring(Config.skeleton_sample_limit) or "continuous",
-        Config.skeleton_spool_path
+        target_path
     ))
     return true
 end
@@ -353,6 +369,10 @@ local function close_spool()
 end
 
 local function mark_rotation_if_needed()
+    if is_pipe_transport() then
+        SkeletonStream.rotation_pending = false
+        return
+    end
     local limit = tonumber(Config.skeleton_spool_max_bytes or 0) or 0
     if limit <= 0 or SkeletonStream.spool == nil then
         SkeletonStream.rotation_pending = false
@@ -408,10 +428,12 @@ local function frame_end_json(frame, state, reason)
 end
 
 local function write_empty_frame(state, reason)
-    local idle_limit = tonumber(Config.skeleton_spool_idle_rotate_bytes or 0) or 0
-    if state == "inactive" and idle_limit > 0 and SkeletonStream.spool_bytes_written >= idle_limit then
-        SkeletonStream.rotation_pending = true
-        rotate_pending_spool()
+    if not is_pipe_transport() then
+        local idle_limit = tonumber(Config.skeleton_spool_idle_rotate_bytes or 0) or 0
+        if state == "inactive" and idle_limit > 0 and SkeletonStream.spool_bytes_written >= idle_limit then
+            SkeletonStream.rotation_pending = true
+            rotate_pending_spool()
+        end
     end
     local frame = next_frame(0)
     if not write_packet(frame_end_json(frame, state, reason)) or not flush_packets() then
@@ -491,8 +513,8 @@ local function sample_once()
                 1,
                 math.floor(1000 / Config.skeleton_sample_interval_ms)
             )
-            if SkeletonStream.spool_retry_count == 1 or SkeletonStream.spool_retry_count % 10 == 0 then
-                Log.warn("skeleton spool unavailable; retrying: " .. tostring(spool_error))
+            if SkeletonStream.spool_retry_count == 1 then
+                Log.info("waiting for MotionBridge transport (" .. active_output_path() .. "): " .. tostring(spool_error))
             end
         end
         return
