@@ -84,6 +84,8 @@ return {
     hand_pair_max_distance_cm = 100,
     skeleton_spool_path = runtime_dir .. "/fd-skeleton.ndjson",
     -- Rotate only after a complete frame has been flushed; 0 disables rotation.
+    skeleton_transport_mode = os.getenv("FD_TCODE_SPOOL_FILE") == "1" and "file" or "pipe",
+    skeleton_pipe_path = [[\\.\pipe\MotionBridge.SkeletonStream.v1]],
     skeleton_spool_max_bytes = 256 * 1024 * 1024,
     pose_catalog_path = runtime_dir .. "/fd-visible-poses.tsv",
     precision_capture_enabled = precision_capture_enabled,

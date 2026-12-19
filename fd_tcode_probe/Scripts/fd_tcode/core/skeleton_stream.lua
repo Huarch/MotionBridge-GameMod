@@ -272,21 +272,32 @@ local function new_session()
     SkeletonStream.frame_sequence = 0
 end
 
+local function is_pipe_transport()
+    return Config.skeleton_transport_mode ~= "file"
+end
+
+local function active_output_path()
+    return is_pipe_transport() and tostring(Config.skeleton_pipe_path or [[\\.\pipe\MotionBridge.SkeletonStream.v1]])
+        or tostring(Config.skeleton_spool_path or "")
+end
+
 local function open_spool(preserve_session)
-    local spool, spool_error = io.open(Config.skeleton_spool_path, "w")
-    if spool == nil then
-        -- The runtime directory normally already exists. Opening the file
-        -- first keeps the HAnime-entry path free of a synchronous cmd.exe
-        -- launch on the game thread. Only a genuinely missing directory uses
-        -- the slower creation fallback, after which the file is retried once.
-        local directory_ok, directory_error = ensure_parent_directory(Config.skeleton_spool_path)
-        if not directory_ok then
-            return false, directory_error
-        end
-        spool, spool_error = io.open(Config.skeleton_spool_path, "w")
+    local target_path = active_output_path()
+    local spool, spool_error
+    if is_pipe_transport() then
+        spool, spool_error = io.open(target_path, "wb")
+    else
+        spool, spool_error = io.open(target_path, "w")
         if spool == nil then
-            return false, spool_error
+            local directory_ok, directory_error = ensure_parent_directory(target_path)
+            if not directory_ok then
+                return false, directory_error
+            end
+            spool, spool_error = io.open(target_path, "w")
         end
+    end
+    if spool == nil then
+        return false, spool_error
     end
     SkeletonStream.spool = spool
     SkeletonStream.spool_bytes_written = 0
@@ -296,10 +307,11 @@ local function open_spool(preserve_session)
     SkeletonStream.spool_retry_count = 0
     SkeletonStream.samples_until_spool_retry = 0
     Log.info(string.format(
-        "skeleton sampling enabled interval=%dms limit=%s output=%s",
+        "skeleton sampling enabled transport=%s interval=%dms limit=%s output=%s",
+        is_pipe_transport() and "pipe" or "file",
         Config.skeleton_sample_interval_ms,
         Config.skeleton_sample_limit > 0 and tostring(Config.skeleton_sample_limit) or "continuous",
-        Config.skeleton_spool_path
+        target_path
     ))
     return true
 end
@@ -345,6 +357,10 @@ local function clear_spool_file()
 end
 
 local function mark_rotation_if_needed()
+    if is_pipe_transport() then
+        SkeletonStream.rotation_pending = false
+        return
+    end
     local limit = tonumber(Config.skeleton_spool_max_bytes or 0) or 0
     if limit <= 0 or SkeletonStream.spool == nil then
         SkeletonStream.rotation_pending = false
