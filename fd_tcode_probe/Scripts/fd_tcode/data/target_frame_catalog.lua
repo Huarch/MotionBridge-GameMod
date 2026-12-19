@@ -2,6 +2,9 @@
 -- Vaginal direction uses the rigid M_Gen axes verified from both Demo rigs;
 -- a torso/thigh plane describes the torso, not the entrance direction.
 -- Other uncalibrated planes retain their landmark estimates.
+-- Desktop and VR native rigs both place the distal palm at finger F02,
+-- not the F01 pivots near the wrist. Actual finite finger chains supplement
+-- the palm triangle; mouth contact occupies an explicit inner channel.
 
 local function plane(source, origin, forward, left, right, translation_mode)
     return {
@@ -61,9 +64,32 @@ local function declared(frame, semantic)
     return frame
 end
 
+local function hand_frame(side)
+    -- Verified independently against all three Demo Desktop and VR bodies.
+    -- These are rig facts, never an animation-dependent offset or name guess.
+    local source = side .. "_Hand"
+    local function joint(finger, index)
+        return side .. "_" .. finger .. "_F0" .. index
+    end
+    local right = side == "R"
+    local frame = declared(plane(source, source, joint("Middle", 2),
+        joint(right and "Pinky" or "Index", 2), joint(right and "Index" or "Pinky", 2)),
+        right and "right_hand" or "left_hand")
+    frame.mode = "hand_surface"
+    frame.contactSegments = {}
+    for _, finger in ipairs({"Thumb", "Index", "Middle", "Ring", "Pinky"}) do
+        local count = finger == "Thumb" and 3 or 4
+        for index = 1, count - 1 do
+            frame.contactSegments[#frame.contactSegments + 1] = {joint(finger, index), joint(finger, index + 1)}
+        end
+    end
+    return frame
+end
+
 local function mouth_frame()
     local frame = declared(entrance("M_Jaw", "M_Jaw"), "mouth_origin")
     frame.originMode = "lateral_midpoint"
+    frame.contactInteriorBone = "M_TongueRoot"
     frame.forwardBone = "M_LowerLip_Base"
     frame.leftBone = "L_LipCorner"
     frame.rightBone = "R_LipCorner"
@@ -77,8 +103,8 @@ local function legacy_woman_frames()
     return {
         vaginal_entrance(),
         declared(entrance("M_AnusInside", "M_AnusInside"), "anal_origin"),
-        declared(plane("R_Hand", "R_Hand", "R_Middle_F01", "R_Pinky_F01", "R_Index_F01"), "right_hand"),
-        declared(plane("L_Hand", "L_Hand", "L_Middle_F01", "L_Index_F01", "L_Pinky_F01"), "left_hand"),
+        hand_frame("R"),
+        hand_frame("L"),
         declared(plane("R_Foot", "R_Foot", "R_Toe", "R_ToeE_01", "R_ToeA_01"), "right_foot"),
         declared(plane("L_Foot", "L_Foot", "L_Toe", "L_ToeA_01", "L_ToeE_01"), "left_foot"),
         declared(axis("R_Breast_Nipple", "R_Breast_Nipple", "R_Breast", "L_Breast", "R_Breast"), "right_breast_contact"),
