@@ -66,6 +66,10 @@ check(s.call_count()==0,"Closed gate must not inspect discovery candidates")
 local identity=acquire(s)
 check(identity~=nil and #identity.participant_bindings==3,"All same-rig instances must be admitted independently")
 check(identity.binding_source=="local_experiment_instances" and identity.category=="all_contacts","Identity is instance based")
+s.performer.AnimID=1234;s.performer.AnimName="Anya Ghast Skorpios"
+identity=Binding.sample(s.registry,true)
+check(identity.experiment.AnimID==1234 and identity.experiment.AnimName=="Anya Ghast Skorpios",
+    "Keep exact AnimID/AnimName as diagnostic metadata")
 local with_prop=scene(true,3)
 with_prop.actors[3].ItemCharacter=true;with_prop.actors[3].choices={}
 local prop_identity=acquire(with_prop)

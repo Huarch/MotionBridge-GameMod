@@ -8,102 +8,6 @@ local Safe = require("fd_tcode.core.safe")
 local SkeletonCatalog = require("fd_tcode.core.skeleton_catalog")
 local ExperimentBinding = require("fd_tcode.core.experiment_binding")
 
--- F10 deliberately reloads only the detector to avoid UE4SS's unsafe full-Mod
--- RestartMod path.  The realtime reader is a plain Lua table already held by
--- skeleton_stream, so replace its functions in place during that hot reload.
--- The initial startup does not take this path.
-if tonumber(_G.FD_TCODE_STREAM_GENERATION or 0) > 0
-    and package ~= nil
-    and type(package.loaded) == "table"
-then
-    local function hot_swap_table_module(module_name)
-        local current = package.loaded[module_name]
-        if type(current) == "table" then
-            package.loaded[module_name] = nil
-            local reload_ok, replacement = pcall(require, module_name)
-            if reload_ok and type(replacement) == "table" then
-                for key in pairs(current) do
-                    current[key] = nil
-                end
-                for key, value in pairs(replacement) do
-                    current[key] = value
-                end
-                package.loaded[module_name] = current
-            else
-                package.loaded[module_name] = current
-            end
-        end
-    end
-    hot_swap_table_module("fd_tcode.core.log")
-    -- HAnime identity and skeleton entries are generated/deployed as separate
-    -- data files.  F10 is intentionally the only safe live-reload path in
-    -- UE5.7, so rebuild their dependency chain in place before replacing the
-    -- long-lived probe table.  Every module here exports a plain Lua table;
-    -- preserve table identity so existing stream closures retain valid refs.
-    hot_swap_table_module("fd_tcode.data.ada_hanime_identity_data")
-    hot_swap_table_module("fd_tcode.data.update_2026_08_28_hanime_identity_data")
-    hot_swap_table_module("fd_tcode.data.playtest_ue57_playable_hanime_identity_data")
-    hot_swap_table_module("fd_tcode.data.nonhuman_direct_output_profile_data")
-    hot_swap_table_module("fd_tcode.data.contact_reference_rig_catalog")
-    hot_swap_table_module("fd_tcode.data.nonhuman_component_binding_data")
-    -- Target frames are data rather than detector code. Reload them before
-    -- rebuilding the motion contract so F10 picks up corrected static-rig or
-    -- ADA generated-rig bone names without restarting the game.
-    hot_swap_table_module("fd_tcode.data.target_frame_catalog")
-    hot_swap_table_module("fd_tcode.core.hanime_identity_catalog")
-    hot_swap_table_module("fd_tcode.core.skeleton_catalog")
-    hot_swap_table_module("fd_tcode.core.experiment_binding")
-    -- Registry metadata contains catalog role decisions made during component
-    -- discovery.  Rebuild it after SkeletonCatalog or a newly added Ada body
-    -- would stay cached as role=<none> until the next game restart.
-    hot_swap_table_module("fd_tcode.core.hanime_component_registry")
-    hot_swap_table_module("fd_tcode.core.hanime_identity_resolver")
-    hot_swap_table_module("fd_tcode.core.hanime_motion_contract")
-    hot_swap_table_module("fd_tcode.core.all_contact_contract")
-    hot_swap_table_module("fd_tcode.core.generic_hanime_probe")
-end
-
-local hot_spool_proxy = nil
-
-local function ensure_hot_spool_batching()
-    -- The already-running skeleton_stream cannot replace its local sample_once
-    -- closure through F10. Wrap only that old module's file handle. A normal
-    -- restart loads the native batching implementation above and skips this.
-    local stream = package ~= nil and package.loaded ~= nil
-        and package.loaded["fd_tcode.core.skeleton_stream"]
-        or nil
-    if type(stream) ~= "table"
-        or stream.flush_interval_supported == true
-        or stream.spool == nil
-        or stream.spool == hot_spool_proxy
-    then
-        return
-    end
-    local handle = stream.spool
-    local interval = math.max(1, tonumber(Config.skeleton_spool_flush_interval_frames or 2))
-    local proxy = { flush_count = 0, closed = false }
-    function proxy:write(...)
-        return handle:write(...)
-    end
-    function proxy:flush()
-        self.flush_count = self.flush_count + 1
-        if self.flush_count >= interval then
-            self.flush_count = 0
-            return handle:flush()
-        end
-        return true
-    end
-    function proxy:close()
-        if not self.closed then
-            self.closed = true
-            pcall(function() handle:flush() end)
-            return handle:close()
-        end
-        return true
-    end
-    hot_spool_proxy = proxy
-    stream.spool = proxy
-end
 local HAnimeDetector = {
     candidate_id = nil,
     candidate_frames = 0,
@@ -995,7 +899,6 @@ function HAnimeDetector.sample()
     if HAnimeDetector.local_action_active ~= true then
         return status("inactive", false, {}, "local_player_not_in_h")
     end
-    ensure_hot_spool_batching()
     if Config.all_contact_sampling_enabled == true then
         if HAnimeDetector.component_discovery_pending == true then refresh_requested_components() end
         local identity, reason = ExperimentBinding.sample(ComponentRegistry,HAnimeDetector.transition_review_requested)
