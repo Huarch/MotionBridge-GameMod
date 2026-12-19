@@ -14,6 +14,7 @@ local SkeletonStream = {
     attempt_count = 0,
     timestamp_base_ms = 0,
     spool = nil,
+    spool_bytes_written = 0,
     rotation_pending = false,
     last_hanime_state_key = nil,
     was_hanime_active = false,
@@ -276,7 +277,11 @@ local function write_packet(line)
     local ok, result = pcall(function()
         return SkeletonStream.spool:write(line, "\n")
     end)
-    return ok and result ~= nil
+    if ok and result ~= nil then
+        SkeletonStream.spool_bytes_written = SkeletonStream.spool_bytes_written + #line + 1
+        return true
+    end
+    return false
 end
 
 local function ensure_parent_directory(file_path)
@@ -311,6 +316,7 @@ local function open_spool(preserve_session)
         return false, spool_error
     end
     SkeletonStream.spool = spool
+    SkeletonStream.spool_bytes_written = 0
     if not preserve_session or SkeletonStream.session_id == nil or SkeletonStream.session_id == "" then
         new_session()
     end
@@ -352,14 +358,7 @@ local function mark_rotation_if_needed()
         SkeletonStream.rotation_pending = false
         return
     end
-    local ok, size = pcall(function()
-        return SkeletonStream.spool:seek("end")
-    end)
-    if ok and type(size) == "number" then
-        SkeletonStream.rotation_pending = size >= limit
-    else
-        Log.warn("skeleton spool size check failed; rotation deferred")
-    end
+    SkeletonStream.rotation_pending = SkeletonStream.spool_bytes_written >= limit
 end
 
 local function rotate_pending_spool()
