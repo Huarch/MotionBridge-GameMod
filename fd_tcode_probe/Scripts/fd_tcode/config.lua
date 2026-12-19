@@ -84,7 +84,7 @@ return {
     hand_pair_max_distance_cm = 100,
     skeleton_spool_path = runtime_dir .. "/fd-skeleton.ndjson",
     -- Rotate only after a complete frame has been flushed; 0 disables rotation.
-    skeleton_spool_max_bytes = 8 * 1024 * 1024,
+    skeleton_spool_max_bytes = 256 * 1024 * 1024,
     pose_catalog_path = runtime_dir .. "/fd-visible-poses.tsv",
     precision_capture_enabled = precision_capture_enabled,
     static_formal_profiles_enabled = static_formal_profiles_enabled,
