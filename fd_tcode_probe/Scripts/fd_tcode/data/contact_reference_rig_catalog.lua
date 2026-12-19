@@ -53,7 +53,10 @@ return {
                 ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-flycreature"] = {
-            {["originBone"] = "jj1_M", ["directionBone"] = "jj_joint07", ["tipBone"] = "jj_joint07", ["supportBone"] = "jj1_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "byakhee_main", ["originBone"] = "jj1_M", ["directionBone"] = "jj_joint07", ["tipBone"] = "jj_joint07", ["supportBone"] = "jj1_M",
+                ["chainBones"] = {"jj1_M", "jj_joint03", "jj_joint05", "jj_joint07"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.12,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-ghast"] = {
             {["referenceId"] = "ghast_main", ["originBone"] = "Ghast_jj_joint1", ["directionBone"] = "Ghast_jj_joint16", ["tipBone"] = "Ghast_jj_joint16", ["supportBone"] = "M_Hips",
@@ -62,7 +65,10 @@ return {
                 ["outputAxes"] = {"L0", "L1", "L2", "R1", "R2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-ghoul"] = {
-            {["originBone"] = "JJ_joint", ["directionBone"] = "JJ_join_Skin14", ["tipBone"] = "JJ_join_Skin14", ["supportBone"] = "JJ_joint", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "ghoul_main", ["originBone"] = "JJ_joint", ["directionBone"] = "JJ_join_Skin14", ["tipBone"] = "JJ_join_Skin14", ["supportBone"] = "JJ_joint",
+                ["chainBones"] = {"JJ_joint", "JJ_join_Skin3", "JJ_join_Skin7", "JJ_join_Skin11", "JJ_join_Skin14"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.12,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-greatraceofyith"] = {
             -- Four independently skinned appendages; the waist is body support.
@@ -84,39 +90,75 @@ return {
                 ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-guge"] = {
-            {["originBone"] = "JJ_skin1", ["directionBone"] = "JJ_skin21", ["tipBone"] = "JJ_skin21", ["supportBone"] = "JJ_skin1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "gug_main", ["originBone"] = "JJ_skin1", ["directionBone"] = "JJ_skin21", ["tipBone"] = "JJ_skin21", ["supportBone"] = "JJ_skin1",
+                ["chainBones"] = {"JJ_skin1", "JJ_skin6", "JJ_skin11", "JJ_skin16", "JJ_skin21"},
+                ["radiusMeters"] = 0.06, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-hippocamp_1"] = {
-            {["originBone"] = "JJ_skin1", ["directionBone"] = "JJ_skin28", ["tipBone"] = "JJ_skin28", ["supportBone"] = "JJ_skin1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "hippocamp_main", ["originBone"] = "JJ_skin1", ["directionBone"] = "JJ_skin28", ["tipBone"] = "JJ_skin28", ["supportBone"] = "JJ_skin1",
+                ["chainBones"] = {"JJ_skin1", "JJ_skin8", "JJ_skin15", "JJ_skin22", "JJ_skin28"},
+                ["radiusMeters"] = 0.06, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-hound"] = {
             -- Both Playtest Hound meshes contain these physical endpoints.
             -- Read their live whole-shaft axis, independently of tail/tongue.
-            {["originBone"] = "KnotBnA", ["directionBone"] = "knotBn10", ["tipBone"] = "knotBn10", ["supportBone"] = "Root_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
-            {["originBone"] = "Tail0_M", ["directionBone"] = "Tail8_M", ["tipBone"] = "Tail8_M", ["supportBone"] = "Root_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
-            {["originBone"] = "Tongue1", ["directionBone"] = "Tongue71", ["tipBone"] = "Tongue71", ["supportBone"] = "RootPart1_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "hound_main", ["originBone"] = "KnotBnA", ["directionBone"] = "knotBn10", ["tipBone"] = "knotBn10", ["supportBone"] = "Root_M",
+                ["chainBones"] = {"KnotBnA", "KnotBn3", "knotBn5", "knotBn8", "knotBn10"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.12,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "hound_tail", ["originBone"] = "Tail0_M", ["directionBone"] = "Tail8_M", ["tipBone"] = "Tail8_M", ["supportBone"] = "Root_M",
+                ["chainBones"] = {"Tail0_M", "Tail2_M", "Tail4_M", "Tail6_M", "Tail8_M"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "hound_tongue", ["originBone"] = "Tongue1", ["directionBone"] = "Tongue71", ["tipBone"] = "Tongue71", ["supportBone"] = "RootPart1_M",
+                ["chainBones"] = {"Tongue1", "Tongue18", "Tongue36", "Tongue54", "Tongue71"},
+                ["radiusMeters"] = 0.05, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-lloigor"] = {
-            {["originBone"] = "j01_joint1", ["directionBone"] = "j01_joint21", ["tipBone"] = "j01_joint21", ["supportBone"] = "j01_joint1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
-            {["originBone"] = "j02_joint1", ["directionBone"] = "j02_joint21", ["tipBone"] = "j02_joint21", ["supportBone"] = "j02_joint1", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "lloigor_1", ["originBone"] = "j01_joint1", ["directionBone"] = "j01_joint21", ["tipBone"] = "j01_joint21", ["supportBone"] = "j01_joint1",
+                ["chainBones"] = {"j01_joint1", "j01_joint6", "j01_joint11", "j01_joint16", "j01_joint21"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "lloigor_2", ["originBone"] = "j02_joint1", ["directionBone"] = "j02_joint21", ["tipBone"] = "j02_joint21", ["supportBone"] = "j02_joint1",
+                ["chainBones"] = {"j02_joint1", "j02_joint6", "j02_joint11", "j02_joint16", "j02_joint21"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-migo_2"] = {
-            {["originBone"] = "tail_C0_0_jnt", ["directionBone"] = "tail_C0_44_jnt", ["tipBone"] = "tail_C0_44_jnt", ["supportBone"] = "spine_C0_4_jnt", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "migo_tail", ["originBone"] = "tail_C0_0_jnt", ["directionBone"] = "tail_C0_44_jnt", ["tipBone"] = "tail_C0_44_jnt", ["supportBone"] = "spine_C0_4_jnt",
+                ["chainBones"] = {"tail_C0_0_jnt", "tail_C0_11_jnt", "tail_C0_22_jnt", "tail_C0_33_jnt", "tail_C0_44_jnt"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-revenantofsaaitii_1"] = {
-            {["originBone"] = "penis_root", ["directionBone"] = "penis_joint36", ["tipBone"] = "penis_joint36", ["supportBone"] = "penis_root", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "saaitii_main", ["originBone"] = "penis_root", ["directionBone"] = "penis_joint36", ["tipBone"] = "penis_joint36", ["supportBone"] = "penis_root",
+                ["chainBones"] = {"penis_root", "penis_joint9", "penis_joint18", "penis_joint27", "penis_joint36"},
+                ["radiusMeters"] = 0.06, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-shaggai"] = {
-            {["originBone"] = "Tail1_M", ["directionBone"] = "joint4", ["tipBone"] = "joint4", ["supportBone"] = "Reoot_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "shaggai_tail", ["originBone"] = "Tail1_M", ["directionBone"] = "joint4", ["tipBone"] = "joint4", ["supportBone"] = "Reoot_M",
+                ["chainBones"] = {"Tail1_M", "Tail2_M", "Tail3_M", "joint4"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.12,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-shantak"] = {
-            {["originBone"] = "JJ2splineIkBnA", ["directionBone"] = "JJ2splineIkBn20", ["tipBone"] = "JJ2splineIkBn20", ["supportBone"] = "JJ2splineIkBnA", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "shantak_main", ["originBone"] = "JJ2splineIkBnA", ["directionBone"] = "JJ2splineIkBn20", ["tipBone"] = "JJ2splineIkBn20", ["supportBone"] = "JJ2splineIkBnA",
+                ["chainBones"] = {"JJ2splineIkBnA", "JJ2splineIkBn5", "JJ2splineIkBn10", "JJ2splineIkBn15", "JJ2splineIkBn20"},
+                ["radiusMeters"] = 0.06, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-skorpios"] = {
             -- The tail bends: its first short joint points about 90 degrees
             -- away from the live base-to-tip chord in the recorded experiment.
-            -- Use the sampled endpoint for both the direction and the span.
-            {["originBone"] = "Tail001_M", ["directionBone"] = "tail14", ["tipBone"] = "tail14", ["supportBone"] = "Tail001_M", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            -- Sample 5 verified centerline nodes along the full curved tail.
+            {["referenceId"] = "skorpios_tail", ["originBone"] = "Tail001_M", ["directionBone"] = "tail14", ["tipBone"] = "tail14", ["supportBone"] = "Tail001_M",
+                ["chainBones"] = {"Tail001_M", "Tail003_M", "Tail004splineIkBnABn5", "tail10", "tail14"},
+                ["radiusMeters"] = 0.06, ["lateralSpanMeters"] = 0.14,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-sylph"] = {
             -- Native Mesh_Sylph LOD0: the distal drill vertex is rigidly
@@ -128,13 +170,19 @@ return {
                 tipOffsetMeters={0.185586348, 0.000253948, 0.000000276}},
         },
         ["nonhuman-playtest-ue5-tchotcho"] = {
-            {["originBone"] = "JJ_skin1splineIkBnA", ["directionBone"] = "JJ_skin1splineIkBn20", ["tipBone"] = "JJ_skin1splineIkBn20", ["supportBone"] = "JJ_skin1splineIkBnA", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            {["referenceId"] = "tchotcho_main", ["originBone"] = "JJ_skin1splineIkBnA", ["directionBone"] = "JJ_skin1splineIkBn20", ["tipBone"] = "JJ_skin1splineIkBn20", ["supportBone"] = "JJ_skin1splineIkBnA",
+                ["chainBones"] = {"JJ_skin1splineIkBnA", "JJ_skin1splineIkBn5", "JJ_skin1splineIkBn10", "JJ_skin1splineIkBn15", "JJ_skin1splineIkBn20"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.12,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
         ["nonhuman-playtest-ue5-yeyan"] = {
             -- The genital cap is skinned to tail_C0_0..5; the primary mesh
             -- skins its terminal shaft to JJ_size1..6. Wing motion is not
-            -- this appendage. Use matching whole-axis direction and span.
-            {["originBone"] = "tail_C0_0_Jnt", ["directionBone"] = "JJ_size6", ["tipBone"] = "JJ_size6", ["supportBone"] = "spine_C0_pelvis_Jnt", ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
+            -- this appendage. Sample 5 verified nodes along the full shaft.
+            {["referenceId"] = "nightgaunt_main", ["originBone"] = "tail_C0_0_Jnt", ["directionBone"] = "JJ_size6", ["tipBone"] = "JJ_size6", ["supportBone"] = "spine_C0_pelvis_Jnt",
+                ["chainBones"] = {"tail_C0_0_Jnt", "tail_C0_3_Jnt", "JJ_size1", "JJ_size3", "JJ_size6"},
+                ["radiusMeters"] = 0.055, ["lateralSpanMeters"] = 0.12,
+                ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "activity_window"},
         },
     },
 }
