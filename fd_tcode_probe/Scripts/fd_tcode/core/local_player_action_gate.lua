@@ -104,16 +104,16 @@ function Gate.world_changed()
     Gate.try_register()
 end
 
-function Gate.start(listener)
+function Gate.start(listener, initial_active)
     if type(listener) == "function" then
         Gate.listener = listener
     end
-    Gate.active = false
+    Gate.active = initial_active == true
     notify_listener()
     Gate.try_register()
     if not Gate.started then
         Gate.started = true
-        Log.info("Local action gate armed; default=inactive")
+        Log.info("Local action gate armed; state preserved across hot reload")
     end
 end
 

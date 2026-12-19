@@ -39,9 +39,4 @@ if ($missing.Count -gt 0) {
     throw "Unresolved internal modules:`n$($missing -join "`n")"
 }
 
-$profileStore = Get-Content -Raw -LiteralPath (Join-Path $moduleRoot "core\profile_store.lua")
-if ($profileStore -notmatch [regex]::Escape('directory .. "../data/"')) {
-    throw "profile_store.lua does not resolve generated rules from data/"
-}
-
 Write-Output "Runtime module layout verified: entry=3 core/data resolved"

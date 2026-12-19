@@ -35,6 +35,6 @@ All Unreal object access stays on the game thread. World/character lifecycle sig
 
 ## Hot reload
 
-`F10` reloads only the synchronous HAnime event probe/detector modules inside the existing Lua state. UE4SS callbacks are not registered again. The UE 5.7 development probe never retains callback UObjects for a later EngineTick. The separate `fd_tcode_reloader`/`RestartMod` path remains disabled because restarting the complete Mod can invalidate delayed UObject wrappers. `F6` only reports that unsafe UE 5.7 reflection diagnostics are disabled; MotionBridge chooses the active participant from the live skeleton stream.
+`F10` hot-reloads the main runtime in place: configuration, generated data, skeleton/contact contracts, detector, stream, action gate and runtime shell. The stream is stopped and rebuilt while already-registered UE4SS hooks stay stable, and action-gate state is preserved. Edits to `main.lua`, `app.lua`, the hot-reload coordinator itself or native UE4SS setup still require a Mod restart. The separate `fd_tcode_reloader`/`RestartMod` path remains disabled for UE 5.7 because replacing the complete Lua state can invalidate delayed UObject wrappers. `F6` only reports that unsafe UE 5.7 reflection diagnostics are disabled; MotionBridge chooses the active participant from the live skeleton stream.
 
 Generated profile files are committed with the Mod so players do not need unpacked assets, Python tools, or analysis datasets.

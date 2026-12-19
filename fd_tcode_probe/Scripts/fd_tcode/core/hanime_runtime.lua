@@ -1,18 +1,16 @@
 -- Stable runtime shell for hot-reloadable HAnime state detection.
 --
 -- A verified local-player action callback opens and closes the outer gate.
--- While open, exact TableHAnim identity remains authoritative for the action
--- and participant bindings. Once verified, the 50 Hz skeleton stream stays
--- locked to those live components without rescanning AnimBP/Montage/HManager
--- state. Lifecycle and F10 request only a bounded transition review.
+-- All-contact mode binds the current local performer's live actor list and
+-- validates that scope before/after sampling. The legacy mode retains exact
+-- TableHAnim acquisition. Neither route scans AnimBP/Montage/HManager state
+-- on every bone sample. Lifecycle and F10 request a bounded component review.
 
 local Log = require("fd_tcode.core.log")
 local SkeletonStream = require("fd_tcode.core.skeleton_stream")
 
-local DETECTOR_MODULE = "fd_tcode.core.hanime_detector"
-
 local Runtime = {
-    detector = require(DETECTOR_MODULE),
+    detector = require("fd_tcode.core.hanime_detector"),
     running = false,
     local_action_active = false,
 }
@@ -63,28 +61,6 @@ local CHARACTER_ANIM_CLASSES = {
     CharacterYanshi = { "AMBP_Yanshi_C" },
 }
 
-local function traceback(message)
-    if debug ~= nil and type(debug.traceback) == "function" then
-        return debug.traceback(tostring(message), 2)
-    end
-    return tostring(message)
-end
-
-local function reload_module(module_name)
-    if package == nil or type(package.loaded) ~= "table" then
-        return nil, "package.loaded is unavailable"
-    end
-    local previous = package.loaded[module_name]
-    package.loaded[module_name] = nil
-    local ok, candidate = xpcall(function()
-        return require(module_name)
-    end, traceback)
-    if not ok or type(candidate) ~= "table" then
-        package.loaded[module_name] = previous
-        return nil, tostring(candidate)
-    end
-    return candidate, nil
-end
 
 local function unwrap_actor(remote)
     if remote == nil then
@@ -215,54 +191,34 @@ function Runtime.queue_component(component)
     Runtime.detector.queue_component(component)
 end
 
-function Runtime.reload_detector()
+function Runtime.stop(options)
+    options = type(options) == "table" and options or {}
     if SkeletonStream.is_running() then
         SkeletonStream.stop({
-            reason = "detector-hot-reload",
+            reason = options.reason or "main-hot-reload",
             preserve_detector_cache = true,
         })
     end
-
-    local previous_detector_module = package ~= nil and package.loaded ~= nil
-        and package.loaded[DETECTOR_MODULE]
-        or Runtime.detector
-    local detector, detector_error = reload_module(DETECTOR_MODULE)
-    if detector == nil
-        or type(detector.sample) ~= "function"
-        or type(detector.queue_component) ~= "function"
-        or type(detector.queue_actor_components) ~= "function"
-        or type(detector.request_component_discovery) ~= "function"
-        or type(detector.set_local_action_active) ~= "function"
-        or type(detector.clear_cache) ~= "function"
-    then
-        if package ~= nil and type(package.loaded) == "table" then
-            package.loaded[DETECTOR_MODULE] = previous_detector_module
-        end
-        SkeletonStream.set_detector(Runtime.detector)
-        SkeletonStream.start({ preserve_detector_cache = true })
-        Log.error("HAnime detector hot reload failed: " .. tostring(detector_error or "invalid module API"))
-        return false
-    end
-
-    Runtime.detector = detector
-    Runtime.detector.set_local_action_active(Runtime.local_action_active)
-    Runtime.detector.request_component_discovery()
-    SkeletonStream.set_detector(detector)
-    SkeletonStream.start({ preserve_detector_cache = true })
-    Log.info("HAnime state detector hot reload complete; 4 Hz watcher restarted")
-    return true
+    Runtime.running = false
+    Log.info("HAnime runtime paused for main Lua hot reload")
 end
 
-function Runtime.start()
+function Runtime.start(options)
+    options = type(options) == "table" and options or {}
     if Runtime.running then
-        return
+        return true
     end
     Runtime.running = true
     SkeletonStream.set_detector(Runtime.detector)
-    SkeletonStream.start()
+    SkeletonStream.start({
+        preserve_detector_cache = options.preserve_detector_cache == true,
+    })
     register_component_discovery_signal()
-    RegisterKeyBind(Key.F10, Runtime.reload_detector)
+    if options.discover_now == true then
+        Runtime.detector.request_component_discovery()
+    end
     Log.info("HAnime transition gate armed; active bindings are event-reviewed, not periodically rescanned")
+    return true
 end
 
 return Runtime
