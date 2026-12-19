@@ -281,6 +281,45 @@ local function mesh_identity(component)
     return nil
 end
 
+local PARTICIPANT_DISPLAY_NAMES = {
+    ["alet-humanoid"] = "Alet",
+    ["ada-humanoid"] = "ADA",
+    ["male-b-humanoid"] = "Male",
+    ["erika-humanoid"] = "Erika",
+    ["galatea-humanoid"] = "Galatea",
+    ["talon-humanoid"] = "Talon",
+    ["celia-humanoid"] = "Celia",
+    ["elizabeth-humanoid"] = "Elizabeth",
+    ["anya-humanoid"] = "Anya",
+    ["juzi-humanoid"] = "Juzi",
+    ["yanshi-humanoid"] = "Yanshi",
+    ["nonhuman-playtest-ue5-deepone"] = "DeepOne",
+    ["nonhuman-playtest-ue5-elderthing"] = "ElderThing",
+    ["nonhuman-playtest-ue5-flycreature"] = "Byakhee",
+    ["nonhuman-playtest-ue5-ghast"] = "Ghast",
+    ["nonhuman-playtest-ue5-ghoul"] = "Ghoul",
+    ["nonhuman-playtest-ue5-greatraceofyith"] = "Tentacle",
+    ["nonhuman-playtest-ue5-guge"] = "Gug",
+    ["nonhuman-playtest-ue5-hippocamp_1"] = "Hippocamp",
+    ["nonhuman-playtest-ue5-hound"] = "Hound",
+    ["nonhuman-playtest-ue5-lloigor"] = "Lloigor",
+    ["nonhuman-playtest-ue5-migo_2"] = "MiGo",
+    ["nonhuman-playtest-ue5-revenantofsaaitii_1"] = "Saaitii",
+    ["nonhuman-playtest-ue5-shaggai"] = "Drone",
+    ["nonhuman-playtest-ue5-shantak"] = "Shantak",
+    ["nonhuman-playtest-ue5-skorpios"] = "Skorpios",
+    ["nonhuman-playtest-ue5-sylph"] = "Sylph",
+    ["nonhuman-playtest-ue5-tchotcho"] = "TchoTcho",
+    ["nonhuman-playtest-ue5-yeyan"] = "Nightgaunt",
+}
+
+local function participant_display_tag(entry)
+    local id = type(entry) == "table" and tostring(entry.id or "") or ""
+    if PARTICIPANT_DISPLAY_NAMES[id] then return PARTICIPANT_DISPLAY_NAMES[id] end
+    if id ~= "" then return id end
+    return "Unknown"
+end
+
 local function scene_item(actor)
     -- The game's experiment list includes animated props. Its native item
     -- flag separates those from contact actors without names or proximity.
@@ -407,7 +446,7 @@ function Binding.sample(registry, refresh)
             if chosen == nil then return nil, "scene_primary_component_ambiguous_or_missing" end
             local binding = {actor=actor, component=chosen.component, component_name=Safe.object_name(chosen.component),
                 catalog_entry=chosen.entry, catalog_role=chosen.role,
-                component_evidence={method="local-scene-primary-component"}, participant_tag=chosen.entry.id,
+                component_evidence={method="local-scene-primary-component"}, participant_tag=participant_display_tag(chosen.entry),
                 participant_slot="actor:" .. tostring(index), participant_priority=index-1,
                 mesh_identity=mesh_identity(chosen.component)}
             binding.primary_source=chosen.primary_source

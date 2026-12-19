@@ -45,10 +45,12 @@ return {
                 ["outputAxes"] = {"L0", "L1", "L2", "R1", "R2"}, ["normalization"] = "reference_length"},
         },
         ["nonhuman-playtest-ue5-elderthing"] = {
-            -- Native skin weights place this shaft above Head_M. Petals1
-            -- belongs to the lower body and is not the contact appendage.
+            -- Native Mesh_ElderThing ref skeleton: Tentacle1..Tentacle40 form
+            -- the 225 cm main shaft (144..369 cm) terminating at TentacleB37
+            -- (374.4 cm). TentacleB1..B36 are four 9-joint radial crown petals
+            -- around the tip and must not be used as shaft centerline nodes.
             {["referenceId"] = "elderthing_tentacle", ["originBone"] = "Tentacle1", ["directionBone"] = "TentacleB37", ["tipBone"] = "TentacleB37", ["supportBone"] = "Head_M",
-                ["chainBones"] = {"Tentacle1", "TentacleB9", "TentacleB18", "TentacleB28", "TentacleB37"},
+                ["chainBones"] = {"Tentacle1", "Tentacle10", "Tentacle20", "Tentacle30", "Tentacle35", "Tentacle40", "TentacleB37"},
                 ["radiusMeters"] = 0.06, ["axialSpanMeters"] = 0.18, ["lateralSpanMeters"] = 0.14,
                 ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "reference_length"},
         },
@@ -141,7 +143,7 @@ return {
         },
         ["nonhuman-playtest-ue5-shaggai"] = {
             {["referenceId"] = "shaggai_tail", ["originBone"] = "Tail1_M", ["directionBone"] = "joint4", ["tipBone"] = "joint4", ["supportBone"] = "Reoot_M",
-                ["chainBones"] = {"Tail1_M", "Tail2_M", "Tail3_M", "joint4"},
+                ["chainBones"] = {"Tail1_M", "Tail3_M", "Tail0Part2_M", "Tail21_M", "Tail41Part2_M", "Tail61_M", "joint4"},
                 ["radiusMeters"] = 0.055, ["axialSpanMeters"] = 0.18, ["lateralSpanMeters"] = 0.12,
                 ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "reference_length"},
         },
@@ -168,6 +170,14 @@ return {
                 radiusMeters=0.05, axialSpanMeters=0.18, lateralSpanMeters=0.10,
                 outputAxes={"L0"}, normalization="reference_length",
                 tipOffsetMeters={0.185586348, 0.000253948, 0.000000276}},
+            -- Native Mesh_Sylph LOD0: massage scenes scale Drill3 to 0 and
+            -- drive Vibrator2 -> Vibrator2_0 instead. The distal vibrator
+            -- vertex is rigidly weighted to Vibrator2_0, 15.894327 cm beyond
+            -- that joint.
+            {referenceId="sylph_vibrator", originBone="Vibrator2", directionBone="Vibrator2_0", tipBone="Vibrator2_0", supportBone="Vibrator2",
+                radiusMeters=0.05, axialSpanMeters=0.18, lateralSpanMeters=0.10,
+                outputAxes={"L0"}, normalization="reference_length",
+                tipOffsetMeters={0.158943270, -0.000328970, -0.000035990}},
         },
         ["nonhuman-playtest-ue5-tchotcho"] = {
             {["referenceId"] = "tchotcho_main", ["originBone"] = "JJ_skin1splineIkBnA", ["directionBone"] = "JJ_skin1splineIkBn20", ["tipBone"] = "JJ_skin1splineIkBn20", ["supportBone"] = "JJ_skin1splineIkBnA",
@@ -176,11 +186,12 @@ return {
                 ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "reference_length"},
         },
         ["nonhuman-playtest-ue5-yeyan"] = {
-            -- The genital cap is skinned to tail_C0_0..5; the primary mesh
-            -- skins its terminal shaft to JJ_size1..6. Wing motion is not
-            -- this appendage. Sample 5 verified nodes along the full shaft.
+            -- The tail runs tail_C0_0_Jnt..tail_C0_37_Jnt (0..145 cm) and the
+            -- terminal shaft continues through JJ_size1..6 (149..168 cm). Wing
+            -- motion is not this appendage. Sample 8 ordered nodes along the
+            -- full tail-to-tip centerline with finer spacing near the tip.
             {["referenceId"] = "nightgaunt_main", ["originBone"] = "tail_C0_0_Jnt", ["directionBone"] = "JJ_size6", ["tipBone"] = "JJ_size6", ["supportBone"] = "spine_C0_pelvis_Jnt",
-                ["chainBones"] = {"tail_C0_0_Jnt", "tail_C0_3_Jnt", "JJ_size1", "JJ_size3", "JJ_size6"},
+                ["chainBones"] = {"tail_C0_0_Jnt", "tail_C0_10_Jnt", "tail_C0_20_Jnt", "tail_C0_30_Jnt", "tail_C0_35_Jnt", "JJ_size1", "JJ_size3", "JJ_size6"},
                 ["radiusMeters"] = 0.055, ["axialSpanMeters"] = 0.18, ["lateralSpanMeters"] = 0.12,
                 ["outputAxes"] = {"L0", "L1", "L2"}, ["normalization"] = "reference_length"},
         },
