@@ -145,30 +145,21 @@ $probeRuntimeFiles = @(
     "Scripts/fd_tcode/core/generic_hanime_probe.lua",
     "Scripts/fd_tcode/core/hanime_component_registry.lua",
     "Scripts/fd_tcode/core/hanime_detector.lua",
-    "Scripts/fd_tcode/core/hanime_hsystem_state.lua",
-    "Scripts/fd_tcode/core/hanime_identity_catalog.lua",
-    "Scripts/fd_tcode/core/hanime_identity_resolver.lua",
-    "Scripts/fd_tcode/core/hanime_manager_event_probe.lua",
     "Scripts/fd_tcode/core/hanime_motion_contract.lua",
     "Scripts/fd_tcode/core/hanime_runtime.lua",
     "Scripts/fd_tcode/core/hot_reload.lua",
-    "Scripts/fd_tcode/core/hscene.lua",
     "Scripts/fd_tcode/core/local_player_action_gate.lua",
     "Scripts/fd_tcode/core/log.lua",
     "Scripts/fd_tcode/core/safe.lua",
     "Scripts/fd_tcode/core/sample_clock.lua",
     "Scripts/fd_tcode/core/skeleton_catalog.lua",
     "Scripts/fd_tcode/core/skeleton_stream.lua",
-    "Scripts/fd_tcode/data/ada_hanime_identity_data.lua",
     "Scripts/fd_tcode/data/body_plane_catalog.lua",
     "Scripts/fd_tcode/data/contact_reference_rig_catalog.lua",
     "Scripts/fd_tcode/data/driven_pose_catalog.lua",
-    "Scripts/fd_tcode/data/hanime_identity_data.lua",
     "Scripts/fd_tcode/data/nonhuman_component_binding_data.lua",
     "Scripts/fd_tcode/data/playtest_anim_blueprint_class_data.lua",
-    "Scripts/fd_tcode/data/playtest_ue57_playable_hanime_identity_data.lua",
-    "Scripts/fd_tcode/data/target_frame_catalog.lua",
-    "Scripts/fd_tcode/data/update_2026_08_28_hanime_identity_data.lua"
+    "Scripts/fd_tcode/data/target_frame_catalog.lua"
 )
 foreach ($relativePath in $probeRuntimeFiles) {
     $source = Join-Path $workspace "fd_tcode_probe/$relativePath"
@@ -180,7 +171,7 @@ foreach ($relativePath in $probeRuntimeFiles) {
     Copy-Item -LiteralPath $source -Destination $destination
 }
 
-$optionalReleaseModules = @("fd_tcode.core.precision_capture")
+$optionalReleaseModules = @()
 $missingReleaseModules = @()
 $releaseRequirePattern = 'require\(\s*["''](fd_tcode\.[^"'']+)["'']\s*\)'
 foreach ($source in Get-ChildItem -LiteralPath (Join-Path $probeDir "Scripts") -Recurse -File -Filter "*.lua") {

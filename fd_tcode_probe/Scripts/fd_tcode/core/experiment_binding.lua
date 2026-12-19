@@ -3,8 +3,6 @@
 -- use native offsets, PlayerId, visibility or distance to establish ownership.
 local Safe = require("fd_tcode.core.safe")
 local Catalog = require("fd_tcode.core.skeleton_catalog")
-local resolver_ok, IdentityResolver = pcall(require, "fd_tcode.core.hanime_identity_resolver")
-if not resolver_ok or type(IdentityResolver) ~= "table" then IdentityResolver = nil end
 
 local Binding = {}
 local local_active = false
@@ -37,33 +35,26 @@ local function experiment_metadata(performer)
     return result
 end
 
+local function montage_asset_leaf(full_name)
+    local text = tostring(full_name or "")
+    local leaf = string.match(text, "%.([^%.%s]+)$") or string.match(text, "/([^/%s]+)$") or text
+    return leaf ~= "" and leaf or nil
+end
+
 local function resolve_experiment_label(participant_bindings, metadata)
     if type(metadata) == "table" and type(metadata.AnimName) == "string" and metadata.AnimName ~= "" then
         return metadata.AnimName
     end
-    local fallback_asset = nil
-    if IdentityResolver ~= nil then
-        for _, binding in ipairs(participant_bindings or {}) do
-            local ok, anim = pcall(function() return binding.component:GetAnimInstance() end)
-            if ok and Safe.is_object(anim) then
-                local m_ok, montage = pcall(function() return anim:GetCurrentActiveMontage() end)
-                if m_ok and Safe.is_object(montage) then
-                    local full_name = Safe.object_name(montage)
-                    if type(full_name) == "string" and full_name ~= "" then
-                        local asset = IdentityResolver.montage_asset_name(full_name)
-                        local matched = asset and IdentityResolver.montage_identity(asset) or nil
-                        if type(matched) == "table" and type(matched.hanime_id) == "string" and matched.hanime_id ~= "" then
-                            return matched.hanime_id
-                        end
-                        if fallback_asset == nil and type(asset) == "string" and asset ~= "" then
-                            fallback_asset = asset
-                        end
-                    end
-                end
+    for _, binding in ipairs(participant_bindings or {}) do
+        local ok, anim = pcall(function() return binding.component:GetAnimInstance() end)
+        if ok and Safe.is_object(anim) then
+            local m_ok, montage = pcall(function() return anim:GetCurrentActiveMontage() end)
+            if m_ok and Safe.is_object(montage) then
+                local asset = montage_asset_leaf(Safe.object_name(montage))
+                if asset ~= nil then return asset end
             end
         end
     end
-    if fallback_asset ~= nil then return fallback_asset end
     if type(metadata) == "table" and metadata.AnimID ~= nil then
         local id_text = tostring(metadata.AnimID)
         if id_text ~= "" then return "AnimID_" .. id_text end
