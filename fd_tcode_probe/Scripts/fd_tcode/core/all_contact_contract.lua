@@ -7,6 +7,7 @@ end
 local Surfaces = optional("target_frame_catalog")
 local Rigs = require("fd_tcode.data.contact_reference_rig_catalog")
 local Planes = optional("body_plane_catalog")
+local DrivenPoses = optional("driven_pose_catalog")
 local Contract = {}
 local cache = {}
 
@@ -27,6 +28,10 @@ function Contract.resolve(entry)
             for _, field in ipairs({"sourceBone", "originBone", "forwardBone", "leftBone", "rightBone",
                 "orientationOriginBone", "orientationBone", "secondaryOriginBone", "orientationLeftBone", "orientationRightBone", "contactInteriorBone"}) do
                 bone(frame[field])
+            end
+            for _, segment in ipairs(frame.contactSegments or {}) do
+                bone(segment[1])
+                bone(segment[2])
             end
         end
     end
@@ -54,9 +59,16 @@ function Contract.resolve(entry)
             referenceTipBone = candidate.tipBone, referenceSupportBone = plane and plane.centerBone or candidate.supportBone,
             referencePlane = plane, l0Normalization = normalization or "reference_length",
             outputAxes = axes or {"L0", "L1", "L2"}, axisFallback = candidate.axisFallback,
+            referenceTipOffsetMeters = candidate.tipOffsetMeters,
+            referenceChainBones = candidate.chainBones,
+            referenceId = candidate.referenceId,
+            referenceRadiusMeters = candidate.radiusMeters,
+            referenceAxialSpanMeters = candidate.axialSpanMeters,
+            referenceLateralSpanMeters = candidate.lateralSpanMeters,
         }
         references[#references + 1] = frame
         for _, field in ipairs({"referenceOriginBone", "referenceDirectionBone", "referenceTipBone", "referenceSupportBone"}) do bone(frame[field]) end
+        for _, chain_bone in ipairs(candidate.chainBones or {}) do bone(chain_bone) end
         if plane then
             for _, field in ipairs({"centerBone", "forwardBone", "leftBone", "rightBone"}) do bone(plane[field]) end
         end
@@ -70,11 +82,13 @@ function Contract.resolve(entry)
     end
     if entry.nonhuman_direct ~= true and entry.motion_role == "male" then
         local f = entry.functional or {}
-        -- The short proximal segment bends independently during setup/main
-        -- transitions. The measured reference spans the whole declared shaft;
-        -- its direction and length must describe the same finite segment.
-        reference({originBone=f.primary_origin, directionBone=f.extended_tip,
-            tipBone=f.extended_tip, supportBone=f.support}, {"L0","L1","L2","R0","R1","R2"})
+        local male_chain = nil
+        if f.primary_origin == "Penis01" and f.extended_tip == "Penis09" then
+            male_chain = {"Penis01", "Penis03", "Penis05", "Penis07", "Penis09"}
+        end
+        reference({referenceId="humanoid_male_main", originBone=f.primary_origin, directionBone=f.extended_tip,
+            tipBone=f.extended_tip, supportBone=f.support, chainBones=male_chain},
+            {"L0","L1","L2","R0","R1","R2"})
         local frame = references[1]
         if frame then
             frame.referencePlane = {mode="humanoid_pelvis",centerBone="M_Hips",forwardBone="M_Spine1",leftBone="L_Thigh",rightBone="R_Thigh"}
@@ -85,11 +99,16 @@ function Contract.resolve(entry)
         return (a.referenceOriginBone .. "|" .. a.referenceTipBone) < (b.referenceOriginBone .. "|" .. b.referenceTipBone)
     end)
     if #targets == 0 and #references == 0 then return nil, "rig has no declared contact geometry" end
+    local driven_pose = DrivenPoses.edition == edition and (DrivenPoses.poses or {})[entry.id] or nil
+    if driven_pose then
+        bone(driven_pose.rootBone)
+        bone(driven_pose.targetBone)
+    end
     local contacts = {}
     for _, frame in ipairs(targets) do contacts[#contacts + 1] = frame.sourceBone end
     local result = {kind="all_contacts", source="rig-all-contacts-v1", role=entry.motion_role or entry.role,
         bone_names=names, preferred_bone_names=contacts, target_frames=targets,
-        reference_frames=references, source_bones={}, all_contacts=true}
+        reference_frames=references, driven_pose=driven_pose, source_bones={}, all_contacts=true}
     cache[key] = result
     return result
 end

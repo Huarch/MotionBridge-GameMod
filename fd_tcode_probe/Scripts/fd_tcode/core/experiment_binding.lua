@@ -217,6 +217,33 @@ function Binding.validate(identity)
     return true
 end
 
+local PARTICIPANT_DISPLAY_NAMES = {
+    ["alet-humanoid"] = "Alet",
+    ["male-b-humanoid"] = "Male",
+    ["erika-humanoid"] = "Erika",
+    ["galatea-humanoid"] = "Galatea",
+    ["anya-humanoid"] = "Anya",
+    ["juzi-humanoid"] = "Juzi",
+    ["yanshi-humanoid"] = "Yanshi",
+    ["nonhuman-demo-ue4.25-byakhee"] = "Byakhee",
+    ["nonhuman-demo-ue4.25-deepone"] = "DeepOne",
+    ["nonhuman-demo-ue4.25-elderthingsupplemental"] = "ElderThing",
+    ["nonhuman-demo-ue4.25-ghast"] = "Ghast",
+    ["nonhuman-demo-ue4.25-hound"] = "Hound",
+    ["nonhuman-demo-ue4.25-lloigor"] = "Lloigor",
+    ["nonhuman-demo-ue4.25-shaggaisupplemental"] = "Drone",
+    ["nonhuman-demo-ue4.25-skorpiossupplemental"] = "Skorpios",
+    ["nonhuman-demo-ue4.25-sylph"] = "Sylph",
+    ["nonhuman-demo-ue4.25-tentacle"] = "Tentacle",
+}
+
+local function participant_display_tag(entry)
+    local id = type(entry) == "table" and tostring(entry.id or "") or ""
+    if PARTICIPANT_DISPLAY_NAMES[id] then return PARTICIPANT_DISPLAY_NAMES[id] end
+    if id ~= "" then return id end
+    return "Unknown"
+end
+
 function Binding.sample(registry)
     local scope, reason
     if known_controller ~= nil then scope, reason = local_scope(known_controller) end
@@ -265,7 +292,7 @@ function Binding.sample(registry)
                     if entry and Catalog.is_primary_component(component, entry) then
                         if chosen then return nil, "scene_primary_component_ambiguous", "waiting" end
                         chosen = {actor=item.actor, component=component, component_name=Safe.object_name(component), catalog_entry=entry,
-                            catalog_role=role, component_evidence=evidence, participant_tag=entry.id, source_slot=item.slot,
+                            catalog_role=role, component_evidence=evidence, participant_tag=participant_display_tag(entry), source_slot=item.slot,
                             participant_slot="actor:"..tostring(item.slot), participant_priority=index-1, mesh_identity=mesh_identity(component)}
                     end
                 end

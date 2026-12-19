@@ -74,6 +74,13 @@ local function target_frames_json(frames)
             json_escape(frame.secondaryOriginBone), json_escape(frame.originMode),
             json_escape(frame.orientationLeftBone), json_escape(frame.orientationRightBone), json_escape(frame.contactInteriorBone)
         )
+        if frame.mode == "hand_surface" and type(frame.contactSegments) == "table" then
+            local segments = {}
+            for _, segment in ipairs(frame.contactSegments) do
+                segments[#segments + 1] = string_array_json(segment)
+            end
+            encoded = string.sub(encoded, 1, -2) .. ',"contactSegments":[' .. table.concat(segments, ",") .. ']}'
+        end
         if type(frame.originOffsetMeters) == "table" then
             local offset = frame.originOffsetMeters
             encoded = string.sub(encoded, 1, -2) .. string.format(',"originOffsetMeters":[%.6f,%.6f,%.6f]}', offset[1], offset[2], offset[3])
@@ -107,7 +114,7 @@ local function direct_geometry_json(geometry)
             json_escape(fallback.evidence)
         )
     end
-    return string.format(
+    local encoded = string.format(
         '{"source":"%s","deviceOutput":"%s","referenceOriginBone":"%s","referenceDirectionBone":"%s","referenceTipBone":"%s","referenceSupportBone":"%s","referencePlane":{"mode":"%s","centerBone":"%s","forwardBone":"%s","leftBone":"%s","rightBone":"%s"},"l0Normalization":"%s","l0MinMeters":%.6f,"l0MaxMeters":%.6f,"l0Inverted":%s,"targetSemantic":"%s","targetBasis":{"up":"%s","right":"%s"},"outputAxes":%s,"axisFallback":%s}',
         json_escape(geometry.source),
         json_escape(geometry.deviceOutput),
@@ -130,6 +137,26 @@ local function direct_geometry_json(geometry)
         string_array_json(geometry.outputAxes),
         fallback_json
     )
+    for _, field in ipairs({"referenceTipOffsetMeters", "referenceTipPositionMeters"}) do
+        local value = geometry[field]
+        if value then
+            encoded = string.sub(encoded, 1, -2) .. string.format(',"%s":[%.9f,%.9f,%.9f]}',
+                field, value[1], value[2], value[3])
+        end
+    end
+    if type(geometry.referenceId) == "string" and geometry.referenceId ~= "" then
+        encoded = string.sub(encoded, 1, -2) .. string.format(',"referenceId":"%s"}', json_escape(geometry.referenceId))
+    end
+    if type(geometry.referenceChainBones) == "table" and #geometry.referenceChainBones >= 2 then
+        encoded = string.sub(encoded, 1, -2) .. ',"referenceChainBones":' .. string_array_json(geometry.referenceChainBones) .. '}'
+    end
+    for _, field in ipairs({"referenceRadiusMeters", "referenceAxialSpanMeters", "referenceLateralSpanMeters"}) do
+        local value = geometry[field]
+        if type(value) == "number" and value > 0 then
+            encoded = string.sub(encoded, 1, -2) .. string.format(',"%s":%.6f}', field, value)
+        end
+    end
+    return encoded
 end
 
 local function trailer_json(participant, sample)
@@ -167,6 +194,12 @@ local function trailer_json(participant, sample)
         for _, frame in ipairs(participant.reference_frames or {}) do frames[#frames + 1] = direct_geometry_json(frame) end
         trailer = string.sub(trailer, 1, -2) .. ',"contactSelection":"all","referenceFrames":['
             .. table.concat(frames, ",") .. ']}'
+    end
+    if participant.all_contacts and type(participant.driven_pose) == "table" then
+        local pose = participant.driven_pose
+        trailer = string.sub(trailer, 1, -2) .. string.format(
+            ',"drivenPose":{"rootBone":"%s","targetBone":"%s","upAxis":"%s","rightAxis":"%s"}}',
+            json_escape(pose.rootBone),json_escape(pose.targetBone),json_escape(pose.upAxis),json_escape(pose.rightAxis))
     end
     if type(identity.experiment_requested_state) == "number" and type(identity.experiment_playing_state) == "number" then
         trailer = string.sub(trailer, 1, -2) .. string.format(
@@ -234,7 +267,7 @@ local function new_session()
     SkeletonStream.frame_sequence = 0
 end
 
-local function open_spool()
+local function open_spool(preserve_session)
     local spool, spool_error = io.open(Config.skeleton_spool_path, "w")
     if spool == nil then
         -- The runtime directory normally already exists. Opening the file
@@ -251,7 +284,9 @@ local function open_spool()
         end
     end
     SkeletonStream.spool = spool
-    new_session()
+    if not preserve_session or SkeletonStream.session_id == "" then
+        new_session()
+    end
     SkeletonStream.spool_retry_count = 0
     SkeletonStream.samples_until_spool_retry = 0
     Log.info(string.format(
@@ -329,7 +364,7 @@ local function rotate_pending_spool()
     end
     SkeletonStream.rotation_pending = false
     close_spool()
-    local opened, spool_error = open_spool()
+    local opened, spool_error = open_spool(true)
     if not opened then
         Log.warn("skeleton spool rotation failed; retrying automatically: " .. tostring(spool_error))
         SkeletonStream.samples_until_spool_retry = 0
