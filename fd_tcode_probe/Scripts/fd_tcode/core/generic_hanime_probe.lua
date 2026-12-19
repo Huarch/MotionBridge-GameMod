@@ -14,6 +14,10 @@ local bone_fnames = {}
 local get_socket_transform_function = nil
 local get_socket_transform_lookup_error = nil
 local motion_contract_cache = {}
+local last_validated_identity = nil
+local last_validated_revision = nil
+local frames_since_scene_validate = 0
+local SCENE_VALIDATE_STRIDE_FRAMES = 12
 
 local get_bone_index, does_socket_exist
 local bone_presence = {}
@@ -567,8 +571,21 @@ function GenericHAnimeProbe.sample(hanime)
     local scene_binding = identity.binding_source == "local_experiment_instances"
         and require("fd_tcode.core.experiment_binding") or nil
     if scene_binding ~= nil then
-        local valid, reason = scene_binding.validate(identity)
-        if not valid then return nil, reason end
+        local identity_changed = (identity ~= last_validated_identity)
+            or (identity.binding_revision ~= last_validated_revision)
+        frames_since_scene_validate = frames_since_scene_validate + 1
+        if identity_changed or frames_since_scene_validate >= SCENE_VALIDATE_STRIDE_FRAMES then
+            local valid, reason = scene_binding.validate(identity)
+            if not valid then
+                last_validated_identity = nil
+                last_validated_revision = nil
+                frames_since_scene_validate = 0
+                return nil, reason
+            end
+            last_validated_identity = identity
+            last_validated_revision = identity.binding_revision
+            frames_since_scene_validate = 0
+        end
     end
     if type(identity.motion_reference_missing) == "table" and #identity.motion_reference_missing > 0 then
         return nil, "motion contract reference missing after restricted rescan: "
@@ -639,10 +656,6 @@ function GenericHAnimeProbe.sample(hanime)
     end
 
     assign_stable_indices(participants)
-    if scene_binding ~= nil then
-        local valid, reason = scene_binding.validate(identity)
-        if not valid then return nil, reason end
-    end
     update_binding(participants, identity.hanime_id)
     return {
         participants = participants,
@@ -661,6 +674,9 @@ function GenericHAnimeProbe.clear_cache()
     input_binding_signature = nil
     read_result_signature = nil
     motion_contract_cache = {}
+    last_validated_identity = nil
+    last_validated_revision = nil
+    frames_since_scene_validate = 0
 end
 
 return GenericHAnimeProbe
