@@ -450,9 +450,7 @@ local function stop_internal(reason, preserve_detector_cache)
         return
     end
     SkeletonStream.running = false
-    if SkeletonStream.loop_handle ~= nil and type(CancelDelayedAction) == "function" then
-        CancelDelayedAction(SkeletonStream.loop_handle)
-    end
+    _G.FD_TCODE_STREAM_TICK_HANDLER = nil
     SkeletonStream.loop_handle = nil
     if reason ~= "superseded-by-hot-reload" and SkeletonStream.spool ~= nil then
         write_empty_frame("stopped", reason)
@@ -525,9 +523,11 @@ local function sample_once()
     SkeletonStream.samples_until_hanime_poll = SkeletonStream.samples_until_hanime_poll - 1
     if SkeletonStream.cached_hanime == nil or SkeletonStream.samples_until_hanime_poll <= 0 then
         SkeletonStream.cached_hanime = HAnimeDetector.sample()
+        local poll_ms = (SkeletonStream.cached_hanime and SkeletonStream.cached_hanime.active == true)
+            and 2000 or Config.hanime_poll_interval_ms
         SkeletonStream.samples_until_hanime_poll = math.max(
             1,
-            math.floor(Config.hanime_poll_interval_ms / Config.skeleton_sample_interval_ms)
+            math.floor(poll_ms / Config.skeleton_sample_interval_ms)
         )
     end
     local hanime = SkeletonStream.cached_hanime
@@ -692,7 +692,24 @@ function SkeletonStream.start(options)
             math.floor(1000 / Config.skeleton_sample_interval_ms)
         )
     end
-    SkeletonStream.loop_handle = LoopInGameThreadWithDelay(Config.skeleton_sample_interval_ms, sample_once)
+    local interval_ms = Config.skeleton_sample_interval_ms
+    _G.FD_TCODE_STREAM_TICK_HANDLER = sample_once
+    if _G.FD_TCODE_STREAM_LOOP_ACTIVE ~= true or _G.FD_TCODE_STREAM_LOOP_INTERVAL ~= interval_ms then
+        _G.FD_TCODE_STREAM_LOOP_GENERATION = tonumber(_G.FD_TCODE_STREAM_LOOP_GENERATION or 0) + 1
+        local loop_generation = _G.FD_TCODE_STREAM_LOOP_GENERATION
+        _G.FD_TCODE_STREAM_LOOP_INTERVAL = interval_ms
+        _G.FD_TCODE_STREAM_LOOP_ACTIVE = true
+        SkeletonStream.loop_handle = LoopInGameThreadWithDelay(interval_ms, function()
+            if tonumber(_G.FD_TCODE_STREAM_LOOP_GENERATION or 0) ~= loop_generation then
+                return true
+            end
+            local handler = _G.FD_TCODE_STREAM_TICK_HANDLER
+            if type(handler) == "function" then
+                handler()
+            end
+            return false
+        end)
+    end
     -- The loop already executes on the game thread. Do not enqueue a second
     -- immediate action from an object/event callback; overlapping delayed
     -- actions are a known UE4SS crash path and the component may still be

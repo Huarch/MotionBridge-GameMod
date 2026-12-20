@@ -157,15 +157,20 @@ local function preferred_component(item)
     return false
 end
 
+local is_registered_supported = nil
 local function component_live(component)
     if not Safe.is_object(component) then return false end
-    local ok, registered = pcall(function() return component:IsRegistered() end)
-    if ok then return registered == true end
-    -- Registration may not be reflected by this UE4SS/game combination.
-    -- Require a current animation instance owned by this exact component;
-    -- actor ownership, primary-body membership and bone reads remain gated.
-    local anim_ok, instance = pcall(function() return component:GetAnimInstance() end)
-    return anim_ok and Safe.is_object(instance) and same(Safe.outer(instance), component)
+    if is_registered_supported ~= false then
+        local ok, registered = pcall(function() return component:IsRegistered() end)
+        if ok then
+            is_registered_supported = true
+            return registered == true
+        end
+        is_registered_supported = false
+    end
+    -- UE 5.7 exposes IsRegistered as a non-callable TrivialObject in Lua.
+    -- Safe.is_object already validates UObject liveness without ProcessEvent.
+    return true
 end
 
 local function display_primary(actor)
@@ -390,8 +395,31 @@ function Binding.validate(identity)
     return true
 end
 
+local function fast_validate(identity)
+    if not local_active then return false, "local_player_not_in_h" end
+    if type(identity) ~= "table" or identity.binding_source ~= "local_experiment_instances"
+        or identity.binding_revision ~= revision then return false, "scene_binding_changed" end
+    local old = identity.scene_scope
+    if type(old) ~= "table" or not Safe.is_object(old.performer) or not Safe.is_object(old.world) then
+        return false, "scene_generation_changed"
+    end
+    local bindings = identity.participant_bindings or {}
+    if #bindings == 0 then return false, "scene_contact_list_changed" end
+    for _, binding in ipairs(bindings) do
+        if not Safe.is_object(binding.actor) or not Safe.is_object(binding.component) then
+            return false, "scene_component_unregistered_or_destroyed"
+        end
+    end
+    return true
+end
+
 function Binding.sample(registry, refresh)
     if not local_active then return nil, "local_player_not_in_h" end
+    if cached ~= nil and not refresh then
+        local ok, reason = fast_validate(cached)
+        if ok then return cached end
+        cached = nil; last_reason = reason
+    end
     local ready = registry.ensure()
     if not ready then return nil, "scene_component_registry_unavailable" end
     if cached ~= nil then
