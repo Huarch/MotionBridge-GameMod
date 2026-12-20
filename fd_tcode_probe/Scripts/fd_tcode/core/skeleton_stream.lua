@@ -523,9 +523,11 @@ local function sample_once()
     SkeletonStream.samples_until_hanime_poll = SkeletonStream.samples_until_hanime_poll - 1
     if SkeletonStream.cached_hanime == nil or SkeletonStream.samples_until_hanime_poll <= 0 then
         SkeletonStream.cached_hanime = HAnimeDetector.sample()
+        local poll_ms = (SkeletonStream.cached_hanime and SkeletonStream.cached_hanime.active == true)
+            and 2000 or Config.hanime_poll_interval_ms
         SkeletonStream.samples_until_hanime_poll = math.max(
             1,
-            math.floor(Config.hanime_poll_interval_ms / Config.skeleton_sample_interval_ms)
+            math.floor(poll_ms / Config.skeleton_sample_interval_ms)
         )
     end
     local hanime = SkeletonStream.cached_hanime

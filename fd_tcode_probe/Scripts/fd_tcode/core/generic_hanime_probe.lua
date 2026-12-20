@@ -439,18 +439,15 @@ function GenericHAnimeProbe.sample(hanime)
     if scene_binding ~= nil then
         local identity_changed = (identity ~= last_validated_identity)
             or (identity.binding_revision ~= last_validated_revision)
-        frames_since_scene_validate = frames_since_scene_validate + 1
-        if identity_changed or frames_since_scene_validate >= SCENE_VALIDATE_STRIDE_FRAMES then
+        if identity_changed then
             local valid, reason = scene_binding.validate(identity)
             if not valid then
                 last_validated_identity = nil
                 last_validated_revision = nil
-                frames_since_scene_validate = 0
                 return nil, reason
             end
             last_validated_identity = identity
             last_validated_revision = identity.binding_revision
-            frames_since_scene_validate = 0
         end
     end
     if type(identity.motion_reference_missing) == "table" and #identity.motion_reference_missing > 0 then
